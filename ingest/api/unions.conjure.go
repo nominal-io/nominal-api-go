@@ -1069,6 +1069,297 @@ func NewDeprecatedNewDataSourceFromCsv(v DeprecatedNewCsv) DeprecatedNewDataSour
 	return DeprecatedNewDataSource{typ: "csv", csv: &v}
 }
 
+type FileExtractionParameterType struct {
+	typ     string
+	string  *StringParameterType
+	boolean *BooleanParameterType
+	integer *IntegerParameterType
+	double  *DoubleParameterType
+	enum    *EnumParameterType
+}
+
+type fileExtractionParameterTypeDeserializer struct {
+	Type    string                `json:"type"`
+	String  *StringParameterType  `json:"string"`
+	Boolean *BooleanParameterType `json:"boolean"`
+	Integer *IntegerParameterType `json:"integer"`
+	Double  *DoubleParameterType  `json:"double"`
+	Enum    *EnumParameterType    `json:"enum"`
+}
+
+func (u *fileExtractionParameterTypeDeserializer) toStruct() FileExtractionParameterType {
+	return FileExtractionParameterType{typ: u.Type, string: u.String, boolean: u.Boolean, integer: u.Integer, double: u.Double, enum: u.Enum}
+}
+
+func (u *FileExtractionParameterType) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "string":
+		if u.string == nil {
+			return nil, fmt.Errorf("field \"string\" is required")
+		}
+		return struct {
+			Type   string              `json:"type"`
+			String StringParameterType `json:"string"`
+		}{Type: "string", String: *u.string}, nil
+	case "boolean":
+		if u.boolean == nil {
+			return nil, fmt.Errorf("field \"boolean\" is required")
+		}
+		return struct {
+			Type    string               `json:"type"`
+			Boolean BooleanParameterType `json:"boolean"`
+		}{Type: "boolean", Boolean: *u.boolean}, nil
+	case "integer":
+		if u.integer == nil {
+			return nil, fmt.Errorf("field \"integer\" is required")
+		}
+		return struct {
+			Type    string               `json:"type"`
+			Integer IntegerParameterType `json:"integer"`
+		}{Type: "integer", Integer: *u.integer}, nil
+	case "double":
+		if u.double == nil {
+			return nil, fmt.Errorf("field \"double\" is required")
+		}
+		return struct {
+			Type   string              `json:"type"`
+			Double DoubleParameterType `json:"double"`
+		}{Type: "double", Double: *u.double}, nil
+	case "enum":
+		if u.enum == nil {
+			return nil, fmt.Errorf("field \"enum\" is required")
+		}
+		return struct {
+			Type string            `json:"type"`
+			Enum EnumParameterType `json:"enum"`
+		}{Type: "enum", Enum: *u.enum}, nil
+	}
+}
+
+func (u FileExtractionParameterType) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *FileExtractionParameterType) UnmarshalJSON(data []byte) error {
+	var deser fileExtractionParameterTypeDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "string":
+		if u.string == nil {
+			return fmt.Errorf("field \"string\" is required")
+		}
+	case "boolean":
+		if u.boolean == nil {
+			return fmt.Errorf("field \"boolean\" is required")
+		}
+	case "integer":
+		if u.integer == nil {
+			return fmt.Errorf("field \"integer\" is required")
+		}
+	case "double":
+		if u.double == nil {
+			return fmt.Errorf("field \"double\" is required")
+		}
+	case "enum":
+		if u.enum == nil {
+			return fmt.Errorf("field \"enum\" is required")
+		}
+	}
+	return nil
+}
+
+func (u FileExtractionParameterType) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *FileExtractionParameterType) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *FileExtractionParameterType) AcceptFuncs(stringFunc func(StringParameterType) error, booleanFunc func(BooleanParameterType) error, integerFunc func(IntegerParameterType) error, doubleFunc func(DoubleParameterType) error, enumFunc func(EnumParameterType) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in FileExtractionParameterType type")
+		}
+		return unknownFunc(u.typ)
+	case "string":
+		if u.string == nil {
+			return fmt.Errorf("field \"string\" is required")
+		}
+		return stringFunc(*u.string)
+	case "boolean":
+		if u.boolean == nil {
+			return fmt.Errorf("field \"boolean\" is required")
+		}
+		return booleanFunc(*u.boolean)
+	case "integer":
+		if u.integer == nil {
+			return fmt.Errorf("field \"integer\" is required")
+		}
+		return integerFunc(*u.integer)
+	case "double":
+		if u.double == nil {
+			return fmt.Errorf("field \"double\" is required")
+		}
+		return doubleFunc(*u.double)
+	case "enum":
+		if u.enum == nil {
+			return fmt.Errorf("field \"enum\" is required")
+		}
+		return enumFunc(*u.enum)
+	}
+}
+
+func (u *FileExtractionParameterType) StringNoopSuccess(_ StringParameterType) error {
+	return nil
+}
+
+func (u *FileExtractionParameterType) BooleanNoopSuccess(_ BooleanParameterType) error {
+	return nil
+}
+
+func (u *FileExtractionParameterType) IntegerNoopSuccess(_ IntegerParameterType) error {
+	return nil
+}
+
+func (u *FileExtractionParameterType) DoubleNoopSuccess(_ DoubleParameterType) error {
+	return nil
+}
+
+func (u *FileExtractionParameterType) EnumNoopSuccess(_ EnumParameterType) error {
+	return nil
+}
+
+func (u *FileExtractionParameterType) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *FileExtractionParameterType) Accept(v FileExtractionParameterTypeVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "string":
+		if u.string == nil {
+			return fmt.Errorf("field \"string\" is required")
+		}
+		return v.VisitString(*u.string)
+	case "boolean":
+		if u.boolean == nil {
+			return fmt.Errorf("field \"boolean\" is required")
+		}
+		return v.VisitBoolean(*u.boolean)
+	case "integer":
+		if u.integer == nil {
+			return fmt.Errorf("field \"integer\" is required")
+		}
+		return v.VisitInteger(*u.integer)
+	case "double":
+		if u.double == nil {
+			return fmt.Errorf("field \"double\" is required")
+		}
+		return v.VisitDouble(*u.double)
+	case "enum":
+		if u.enum == nil {
+			return fmt.Errorf("field \"enum\" is required")
+		}
+		return v.VisitEnum(*u.enum)
+	}
+}
+
+type FileExtractionParameterTypeVisitor interface {
+	VisitString(v StringParameterType) error
+	VisitBoolean(v BooleanParameterType) error
+	VisitInteger(v IntegerParameterType) error
+	VisitDouble(v DoubleParameterType) error
+	VisitEnum(v EnumParameterType) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *FileExtractionParameterType) AcceptWithContext(ctx context.Context, v FileExtractionParameterTypeVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "string":
+		if u.string == nil {
+			return fmt.Errorf("field \"string\" is required")
+		}
+		return v.VisitStringWithContext(ctx, *u.string)
+	case "boolean":
+		if u.boolean == nil {
+			return fmt.Errorf("field \"boolean\" is required")
+		}
+		return v.VisitBooleanWithContext(ctx, *u.boolean)
+	case "integer":
+		if u.integer == nil {
+			return fmt.Errorf("field \"integer\" is required")
+		}
+		return v.VisitIntegerWithContext(ctx, *u.integer)
+	case "double":
+		if u.double == nil {
+			return fmt.Errorf("field \"double\" is required")
+		}
+		return v.VisitDoubleWithContext(ctx, *u.double)
+	case "enum":
+		if u.enum == nil {
+			return fmt.Errorf("field \"enum\" is required")
+		}
+		return v.VisitEnumWithContext(ctx, *u.enum)
+	}
+}
+
+type FileExtractionParameterTypeVisitorWithContext interface {
+	VisitStringWithContext(ctx context.Context, v StringParameterType) error
+	VisitBooleanWithContext(ctx context.Context, v BooleanParameterType) error
+	VisitIntegerWithContext(ctx context.Context, v IntegerParameterType) error
+	VisitDoubleWithContext(ctx context.Context, v DoubleParameterType) error
+	VisitEnumWithContext(ctx context.Context, v EnumParameterType) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewFileExtractionParameterTypeFromString(v StringParameterType) FileExtractionParameterType {
+	return FileExtractionParameterType{typ: "string", string: &v}
+}
+
+func NewFileExtractionParameterTypeFromBoolean(v BooleanParameterType) FileExtractionParameterType {
+	return FileExtractionParameterType{typ: "boolean", boolean: &v}
+}
+
+func NewFileExtractionParameterTypeFromInteger(v IntegerParameterType) FileExtractionParameterType {
+	return FileExtractionParameterType{typ: "integer", integer: &v}
+}
+
+func NewFileExtractionParameterTypeFromDouble(v DoubleParameterType) FileExtractionParameterType {
+	return FileExtractionParameterType{typ: "double", double: &v}
+}
+
+func NewFileExtractionParameterTypeFromEnum(v EnumParameterType) FileExtractionParameterType {
+	return FileExtractionParameterType{typ: "enum", enum: &v}
+}
+
 type FileFilter struct {
 	typ    string
 	suffix *FileSuffix
@@ -1955,24 +2246,26 @@ type IngestJobSearchFilter struct {
 	not                      *IngestJobSearchFilter
 	workspace                *rids.WorkspaceRid
 	triggeringIngestRuleRids *[]rids.DriveIngestRuleRid
+	fileRevisionRids         *[]rids.DriveFileRevisionRid
 }
 
 type ingestJobSearchFilterDeserializer struct {
-	Type                     string                     `json:"type"`
-	DatasetRids              *[]rids.DatasetRid         `json:"datasetRids"`
-	CreatedByRids            *[]api.UserRid             `json:"createdByRids"`
-	Statuses                 *[]IngestJobStatus         `json:"statuses"`
-	SearchText               *string                    `json:"searchText"`
-	StartTimeRange           *IngestJobStartTimeRange   `json:"startTimeRange"`
-	And                      *[]IngestJobSearchFilter   `json:"and"`
-	Or                       *[]IngestJobSearchFilter   `json:"or"`
-	Not                      *IngestJobSearchFilter     `json:"not"`
-	Workspace                *rids.WorkspaceRid         `json:"workspace"`
-	TriggeringIngestRuleRids *[]rids.DriveIngestRuleRid `json:"triggeringIngestRuleRids"`
+	Type                     string                       `json:"type"`
+	DatasetRids              *[]rids.DatasetRid           `json:"datasetRids"`
+	CreatedByRids            *[]api.UserRid               `json:"createdByRids"`
+	Statuses                 *[]IngestJobStatus           `json:"statuses"`
+	SearchText               *string                      `json:"searchText"`
+	StartTimeRange           *IngestJobStartTimeRange     `json:"startTimeRange"`
+	And                      *[]IngestJobSearchFilter     `json:"and"`
+	Or                       *[]IngestJobSearchFilter     `json:"or"`
+	Not                      *IngestJobSearchFilter       `json:"not"`
+	Workspace                *rids.WorkspaceRid           `json:"workspace"`
+	TriggeringIngestRuleRids *[]rids.DriveIngestRuleRid   `json:"triggeringIngestRuleRids"`
+	FileRevisionRids         *[]rids.DriveFileRevisionRid `json:"fileRevisionRids"`
 }
 
 func (u *ingestJobSearchFilterDeserializer) toStruct() IngestJobSearchFilter {
-	return IngestJobSearchFilter{typ: u.Type, datasetRids: u.DatasetRids, createdByRids: u.CreatedByRids, statuses: u.Statuses, searchText: u.SearchText, startTimeRange: u.StartTimeRange, and: u.And, or: u.Or, not: u.Not, workspace: u.Workspace, triggeringIngestRuleRids: u.TriggeringIngestRuleRids}
+	return IngestJobSearchFilter{typ: u.Type, datasetRids: u.DatasetRids, createdByRids: u.CreatedByRids, statuses: u.Statuses, searchText: u.SearchText, startTimeRange: u.StartTimeRange, and: u.And, or: u.Or, not: u.Not, workspace: u.Workspace, triggeringIngestRuleRids: u.TriggeringIngestRuleRids, fileRevisionRids: u.FileRevisionRids}
 }
 
 func (u *IngestJobSearchFilter) toSerializer() (interface{}, error) {
@@ -2059,6 +2352,14 @@ func (u *IngestJobSearchFilter) toSerializer() (interface{}, error) {
 			Type                     string                    `json:"type"`
 			TriggeringIngestRuleRids []rids.DriveIngestRuleRid `json:"triggeringIngestRuleRids"`
 		}{Type: "triggeringIngestRuleRids", TriggeringIngestRuleRids: *u.triggeringIngestRuleRids}, nil
+	case "fileRevisionRids":
+		if u.fileRevisionRids == nil {
+			return nil, fmt.Errorf("field \"fileRevisionRids\" is required")
+		}
+		return struct {
+			Type             string                      `json:"type"`
+			FileRevisionRids []rids.DriveFileRevisionRid `json:"fileRevisionRids"`
+		}{Type: "fileRevisionRids", FileRevisionRids: *u.fileRevisionRids}, nil
 	}
 }
 
@@ -2117,6 +2418,10 @@ func (u *IngestJobSearchFilter) UnmarshalJSON(data []byte) error {
 		if u.triggeringIngestRuleRids == nil {
 			return fmt.Errorf("field \"triggeringIngestRuleRids\" is required")
 		}
+	case "fileRevisionRids":
+		if u.fileRevisionRids == nil {
+			return fmt.Errorf("field \"fileRevisionRids\" is required")
+		}
 	}
 	return nil
 }
@@ -2137,7 +2442,7 @@ func (u *IngestJobSearchFilter) UnmarshalYAML(unmarshal func(interface{}) error)
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *IngestJobSearchFilter) AcceptFuncs(datasetRidsFunc func([]rids.DatasetRid) error, createdByRidsFunc func([]api.UserRid) error, statusesFunc func([]IngestJobStatus) error, searchTextFunc func(string) error, startTimeRangeFunc func(IngestJobStartTimeRange) error, andFunc func([]IngestJobSearchFilter) error, orFunc func([]IngestJobSearchFilter) error, notFunc func(IngestJobSearchFilter) error, workspaceFunc func(rids.WorkspaceRid) error, triggeringIngestRuleRidsFunc func([]rids.DriveIngestRuleRid) error, unknownFunc func(string) error) error {
+func (u *IngestJobSearchFilter) AcceptFuncs(datasetRidsFunc func([]rids.DatasetRid) error, createdByRidsFunc func([]api.UserRid) error, statusesFunc func([]IngestJobStatus) error, searchTextFunc func(string) error, startTimeRangeFunc func(IngestJobStartTimeRange) error, andFunc func([]IngestJobSearchFilter) error, orFunc func([]IngestJobSearchFilter) error, notFunc func(IngestJobSearchFilter) error, workspaceFunc func(rids.WorkspaceRid) error, triggeringIngestRuleRidsFunc func([]rids.DriveIngestRuleRid) error, fileRevisionRidsFunc func([]rids.DriveFileRevisionRid) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -2194,6 +2499,11 @@ func (u *IngestJobSearchFilter) AcceptFuncs(datasetRidsFunc func([]rids.DatasetR
 			return fmt.Errorf("field \"triggeringIngestRuleRids\" is required")
 		}
 		return triggeringIngestRuleRidsFunc(*u.triggeringIngestRuleRids)
+	case "fileRevisionRids":
+		if u.fileRevisionRids == nil {
+			return fmt.Errorf("field \"fileRevisionRids\" is required")
+		}
+		return fileRevisionRidsFunc(*u.fileRevisionRids)
 	}
 }
 
@@ -2234,6 +2544,10 @@ func (u *IngestJobSearchFilter) WorkspaceNoopSuccess(_ rids.WorkspaceRid) error 
 }
 
 func (u *IngestJobSearchFilter) TriggeringIngestRuleRidsNoopSuccess(_ []rids.DriveIngestRuleRid) error {
+	return nil
+}
+
+func (u *IngestJobSearchFilter) FileRevisionRidsNoopSuccess(_ []rids.DriveFileRevisionRid) error {
 	return nil
 }
 
@@ -2298,6 +2612,11 @@ func (u *IngestJobSearchFilter) Accept(v IngestJobSearchFilterVisitor) error {
 			return fmt.Errorf("field \"triggeringIngestRuleRids\" is required")
 		}
 		return v.VisitTriggeringIngestRuleRids(*u.triggeringIngestRuleRids)
+	case "fileRevisionRids":
+		if u.fileRevisionRids == nil {
+			return fmt.Errorf("field \"fileRevisionRids\" is required")
+		}
+		return v.VisitFileRevisionRids(*u.fileRevisionRids)
 	}
 }
 
@@ -2312,6 +2631,7 @@ type IngestJobSearchFilterVisitor interface {
 	VisitNot(v IngestJobSearchFilter) error
 	VisitWorkspace(v rids.WorkspaceRid) error
 	VisitTriggeringIngestRuleRids(v []rids.DriveIngestRuleRid) error
+	VisitFileRevisionRids(v []rids.DriveFileRevisionRid) error
 	VisitUnknown(typeName string) error
 }
 
@@ -2372,6 +2692,11 @@ func (u *IngestJobSearchFilter) AcceptWithContext(ctx context.Context, v IngestJ
 			return fmt.Errorf("field \"triggeringIngestRuleRids\" is required")
 		}
 		return v.VisitTriggeringIngestRuleRidsWithContext(ctx, *u.triggeringIngestRuleRids)
+	case "fileRevisionRids":
+		if u.fileRevisionRids == nil {
+			return fmt.Errorf("field \"fileRevisionRids\" is required")
+		}
+		return v.VisitFileRevisionRidsWithContext(ctx, *u.fileRevisionRids)
 	}
 }
 
@@ -2386,6 +2711,7 @@ type IngestJobSearchFilterVisitorWithContext interface {
 	VisitNotWithContext(ctx context.Context, v IngestJobSearchFilter) error
 	VisitWorkspaceWithContext(ctx context.Context, v rids.WorkspaceRid) error
 	VisitTriggeringIngestRuleRidsWithContext(ctx context.Context, v []rids.DriveIngestRuleRid) error
+	VisitFileRevisionRidsWithContext(ctx context.Context, v []rids.DriveFileRevisionRid) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -2427,6 +2753,10 @@ func NewIngestJobSearchFilterFromWorkspace(v rids.WorkspaceRid) IngestJobSearchF
 
 func NewIngestJobSearchFilterFromTriggeringIngestRuleRids(v []rids.DriveIngestRuleRid) IngestJobSearchFilter {
 	return IngestJobSearchFilter{typ: "triggeringIngestRuleRids", triggeringIngestRuleRids: &v}
+}
+
+func NewIngestJobSearchFilterFromFileRevisionRids(v []rids.DriveFileRevisionRid) IngestJobSearchFilter {
+	return IngestJobSearchFilter{typ: "fileRevisionRids", fileRevisionRids: &v}
 }
 
 type IngestOptions struct {

@@ -1649,6 +1649,37 @@ func (o *Dimension) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// A table in a CSV or Parquet file uploaded to a drive.
+// safelogging:@Safe
+type DriveFileTable struct {
+	/*
+	   The uploaded drive file, from the drive's file listing. Uses the file's latest revision unless `revision`
+	   is set.
+	*/
+	File rids.DriveFileRid `json:"file" safelogging:"@Safe"`
+	/*
+	   A revision of `file` to use instead of the latest, from the file's revision history. Pinning a revision
+	   keeps later edits to the file from changing results.
+	*/
+	Revision *rids.DriveFileRevisionRid `json:"revision,omitempty" safelogging:"@Safe"`
+}
+
+func (o DriveFileTable) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *DriveFileTable) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // Uses the driver series timestamps as the alignment grid.
 type DriverSeries struct{}
 
@@ -1886,6 +1917,31 @@ func (o EarliestAnchorReference) MarshalYAML() (interface{}, error) {
 }
 
 func (o *EarliestAnchorReference) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+Entity set reference for `Dataset.entitySet`. The `rid` field accepts either a literal entity set RID or a
+`StringConstant` reference resolved from `Context`.
+*/
+type EntitySetDataset struct {
+	// Resource identifier of an entity set
+	Rid StringConstant `json:"rid"`
+}
+
+func (o EntitySetDataset) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *EntitySetDataset) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err

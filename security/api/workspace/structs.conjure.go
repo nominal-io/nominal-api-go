@@ -18,7 +18,7 @@ type GetWorkspacesRequest struct {
 	FilterBySessionOrg *bool `json:"filterBySessionOrg,omitempty"`
 	/*
 	   When true, includes workspaces where the user matches a guest condition.
-	   When false (the default), returns only workspaces where the user is a full member.
+	   When false (the default), leaves them out.
 	*/
 	IncludeGuestWorkspaces *bool `json:"includeGuestWorkspaces,omitempty"`
 }

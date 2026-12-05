@@ -23,8 +23,9 @@ type WorkspaceServiceClient interface {
 	   Lists the workspaces the caller is a member of. Returns only workspaces in the caller's session organization,
 	   unless filterBySessionOrg is false, and leaves out guest workspaces unless includeGuestWorkspaces is true.
 
-	   A workspace that the caller reaches only through a role binding is not listed. getWorkspace and
-	   getDefaultWorkspace include it.
+	   Also lists the workspaces where a role binding grants the caller workspace:view and, for an org admin, the
+	   org's workspaces created through the API. Those come only from the caller's session organization, even when
+	   filterBySessionOrg is false.
 	*/
 	GetWorkspaces(ctx context.Context, authHeader bearertoken.Token, filterBySessionOrgArg *bool, includeGuestWorkspacesArg *bool) ([]Workspace, error)
 	/*
@@ -152,8 +153,9 @@ type WorkspaceServiceClientWithAuth interface {
 	   Lists the workspaces the caller is a member of. Returns only workspaces in the caller's session organization,
 	   unless filterBySessionOrg is false, and leaves out guest workspaces unless includeGuestWorkspaces is true.
 
-	   A workspace that the caller reaches only through a role binding is not listed. getWorkspace and
-	   getDefaultWorkspace include it.
+	   Also lists the workspaces where a role binding grants the caller workspace:view and, for an org admin, the
+	   org's workspaces created through the API. Those come only from the caller's session organization, even when
+	   filterBySessionOrg is false.
 	*/
 	GetWorkspaces(ctx context.Context, filterBySessionOrgArg *bool, includeGuestWorkspacesArg *bool) ([]Workspace, error)
 	/*
