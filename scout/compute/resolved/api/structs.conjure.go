@@ -2359,6 +2359,31 @@ func (o *NumericResampleSeriesNode) UnmarshalYAML(unmarshal func(interface{}) er
 }
 
 /*
+A table file in the deployment's object storage. `location` names a bucket and key on any storage backend;
+the query reads it with the table function that backend's configuration calls for.
+*/
+type NumericTableFile struct {
+	Location api6.S3Handle          `json:"location"`
+	Format   NumericTableFileFormat `json:"format"`
+}
+
+func (o NumericTableFile) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *NumericTableFile) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
 Even though this could be implementing using a filter transformation, handling it alone gives
 easier pushdown instead of indirecting through ranges nodes
 */
@@ -3764,6 +3789,52 @@ func (o SummarizeSeriesNode) MarshalYAML() (interface{}, error) {
 }
 
 func (o *SummarizeSeriesNode) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type TableLookupSeriesNode struct {
+	Inputs                 map[string]NumericSeriesNode  `json:"inputs"`
+	Table                  NumericTableNode              `json:"table"`
+	ValueColumn            string                        `json:"valueColumn"`
+	Interpolation          api1.TableLookupInterpolation `json:"interpolation"`
+	Extrapolation          api1.TableLookupExtrapolation `json:"extrapolation"`
+	AlignmentConfiguration AlignmentConfiguration        `json:"alignmentConfiguration"`
+}
+
+func (o TableLookupSeriesNode) MarshalJSON() ([]byte, error) {
+	if o.Inputs == nil {
+		o.Inputs = make(map[string]NumericSeriesNode)
+	}
+	type _tmpTableLookupSeriesNode TableLookupSeriesNode
+	return safejson.Marshal(_tmpTableLookupSeriesNode(o))
+}
+
+func (o *TableLookupSeriesNode) UnmarshalJSON(data []byte) error {
+	type _tmpTableLookupSeriesNode TableLookupSeriesNode
+	var rawTableLookupSeriesNode _tmpTableLookupSeriesNode
+	if err := safejson.Unmarshal(data, &rawTableLookupSeriesNode); err != nil {
+		return err
+	}
+	if rawTableLookupSeriesNode.Inputs == nil {
+		rawTableLookupSeriesNode.Inputs = make(map[string]NumericSeriesNode)
+	}
+	*o = TableLookupSeriesNode(rawTableLookupSeriesNode)
+	return nil
+}
+
+func (o TableLookupSeriesNode) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *TableLookupSeriesNode) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err

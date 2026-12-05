@@ -2772,6 +2772,126 @@ func (e *SpectrogramReduction) UnmarshalText(data []byte) error {
 	return nil
 }
 
+// What a table lookup returns for an input outside the range of the table's points.
+type TableLookupExtrapolation struct {
+	val TableLookupExtrapolation_Value
+}
+
+type TableLookupExtrapolation_Value string
+
+const (
+	// The point is dropped.
+	TableLookupExtrapolation_DROP TableLookupExtrapolation_Value = "DROP"
+	// The output at the nearest edge of the table.
+	TableLookupExtrapolation_CLAMP TableLookupExtrapolation_Value = "CLAMP"
+	// Continues the line through the two points at that edge of the table.
+	TableLookupExtrapolation_LINEAR  TableLookupExtrapolation_Value = "LINEAR"
+	TableLookupExtrapolation_UNKNOWN TableLookupExtrapolation_Value = "UNKNOWN"
+)
+
+// TableLookupExtrapolation_Values returns all known variants of TableLookupExtrapolation.
+func TableLookupExtrapolation_Values() []TableLookupExtrapolation_Value {
+	return []TableLookupExtrapolation_Value{TableLookupExtrapolation_DROP, TableLookupExtrapolation_CLAMP, TableLookupExtrapolation_LINEAR}
+}
+
+func New_TableLookupExtrapolation(value TableLookupExtrapolation_Value) TableLookupExtrapolation {
+	return TableLookupExtrapolation{val: value}
+}
+
+// IsUnknown returns false for all known variants of TableLookupExtrapolation and true otherwise.
+func (e TableLookupExtrapolation) IsUnknown() bool {
+	switch e.val {
+	case TableLookupExtrapolation_DROP, TableLookupExtrapolation_CLAMP, TableLookupExtrapolation_LINEAR:
+		return false
+	}
+	return true
+}
+
+func (e TableLookupExtrapolation) Value() TableLookupExtrapolation_Value {
+	if e.IsUnknown() {
+		return TableLookupExtrapolation_UNKNOWN
+	}
+	return e.val
+}
+
+func (e TableLookupExtrapolation) String() string {
+	return string(e.val)
+}
+
+func (e TableLookupExtrapolation) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *TableLookupExtrapolation) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_TableLookupExtrapolation(TableLookupExtrapolation_Value(v))
+	case "DROP":
+		*e = New_TableLookupExtrapolation(TableLookupExtrapolation_DROP)
+	case "CLAMP":
+		*e = New_TableLookupExtrapolation(TableLookupExtrapolation_CLAMP)
+	case "LINEAR":
+		*e = New_TableLookupExtrapolation(TableLookupExtrapolation_LINEAR)
+	}
+	return nil
+}
+
+// How a table lookup computes a value between two of the table's points.
+type TableLookupInterpolation struct {
+	val TableLookupInterpolation_Value
+}
+
+type TableLookupInterpolation_Value string
+
+const (
+	// A straight line between neighboring points along every input, which is bilinear for two inputs.
+	TableLookupInterpolation_LINEAR  TableLookupInterpolation_Value = "LINEAR"
+	TableLookupInterpolation_UNKNOWN TableLookupInterpolation_Value = "UNKNOWN"
+)
+
+// TableLookupInterpolation_Values returns all known variants of TableLookupInterpolation.
+func TableLookupInterpolation_Values() []TableLookupInterpolation_Value {
+	return []TableLookupInterpolation_Value{TableLookupInterpolation_LINEAR}
+}
+
+func New_TableLookupInterpolation(value TableLookupInterpolation_Value) TableLookupInterpolation {
+	return TableLookupInterpolation{val: value}
+}
+
+// IsUnknown returns false for all known variants of TableLookupInterpolation and true otherwise.
+func (e TableLookupInterpolation) IsUnknown() bool {
+	switch e.val {
+	case TableLookupInterpolation_LINEAR:
+		return false
+	}
+	return true
+}
+
+func (e TableLookupInterpolation) Value() TableLookupInterpolation_Value {
+	if e.IsUnknown() {
+		return TableLookupInterpolation_UNKNOWN
+	}
+	return e.val
+}
+
+func (e TableLookupInterpolation) String() string {
+	return string(e.val)
+}
+
+func (e TableLookupInterpolation) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *TableLookupInterpolation) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_TableLookupInterpolation(TableLookupInterpolation_Value(v))
+	case "LINEAR":
+		*e = New_TableLookupInterpolation(TableLookupInterpolation_LINEAR)
+	}
+	return nil
+}
+
 type TagFilterOperator struct {
 	val TagFilterOperator_Value
 }
