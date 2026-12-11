@@ -14,6 +14,54 @@ import (
 	"github.com/palantir/pkg/safeyaml"
 )
 
+// Why `allowedLateness` is not applied to a subscription that set `useFlink`.
+type AllowedLatenessUnsupported struct {
+	Reason AllowedLatenessUnsupportedReason `json:"reason"`
+	/*
+	   Node types in the resolved compute graph that do not support allowed lateness. These are backend-resolved
+	   types, which can differ from the node types in the request, so use them for diagnostics only. Empty when
+	   reason is ENGINE_UNAVAILABLE.
+	*/
+	UnsupportedNodeTypes []string `json:"unsupportedNodeTypes"`
+}
+
+func (o AllowedLatenessUnsupported) MarshalJSON() ([]byte, error) {
+	if o.UnsupportedNodeTypes == nil {
+		o.UnsupportedNodeTypes = make([]string, 0)
+	}
+	type _tmpAllowedLatenessUnsupported AllowedLatenessUnsupported
+	return safejson.Marshal(_tmpAllowedLatenessUnsupported(o))
+}
+
+func (o *AllowedLatenessUnsupported) UnmarshalJSON(data []byte) error {
+	type _tmpAllowedLatenessUnsupported AllowedLatenessUnsupported
+	var rawAllowedLatenessUnsupported _tmpAllowedLatenessUnsupported
+	if err := safejson.Unmarshal(data, &rawAllowedLatenessUnsupported); err != nil {
+		return err
+	}
+	if rawAllowedLatenessUnsupported.UnsupportedNodeTypes == nil {
+		rawAllowedLatenessUnsupported.UnsupportedNodeTypes = make([]string, 0)
+	}
+	*o = AllowedLatenessUnsupported(rawAllowedLatenessUnsupported)
+	return nil
+}
+
+func (o AllowedLatenessUnsupported) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *AllowedLatenessUnsupported) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // Defines the append results from the websocket.
 type AppendOnlyConfig struct {
 	/*
@@ -378,6 +426,14 @@ func (o *SubscriptionCreationMessage) UnmarshalYAML(unmarshal func(interface{}) 
 // Will be returned once a subscriptions has been successfully created.
 type SubscriptionCreationSuccess struct {
 	UnitResult api1.ComputeUnitResult `json:"unitResult"`
+	/*
+	   Present when the subscription set `useFlink` but `allowedLateness`, including the default, is not applied
+	   to it.
+
+	   Deprecated: Temporary. Will be removed once streaming applies allowed lateness to every computation. Clients should
+	   not rely on it.
+	*/
+	AllowedLatenessUnsupported *AllowedLatenessUnsupported `json:"allowedLatenessUnsupported,omitempty"`
 }
 
 func (o SubscriptionCreationSuccess) MarshalYAML() (interface{}, error) {
@@ -485,6 +541,11 @@ type SubscriptionUpdateMessage struct {
 	   without synchronizing clocks. Only a sample of messages is timed; absent when none was drained.
 	*/
 	AcceptedToSendMillis *safelong.SafeLong `json:"acceptedToSendMillis,omitempty"`
+	/*
+	   The server's wall clock when it built the update, before writing it to the socket, from the same clock
+	   that stamps `Pong.sentAt`. `acceptedToSendMillis` ends at this instant. Absent from older servers.
+	*/
+	SentAt *datetime.DateTime `json:"sentAt,omitempty"`
 }
 
 func (o SubscriptionUpdateMessage) MarshalYAML() (interface{}, error) {

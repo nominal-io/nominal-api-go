@@ -18,7 +18,7 @@ type GetWorkspacesRequest struct {
 	FilterBySessionOrg *bool `json:"filterBySessionOrg,omitempty"`
 	/*
 	   When true, includes workspaces where the user matches a guest condition.
-	   When false (the default), returns only workspaces where the user is a full member.
+	   When false (the default), leaves them out.
 	*/
 	IncludeGuestWorkspaces *bool `json:"includeGuestWorkspaces,omitempty"`
 }
@@ -106,7 +106,7 @@ func (o *RemoveType) UnmarshalYAML(unmarshal func(interface{}) error) error {
 }
 
 type UpdateWorkspaceRequest struct {
-	// Absent leaves the display name unchanged. Changing it needs an organization admin.
+	// Absent leaves the display name unchanged.
 	DisplayName *UpdateOrRemoveWorkspaceDisplayName `json:"displayName,omitempty"`
 	// Absent leaves the symbol unchanged.
 	Symbol *UpdateOrRemoveWorkspaceSymbol `json:"symbol,omitempty"`

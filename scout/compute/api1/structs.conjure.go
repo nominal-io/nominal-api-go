@@ -3110,6 +3110,54 @@ func (o *FunctionVariables) UnmarshalYAML(unmarshal func(interface{}) error) err
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+/*
+Computes the great-circle distance in meters between two positions pointwise, using the haversine
+formula on a sphere of the Earth's mean radius (6,371,008.8 m). Inputs align like other multi-input
+arithmetic.
+*/
+type GeoDistance struct {
+	From GeoPositionSeries `json:"from"`
+	To   GeoPositionSeries `json:"to"`
+}
+
+func (o GeoDistance) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *GeoDistance) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// A position on the Earth as latitude and longitude series, in degrees.
+type GeoPositionSeries struct {
+	Latitude  NumericSeries `json:"latitude"`
+	Longitude NumericSeries `json:"longitude"`
+}
+
+func (o GeoPositionSeries) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *GeoPositionSeries) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // Compares two numeric series point-wise, producing true where left >= right and false otherwise.
 type GreaterThanOrEqualToSeries struct {
 	Left  NumericSeries `json:"left"`
@@ -3166,8 +3214,9 @@ type GroupByAggregationBuilder struct {
 	Tags api1.GroupByTags `json:"tags"`
 	/*
 	   Selects how timestamps participate in the grouping key: `GroupByTimestamp.Current()` groups on
-	   existing timestamps, and
-	   `GroupByTimestamp.Every(duration)` buckets points into fixed-size, epoch-aligned tumbling windows.
+	   existing timestamps,
+	   `GroupByTimestamp.Every(duration)` buckets points into fixed-size, epoch-aligned tumbling windows,
+	   and `GroupByTimestamp.Window()` reduces the whole query window to one point.
 	*/
 	Timestamp api1.GroupByTimestamp `json:"timestamp"`
 	/*
@@ -4589,6 +4638,66 @@ func (o *NumericStaleRangesV2) UnmarshalYAML(unmarshal func(interface{}) error) 
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// Looks up each point's inputs in a lookup table and interpolates between the table's points.
+type NumericTableLookupSeries struct {
+	/*
+	   The series for each input column of the table, keyed by the column's name in the table. One to six
+	   inputs, with names of at most 256 characters.
+	*/
+	Inputs map[string]NumericSeries `json:"inputs"`
+	/*
+	   The table to look up. Each row is one point of the table, and the rows cover every combination of the
+	   input columns' values.
+	*/
+	Table api1.NumericTable `json:"table"`
+	/*
+	   The table column that holds the output values, at most 256 characters. Columns that are neither an input
+	   nor `valueColumn` are ignored, so one table can hold several outputs.
+	*/
+	ValueColumn string `json:"valueColumn"`
+	// How to compute a value between the table's points. Defaults to `LINEAR`.
+	Interpolation *api1.TableLookupInterpolation `json:"interpolation,omitempty"`
+	// What to return for an input outside the table's range. Defaults to `DROP`.
+	Extrapolation *api1.TableLookupExtrapolation `json:"extrapolation,omitempty"`
+}
+
+func (o NumericTableLookupSeries) MarshalJSON() ([]byte, error) {
+	if o.Inputs == nil {
+		o.Inputs = make(map[string]NumericSeries)
+	}
+	type _tmpNumericTableLookupSeries NumericTableLookupSeries
+	return safejson.Marshal(_tmpNumericTableLookupSeries(o))
+}
+
+func (o *NumericTableLookupSeries) UnmarshalJSON(data []byte) error {
+	type _tmpNumericTableLookupSeries NumericTableLookupSeries
+	var rawNumericTableLookupSeries _tmpNumericTableLookupSeries
+	if err := safejson.Unmarshal(data, &rawNumericTableLookupSeries); err != nil {
+		return err
+	}
+	if rawNumericTableLookupSeries.Inputs == nil {
+		rawNumericTableLookupSeries.Inputs = make(map[string]NumericSeries)
+	}
+	*o = NumericTableLookupSeries(rawNumericTableLookupSeries)
+	return nil
+}
+
+func (o NumericTableLookupSeries) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *NumericTableLookupSeries) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // Applies a tag predicate to the numeric series produced by input.
 type NumericTagFilterSeries struct {
 	Input     NumericSeries     `json:"input"`
@@ -5396,6 +5505,22 @@ type RangesAnchor struct {
 	Index *api1.IntegerConstant `json:"index,omitempty"`
 	// Ordering by range start timestamp before selecting the index. Defaults to ASC.
 	SortOrder *api1.RangeSortOrder `json:"sortOrder,omitempty"`
+	/*
+	   Defaults to true, which fails alignment if any anchored input has no range at the selected index.
+	   Explicitly set false to exclude unmatched inputs. If none match, the result is empty.
+	*/
+	RequireAnchor *bool `json:"requireAnchor,omitempty"`
+	/*
+	   Optional user-facing name for the condition. Display metadata only; it does not affect how the anchor
+	   is evaluated.
+	*/
+	Title *string `json:"title,omitempty"`
+	/*
+	   Optional compute-expression source `ranges` was compiled from, kept so a client can show and edit the
+	   condition as code. Display metadata only; it does not affect how the anchor is evaluated, and `ranges`
+	   is not derived from it.
+	*/
+	Expression *string `json:"expression,omitempty"`
 }
 
 func (o RangesAnchor) MarshalYAML() (interface{}, error) {
@@ -5529,6 +5654,110 @@ func (o RefpropSeriesV2) MarshalYAML() (interface{}, error) {
 }
 
 func (o *RefpropSeriesV2) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+For all branches on the input dataset whose leaf entity has a relation instantiation of the
+input relation from the correct side (see RelationEndSelector), we take a single step along
+this relation to resolve to the entity on the other side of it, injecting tag {RELATION_RID: source_primary_key}
+for the entity on the source side of the hop
+
+NOTE: if the entire DAG takes two different steps over the same relation definition, the tag will be overwritten
+with the primary key on the source of the latest hop
+*/
+type RelationTraversal struct {
+	Relation api2.RelationEndSelector `json:"relation"`
+	// set to true if you would like to include the original channels on the source side of the relation.
+	IncludeInputChannels bool `json:"includeInputChannels"`
+}
+
+func (o RelationTraversal) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *RelationTraversal) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+Resolves the underlying dataset for the entity on the other side of the provided relation,
+optionally also including the original requested channels in the request
+*/
+type RelationTraversalDataset struct {
+	// The source dataset
+	Input Dataset `json:"input"`
+	/*
+	   traversal takes a single step from the input dataset, and you
+	   can nest dataset traversals to chain multiple steps
+	*/
+	Traversal RelationTraversal `json:"traversal"`
+}
+
+func (o RelationTraversalDataset) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *RelationTraversalDataset) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Matches a resource when any of its types is in types. Currently only supported for assets.
+// safelogging:@Safe
+type ResourceTypesFilter struct {
+	Types []api2.TypeRid `json:"types" safelogging:"@Safe"`
+}
+
+func (o ResourceTypesFilter) MarshalJSON() ([]byte, error) {
+	if o.Types == nil {
+		o.Types = make([]api2.TypeRid, 0)
+	}
+	type _tmpResourceTypesFilter ResourceTypesFilter
+	return safejson.Marshal(_tmpResourceTypesFilter(o))
+}
+
+func (o *ResourceTypesFilter) UnmarshalJSON(data []byte) error {
+	type _tmpResourceTypesFilter ResourceTypesFilter
+	var rawResourceTypesFilter _tmpResourceTypesFilter
+	if err := safejson.Unmarshal(data, &rawResourceTypesFilter); err != nil {
+		return err
+	}
+	if rawResourceTypesFilter.Types == nil {
+		rawResourceTypesFilter.Types = make([]api2.TypeRid, 0)
+	}
+	*o = ResourceTypesFilter(rawResourceTypesFilter)
+	return nil
+}
+
+func (o ResourceTypesFilter) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ResourceTypesFilter) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -5808,6 +6037,35 @@ func (o *SearchDataset) UnmarshalYAML(unmarshal func(interface{}) error) error {
 }
 
 /*
+Outputs each run's duration, from its start to its end, as a constant per run backing `dataset`. The
+constant carries the run's tags but not ASSET_RID or DATA_SCOPE, so it aligns with every series of that
+run, including pairByTag output, e.g. to compute the fraction of a run spent in a condition. The duration covers the whole run, not just the part inside the query window.
+Runs without an end time produce no output, and it is an error if no run backing `dataset` has one.
+If `dataset` is empty, it inherits the dataset of the operation that references this series.
+*/
+type SelectEntityDurationSeries struct {
+	Dataset *Dataset `json:"dataset,omitempty"`
+	// The unit of the output values. Defaults to seconds.
+	TimeUnit *api.TimeUnit `json:"timeUnit,omitempty"`
+}
+
+func (o SelectEntityDurationSeries) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *SelectEntityDurationSeries) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
 For each timestamp, selects a single enum value from the 1D enum array at the specified index. If the index
 is out of bounds for an array at a given timestamp, it is omitted.
 */
@@ -5906,10 +6164,10 @@ func (o *SelectOldestPointsSeries) UnmarshalYAML(unmarshal func(interface{}) err
 }
 
 /*
-Selects a typed property value from every asset or run branch resolved from `dataset`. Inside a
-`WithSeriesDataset` definition, `dataset` may be omitted to use that node's wrapping input; it is required
-everywhere else. Asset branches read properties directly from their asset. Run branches read properties
-directly from their run, never from a backing asset or dataset. Direct saved-dataset branches are unsupported.
+Selects a typed property value from every asset or run branch resolved from `dataset`. If `dataset` is
+empty, it inherits the dataset of the operation that references this series. Asset branches read properties
+directly from their asset. Run branches read properties directly from their run, never from a backing asset
+or dataset. Direct saved-dataset branches are unsupported.
 */
 // safelogging:@Unsafe
 type SelectProperty struct {
@@ -5944,10 +6202,7 @@ through the reserved tag filter.
 type SelectSeries struct {
 	// The identifying series name to query
 	Name *api1.StringConstant `json:"name,omitempty"`
-	/*
-	   The dataset providing the data to query. May be omitted inside a `WithSeriesDataset` series definition,
-	   in which case it defaults to that node's wrapping `input`; required everywhere else.
-	*/
+	// The dataset to query. If empty, inherits the dataset of the operation that references this series.
 	Dataset *Dataset `json:"dataset,omitempty"`
 	// Raw-series sampling options. Supported for numeric and enum raw series.
 	Sampling *api1.Sampling `json:"sampling,omitempty"`

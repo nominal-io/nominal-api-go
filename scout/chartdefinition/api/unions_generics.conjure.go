@@ -1086,6 +1086,218 @@ type DisconnectedValueVisualizationVisitorWithT[T any] interface {
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
+type DropdownActionWithT[T any] DropdownAction
+
+func (u *DropdownActionWithT[T]) Accept(ctx context.Context, v DropdownActionVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "sendCommands":
+		if u.sendCommands == nil {
+			return result, fmt.Errorf("field \"sendCommands\" is required")
+		}
+		return v.VisitSendCommands(ctx, *u.sendCommands)
+	}
+}
+
+func (u *DropdownActionWithT[T]) AcceptFuncs(sendCommandsFunc func(DropdownSendCommandsAction) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "sendCommands":
+		if u.sendCommands == nil {
+			return result, fmt.Errorf("field \"sendCommands\" is required")
+		}
+		return sendCommandsFunc(*u.sendCommands)
+	}
+}
+
+func (u *DropdownActionWithT[T]) SendCommandsNoopSuccess(DropdownSendCommandsAction) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *DropdownActionWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type DropdownActionVisitorWithT[T any] interface {
+	VisitSendCommands(ctx context.Context, v DropdownSendCommandsAction) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type DropdownOptionsWithT[T any] DropdownOptions
+
+func (u *DropdownOptionsWithT[T]) Accept(ctx context.Context, v DropdownOptionsVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "string":
+		if u.string == nil {
+			return result, fmt.Errorf("field \"string\" is required")
+		}
+		return v.VisitString(ctx, *u.string)
+	}
+}
+
+func (u *DropdownOptionsWithT[T]) AcceptFuncs(stringFunc func(StringDropdownOptions) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "string":
+		if u.string == nil {
+			return result, fmt.Errorf("field \"string\" is required")
+		}
+		return stringFunc(*u.string)
+	}
+}
+
+func (u *DropdownOptionsWithT[T]) StringNoopSuccess(StringDropdownOptions) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *DropdownOptionsWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type DropdownOptionsVisitorWithT[T any] interface {
+	VisitString(ctx context.Context, v StringDropdownOptions) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type DropdownTriggerWithT[T any] DropdownTrigger
+
+func (u *DropdownTriggerWithT[T]) Accept(ctx context.Context, v DropdownTriggerVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "select":
+		if u.select_ == nil {
+			return result, fmt.Errorf("field \"select\" is required")
+		}
+		return v.VisitSelect(ctx, *u.select_)
+	case "button":
+		if u.button == nil {
+			return result, fmt.Errorf("field \"button\" is required")
+		}
+		return v.VisitButton(ctx, *u.button)
+	}
+}
+
+func (u *DropdownTriggerWithT[T]) AcceptFuncs(select_Func func(DropdownSelectTrigger) (T, error), buttonFunc func(ButtonTrigger) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "select":
+		if u.select_ == nil {
+			return result, fmt.Errorf("field \"select\" is required")
+		}
+		return select_Func(*u.select_)
+	case "button":
+		if u.button == nil {
+			return result, fmt.Errorf("field \"button\" is required")
+		}
+		return buttonFunc(*u.button)
+	}
+}
+
+func (u *DropdownTriggerWithT[T]) SelectNoopSuccess(DropdownSelectTrigger) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *DropdownTriggerWithT[T]) ButtonNoopSuccess(ButtonTrigger) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *DropdownTriggerWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type DropdownTriggerVisitorWithT[T any] interface {
+	VisitSelect(ctx context.Context, v DropdownSelectTrigger) (T, error)
+	VisitButton(ctx context.Context, v ButtonTrigger) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type DropdownVizDefinitionWithT[T any] DropdownVizDefinition
+
+func (u *DropdownVizDefinitionWithT[T]) Accept(ctx context.Context, v DropdownVizDefinitionVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return result, fmt.Errorf("field \"v1\" is required")
+		}
+		return v.VisitV1(ctx, *u.v1)
+	}
+}
+
+func (u *DropdownVizDefinitionWithT[T]) AcceptFuncs(v1Func func(DropdownVizDefinitionV1) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return result, fmt.Errorf("field \"v1\" is required")
+		}
+		return v1Func(*u.v1)
+	}
+}
+
+func (u *DropdownVizDefinitionWithT[T]) V1NoopSuccess(DropdownVizDefinitionV1) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *DropdownVizDefinitionWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type DropdownVizDefinitionVisitorWithT[T any] interface {
+	VisitV1(ctx context.Context, v DropdownVizDefinitionV1) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
 type EndNodeVizDefinitionWithT[T any] EndNodeVizDefinition
 
 func (u *EndNodeVizDefinitionWithT[T]) Accept(ctx context.Context, v EndNodeVizDefinitionVisitorWithT[T]) (T, error) {
@@ -3704,10 +3916,15 @@ func (u *NumberInputTriggerWithT[T]) Accept(ctx context.Context, v NumberInputTr
 			return result, fmt.Errorf("field \"commit\" is required")
 		}
 		return v.VisitCommit(ctx, *u.commit)
+	case "button":
+		if u.button == nil {
+			return result, fmt.Errorf("field \"button\" is required")
+		}
+		return v.VisitButton(ctx, *u.button)
 	}
 }
 
-func (u *NumberInputTriggerWithT[T]) AcceptFuncs(commitFunc func(NumberInputCommitTrigger) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *NumberInputTriggerWithT[T]) AcceptFuncs(commitFunc func(NumberInputCommitTrigger) (T, error), buttonFunc func(ButtonTrigger) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -3720,10 +3937,20 @@ func (u *NumberInputTriggerWithT[T]) AcceptFuncs(commitFunc func(NumberInputComm
 			return result, fmt.Errorf("field \"commit\" is required")
 		}
 		return commitFunc(*u.commit)
+	case "button":
+		if u.button == nil {
+			return result, fmt.Errorf("field \"button\" is required")
+		}
+		return buttonFunc(*u.button)
 	}
 }
 
 func (u *NumberInputTriggerWithT[T]) CommitNoopSuccess(NumberInputCommitTrigger) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *NumberInputTriggerWithT[T]) ButtonNoopSuccess(ButtonTrigger) (T, error) {
 	var result T
 	return result, nil
 }
@@ -3735,6 +3962,7 @@ func (u *NumberInputTriggerWithT[T]) ErrorOnUnknown(typeName string) (T, error) 
 
 type NumberInputTriggerVisitorWithT[T any] interface {
 	VisitCommit(ctx context.Context, v NumberInputCommitTrigger) (T, error)
+	VisitButton(ctx context.Context, v ButtonTrigger) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -3849,6 +4077,169 @@ func (u *NumberInputVizDefinitionWithT[T]) ErrorOnUnknown(typeName string) (T, e
 
 type NumberInputVizDefinitionVisitorWithT[T any] interface {
 	VisitV1(ctx context.Context, v NumberInputVizDefinitionV1) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type NumberSliderActionWithT[T any] NumberSliderAction
+
+func (u *NumberSliderActionWithT[T]) Accept(ctx context.Context, v NumberSliderActionVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "sendCommands":
+		if u.sendCommands == nil {
+			return result, fmt.Errorf("field \"sendCommands\" is required")
+		}
+		return v.VisitSendCommands(ctx, *u.sendCommands)
+	case "setVariableConstant":
+		if u.setVariableConstant == nil {
+			return result, fmt.Errorf("field \"setVariableConstant\" is required")
+		}
+		return v.VisitSetVariableConstant(ctx, *u.setVariableConstant)
+	}
+}
+
+func (u *NumberSliderActionWithT[T]) AcceptFuncs(sendCommandsFunc func(NumberSliderSendCommandsAction) (T, error), setVariableConstantFunc func(NumberSliderSetVariableConstantAction) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "sendCommands":
+		if u.sendCommands == nil {
+			return result, fmt.Errorf("field \"sendCommands\" is required")
+		}
+		return sendCommandsFunc(*u.sendCommands)
+	case "setVariableConstant":
+		if u.setVariableConstant == nil {
+			return result, fmt.Errorf("field \"setVariableConstant\" is required")
+		}
+		return setVariableConstantFunc(*u.setVariableConstant)
+	}
+}
+
+func (u *NumberSliderActionWithT[T]) SendCommandsNoopSuccess(NumberSliderSendCommandsAction) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *NumberSliderActionWithT[T]) SetVariableConstantNoopSuccess(NumberSliderSetVariableConstantAction) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *NumberSliderActionWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type NumberSliderActionVisitorWithT[T any] interface {
+	VisitSendCommands(ctx context.Context, v NumberSliderSendCommandsAction) (T, error)
+	VisitSetVariableConstant(ctx context.Context, v NumberSliderSetVariableConstantAction) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type NumberSliderTriggerWithT[T any] NumberSliderTrigger
+
+func (u *NumberSliderTriggerWithT[T]) Accept(ctx context.Context, v NumberSliderTriggerVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "commit":
+		if u.commit == nil {
+			return result, fmt.Errorf("field \"commit\" is required")
+		}
+		return v.VisitCommit(ctx, *u.commit)
+	}
+}
+
+func (u *NumberSliderTriggerWithT[T]) AcceptFuncs(commitFunc func(NumberSliderCommitTrigger) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "commit":
+		if u.commit == nil {
+			return result, fmt.Errorf("field \"commit\" is required")
+		}
+		return commitFunc(*u.commit)
+	}
+}
+
+func (u *NumberSliderTriggerWithT[T]) CommitNoopSuccess(NumberSliderCommitTrigger) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *NumberSliderTriggerWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type NumberSliderTriggerVisitorWithT[T any] interface {
+	VisitCommit(ctx context.Context, v NumberSliderCommitTrigger) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type NumberSliderVizDefinitionWithT[T any] NumberSliderVizDefinition
+
+func (u *NumberSliderVizDefinitionWithT[T]) Accept(ctx context.Context, v NumberSliderVizDefinitionVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return result, fmt.Errorf("field \"v1\" is required")
+		}
+		return v.VisitV1(ctx, *u.v1)
+	}
+}
+
+func (u *NumberSliderVizDefinitionWithT[T]) AcceptFuncs(v1Func func(NumberSliderVizDefinitionV1) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return result, fmt.Errorf("field \"v1\" is required")
+		}
+		return v1Func(*u.v1)
+	}
+}
+
+func (u *NumberSliderVizDefinitionWithT[T]) V1NoopSuccess(NumberSliderVizDefinitionV1) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *NumberSliderVizDefinitionWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type NumberSliderVizDefinitionVisitorWithT[T any] interface {
+	VisitV1(ctx context.Context, v NumberSliderVizDefinitionV1) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -6907,6 +7298,55 @@ type TimeSeriesTablePanelDefinitionVisitorWithT[T any] interface {
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
+type ToggleVizDefinitionWithT[T any] ToggleVizDefinition
+
+func (u *ToggleVizDefinitionWithT[T]) Accept(ctx context.Context, v ToggleVizDefinitionVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return result, fmt.Errorf("field \"v1\" is required")
+		}
+		return v.VisitV1(ctx, *u.v1)
+	}
+}
+
+func (u *ToggleVizDefinitionWithT[T]) AcceptFuncs(v1Func func(ToggleVizDefinitionV1) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return result, fmt.Errorf("field \"v1\" is required")
+		}
+		return v1Func(*u.v1)
+	}
+}
+
+func (u *ToggleVizDefinitionWithT[T]) V1NoopSuccess(ToggleVizDefinitionV1) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ToggleVizDefinitionWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type ToggleVizDefinitionVisitorWithT[T any] interface {
+	VisitV1(ctx context.Context, v ToggleVizDefinitionV1) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
 type TraceComputeConfigWithT[T any] TraceComputeConfig
 
 func (u *TraceComputeConfigWithT[T]) Accept(ctx context.Context, v TraceComputeConfigVisitorWithT[T]) (T, error) {
@@ -7637,6 +8077,71 @@ type ValueVizDisplayVisitorWithT[T any] interface {
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
+type ValueVizFillWithT[T any] ValueVizFill
+
+func (u *ValueVizFillWithT[T]) Accept(ctx context.Context, v ValueVizFillVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "color":
+		if u.color == nil {
+			return result, fmt.Errorf("field \"color\" is required")
+		}
+		return v.VisitColor(ctx, *u.color)
+	case "transparent":
+		if u.transparent == nil {
+			return result, fmt.Errorf("field \"transparent\" is required")
+		}
+		return v.VisitTransparent(ctx, *u.transparent)
+	}
+}
+
+func (u *ValueVizFillWithT[T]) AcceptFuncs(colorFunc func(api1.HexColor) (T, error), transparentFunc func(ValueVizTransparentFill) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "color":
+		if u.color == nil {
+			return result, fmt.Errorf("field \"color\" is required")
+		}
+		return colorFunc(*u.color)
+	case "transparent":
+		if u.transparent == nil {
+			return result, fmt.Errorf("field \"transparent\" is required")
+		}
+		return transparentFunc(*u.transparent)
+	}
+}
+
+func (u *ValueVizFillWithT[T]) ColorNoopSuccess(api1.HexColor) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ValueVizFillWithT[T]) TransparentNoopSuccess(ValueVizTransparentFill) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ValueVizFillWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type ValueVizFillVisitorWithT[T any] interface {
+	VisitColor(ctx context.Context, v api1.HexColor) (T, error)
+	VisitTransparent(ctx context.Context, v ValueVizTransparentFill) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
 type ValueVizLimitsWithT[T any] ValueVizLimits
 
 func (u *ValueVizLimitsWithT[T]) Accept(ctx context.Context, v ValueVizLimitsVisitorWithT[T]) (T, error) {
@@ -8176,6 +8681,11 @@ func (u *VizDefinitionWithT[T]) Accept(ctx context.Context, v VizDefinitionVisit
 			return result, fmt.Errorf("field \"checklist\" is required")
 		}
 		return v.VisitChecklist(ctx, *u.checklist)
+	case "dropdown":
+		if u.dropdown == nil {
+			return result, fmt.Errorf("field \"dropdown\" is required")
+		}
+		return v.VisitDropdown(ctx, *u.dropdown)
 	case "endNode":
 		if u.endNode == nil {
 			return result, fmt.Errorf("field \"endNode\" is required")
@@ -8241,6 +8751,11 @@ func (u *VizDefinitionWithT[T]) Accept(ctx context.Context, v VizDefinitionVisit
 			return result, fmt.Errorf("field \"numberInput\" is required")
 		}
 		return v.VisitNumberInput(ctx, *u.numberInput)
+	case "numberSlider":
+		if u.numberSlider == nil {
+			return result, fmt.Errorf("field \"numberSlider\" is required")
+		}
+		return v.VisitNumberSlider(ctx, *u.numberSlider)
 	case "orifice":
 		if u.orifice == nil {
 			return result, fmt.Errorf("field \"orifice\" is required")
@@ -8311,6 +8826,11 @@ func (u *VizDefinitionWithT[T]) Accept(ctx context.Context, v VizDefinitionVisit
 			return result, fmt.Errorf("field \"timeSeriesTable\" is required")
 		}
 		return v.VisitTimeSeriesTable(ctx, *u.timeSeriesTable)
+	case "toggle":
+		if u.toggle == nil {
+			return result, fmt.Errorf("field \"toggle\" is required")
+		}
+		return v.VisitToggle(ctx, *u.toggle)
 	case "value":
 		if u.value == nil {
 			return result, fmt.Errorf("field \"value\" is required")
@@ -8334,7 +8854,7 @@ func (u *VizDefinitionWithT[T]) Accept(ctx context.Context, v VizDefinitionVisit
 	}
 }
 
-func (u *VizDefinitionWithT[T]) AcceptFuncs(boundaryFunc func(BoundaryVizDefinition) (T, error), burstDiscFunc func(BurstDiscVizDefinition) (T, error), buttonFunc func(ButtonVizDefinition) (T, error), cartesianFunc func(CartesianChartDefinition) (T, error), checklistFunc func(ChecklistChartDefinition) (T, error), endNodeFunc func(EndNodeVizDefinition) (T, error), frequencyFunc func(FrequencyChartDefinition) (T, error), gaugeFunc func(GaugeVizDefinition) (T, error), geoFunc func(GeoVizDefinition) (T, error), geo3dFunc func(Geo3dDefinition) (T, error), heatExchangerFunc func(HeatExchangerVizDefinition) (T, error), histogramFunc func(HistogramChartDefinition) (T, error), imageFunc func(ImageVizDefinition) (T, error), indicatorFunc func(IndicatorVizDefinition) (T, error), instrumentFunc func(InstrumentVizDefinition) (T, error), logFunc func(LogPanelDefinition) (T, error), markdownFunc func(MarkdownPanelDefinition) (T, error), numberInputFunc func(NumberInputVizDefinition) (T, error), orificeFunc func(OrificeVizDefinition) (T, error), plotlyFunc func(PlotlyPanelDefinition) (T, error), primaryFlightDisplayFunc func(PrimaryFlightDisplayVizDefinition) (T, error), procedureFunc func(ProcedureVizDefinition) (T, error), pumpFunc func(PumpVizDefinition) (T, error), regulatorFunc func(RegulatorVizDefinition) (T, error), shapeFunc func(ShapeVizDefinition) (T, error), sqlTableFunc func(SqlTableVizDefinition) (T, error), sqlTimeSeriesFunc func(SqlTimeSeriesVizDefinition) (T, error), tankFunc func(TankVizDefinition) (T, error), textBoxFunc func(TextBoxVizDefinition) (T, error), thrustChamberFunc func(ThrustChamberVizDefinition) (T, error), timeSeriesFunc func(TimeSeriesChartDefinition) (T, error), timeSeriesTableFunc func(TimeSeriesTablePanelDefinition) (T, error), valueFunc func(ValueVizDefinition) (T, error), valueTableFunc func(ValueTableDefinition) (T, error), valveFunc func(ValveVizDefinition) (T, error), videoFunc func(VideoVizDefinition) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *VizDefinitionWithT[T]) AcceptFuncs(boundaryFunc func(BoundaryVizDefinition) (T, error), burstDiscFunc func(BurstDiscVizDefinition) (T, error), buttonFunc func(ButtonVizDefinition) (T, error), cartesianFunc func(CartesianChartDefinition) (T, error), checklistFunc func(ChecklistChartDefinition) (T, error), dropdownFunc func(DropdownVizDefinition) (T, error), endNodeFunc func(EndNodeVizDefinition) (T, error), frequencyFunc func(FrequencyChartDefinition) (T, error), gaugeFunc func(GaugeVizDefinition) (T, error), geoFunc func(GeoVizDefinition) (T, error), geo3dFunc func(Geo3dDefinition) (T, error), heatExchangerFunc func(HeatExchangerVizDefinition) (T, error), histogramFunc func(HistogramChartDefinition) (T, error), imageFunc func(ImageVizDefinition) (T, error), indicatorFunc func(IndicatorVizDefinition) (T, error), instrumentFunc func(InstrumentVizDefinition) (T, error), logFunc func(LogPanelDefinition) (T, error), markdownFunc func(MarkdownPanelDefinition) (T, error), numberInputFunc func(NumberInputVizDefinition) (T, error), numberSliderFunc func(NumberSliderVizDefinition) (T, error), orificeFunc func(OrificeVizDefinition) (T, error), plotlyFunc func(PlotlyPanelDefinition) (T, error), primaryFlightDisplayFunc func(PrimaryFlightDisplayVizDefinition) (T, error), procedureFunc func(ProcedureVizDefinition) (T, error), pumpFunc func(PumpVizDefinition) (T, error), regulatorFunc func(RegulatorVizDefinition) (T, error), shapeFunc func(ShapeVizDefinition) (T, error), sqlTableFunc func(SqlTableVizDefinition) (T, error), sqlTimeSeriesFunc func(SqlTimeSeriesVizDefinition) (T, error), tankFunc func(TankVizDefinition) (T, error), textBoxFunc func(TextBoxVizDefinition) (T, error), thrustChamberFunc func(ThrustChamberVizDefinition) (T, error), timeSeriesFunc func(TimeSeriesChartDefinition) (T, error), timeSeriesTableFunc func(TimeSeriesTablePanelDefinition) (T, error), toggleFunc func(ToggleVizDefinition) (T, error), valueFunc func(ValueVizDefinition) (T, error), valueTableFunc func(ValueTableDefinition) (T, error), valveFunc func(ValveVizDefinition) (T, error), videoFunc func(VideoVizDefinition) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -8367,6 +8887,11 @@ func (u *VizDefinitionWithT[T]) AcceptFuncs(boundaryFunc func(BoundaryVizDefinit
 			return result, fmt.Errorf("field \"checklist\" is required")
 		}
 		return checklistFunc(*u.checklist)
+	case "dropdown":
+		if u.dropdown == nil {
+			return result, fmt.Errorf("field \"dropdown\" is required")
+		}
+		return dropdownFunc(*u.dropdown)
 	case "endNode":
 		if u.endNode == nil {
 			return result, fmt.Errorf("field \"endNode\" is required")
@@ -8432,6 +8957,11 @@ func (u *VizDefinitionWithT[T]) AcceptFuncs(boundaryFunc func(BoundaryVizDefinit
 			return result, fmt.Errorf("field \"numberInput\" is required")
 		}
 		return numberInputFunc(*u.numberInput)
+	case "numberSlider":
+		if u.numberSlider == nil {
+			return result, fmt.Errorf("field \"numberSlider\" is required")
+		}
+		return numberSliderFunc(*u.numberSlider)
 	case "orifice":
 		if u.orifice == nil {
 			return result, fmt.Errorf("field \"orifice\" is required")
@@ -8502,6 +9032,11 @@ func (u *VizDefinitionWithT[T]) AcceptFuncs(boundaryFunc func(BoundaryVizDefinit
 			return result, fmt.Errorf("field \"timeSeriesTable\" is required")
 		}
 		return timeSeriesTableFunc(*u.timeSeriesTable)
+	case "toggle":
+		if u.toggle == nil {
+			return result, fmt.Errorf("field \"toggle\" is required")
+		}
+		return toggleFunc(*u.toggle)
 	case "value":
 		if u.value == nil {
 			return result, fmt.Errorf("field \"value\" is required")
@@ -8546,6 +9081,11 @@ func (u *VizDefinitionWithT[T]) CartesianNoopSuccess(CartesianChartDefinition) (
 }
 
 func (u *VizDefinitionWithT[T]) ChecklistNoopSuccess(ChecklistChartDefinition) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *VizDefinitionWithT[T]) DropdownNoopSuccess(DropdownVizDefinition) (T, error) {
 	var result T
 	return result, nil
 }
@@ -8611,6 +9151,11 @@ func (u *VizDefinitionWithT[T]) MarkdownNoopSuccess(MarkdownPanelDefinition) (T,
 }
 
 func (u *VizDefinitionWithT[T]) NumberInputNoopSuccess(NumberInputVizDefinition) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *VizDefinitionWithT[T]) NumberSliderNoopSuccess(NumberSliderVizDefinition) (T, error) {
 	var result T
 	return result, nil
 }
@@ -8685,6 +9230,11 @@ func (u *VizDefinitionWithT[T]) TimeSeriesTableNoopSuccess(TimeSeriesTablePanelD
 	return result, nil
 }
 
+func (u *VizDefinitionWithT[T]) ToggleNoopSuccess(ToggleVizDefinition) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *VizDefinitionWithT[T]) ValueNoopSuccess(ValueVizDefinition) (T, error) {
 	var result T
 	return result, nil
@@ -8716,6 +9266,7 @@ type VizDefinitionVisitorWithT[T any] interface {
 	VisitButton(ctx context.Context, v ButtonVizDefinition) (T, error)
 	VisitCartesian(ctx context.Context, v CartesianChartDefinition) (T, error)
 	VisitChecklist(ctx context.Context, v ChecklistChartDefinition) (T, error)
+	VisitDropdown(ctx context.Context, v DropdownVizDefinition) (T, error)
 	VisitEndNode(ctx context.Context, v EndNodeVizDefinition) (T, error)
 	VisitFrequency(ctx context.Context, v FrequencyChartDefinition) (T, error)
 	VisitGauge(ctx context.Context, v GaugeVizDefinition) (T, error)
@@ -8729,6 +9280,7 @@ type VizDefinitionVisitorWithT[T any] interface {
 	VisitLog(ctx context.Context, v LogPanelDefinition) (T, error)
 	VisitMarkdown(ctx context.Context, v MarkdownPanelDefinition) (T, error)
 	VisitNumberInput(ctx context.Context, v NumberInputVizDefinition) (T, error)
+	VisitNumberSlider(ctx context.Context, v NumberSliderVizDefinition) (T, error)
 	VisitOrifice(ctx context.Context, v OrificeVizDefinition) (T, error)
 	VisitPlotly(ctx context.Context, v PlotlyPanelDefinition) (T, error)
 	VisitPrimaryFlightDisplay(ctx context.Context, v PrimaryFlightDisplayVizDefinition) (T, error)
@@ -8743,6 +9295,7 @@ type VizDefinitionVisitorWithT[T any] interface {
 	VisitThrustChamber(ctx context.Context, v ThrustChamberVizDefinition) (T, error)
 	VisitTimeSeries(ctx context.Context, v TimeSeriesChartDefinition) (T, error)
 	VisitTimeSeriesTable(ctx context.Context, v TimeSeriesTablePanelDefinition) (T, error)
+	VisitToggle(ctx context.Context, v ToggleVizDefinition) (T, error)
 	VisitValue(ctx context.Context, v ValueVizDefinition) (T, error)
 	VisitValueTable(ctx context.Context, v ValueTableDefinition) (T, error)
 	VisitValve(ctx context.Context, v ValveVizDefinition) (T, error)

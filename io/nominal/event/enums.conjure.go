@@ -349,12 +349,21 @@ const (
 	SortField_DISPOSITION_STATUS SortField_Value = "DISPOSITION_STATUS"
 	SortField_PRIORITY           SortField_Value = "PRIORITY"
 	SortField_EVENT_NAME         SortField_Value = "EVENT_NAME"
-	SortField_UNKNOWN            SortField_Value = "UNKNOWN"
+	/*
+	   Orders the events the query matches, best first whatever isDescending says, by how well the event name
+	   matches the query's searchText and exactMatch text, with the tiers RELEVANCE uses for runs: the same name
+	   ignoring case and punctuation first, then a name whose words start with the text's words in order, then a
+	   name with every word of the text as a whole word, then a name holding every word, then name and
+	   description together holding every word, each ordered by trigram similarity. It does not change which
+	   events match. Without text in the query, orders like START_TIME.
+	*/
+	SortField_RELEVANCE SortField_Value = "RELEVANCE"
+	SortField_UNKNOWN   SortField_Value = "UNKNOWN"
 )
 
 // SortField_Values returns all known variants of SortField.
 func SortField_Values() []SortField_Value {
-	return []SortField_Value{SortField_START_TIME, SortField_END_TIME, SortField_DURATION, SortField_DISPOSITION_STATUS, SortField_PRIORITY, SortField_EVENT_NAME}
+	return []SortField_Value{SortField_START_TIME, SortField_END_TIME, SortField_DURATION, SortField_DISPOSITION_STATUS, SortField_PRIORITY, SortField_EVENT_NAME, SortField_RELEVANCE}
 }
 
 func New_SortField(value SortField_Value) SortField {
@@ -364,7 +373,7 @@ func New_SortField(value SortField_Value) SortField {
 // IsUnknown returns false for all known variants of SortField and true otherwise.
 func (e SortField) IsUnknown() bool {
 	switch e.val {
-	case SortField_START_TIME, SortField_END_TIME, SortField_DURATION, SortField_DISPOSITION_STATUS, SortField_PRIORITY, SortField_EVENT_NAME:
+	case SortField_START_TIME, SortField_END_TIME, SortField_DURATION, SortField_DISPOSITION_STATUS, SortField_PRIORITY, SortField_EVENT_NAME, SortField_RELEVANCE:
 		return false
 	}
 	return true
@@ -401,6 +410,8 @@ func (e *SortField) UnmarshalText(data []byte) error {
 		*e = New_SortField(SortField_PRIORITY)
 	case "EVENT_NAME":
 		*e = New_SortField(SortField_EVENT_NAME)
+	case "RELEVANCE":
+		*e = New_SortField(SortField_RELEVANCE)
 	}
 	return nil
 }

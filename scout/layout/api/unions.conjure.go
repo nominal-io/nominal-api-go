@@ -1041,16 +1041,18 @@ type HmiObject struct {
 	typ        string
 	widget     *HmiWidget
 	connection *CanvasConnection
+	section    *HmiSection
 }
 
 type hmiObjectDeserializer struct {
 	Type       string            `json:"type"`
 	Widget     *HmiWidget        `json:"widget"`
 	Connection *CanvasConnection `json:"connection"`
+	Section    *HmiSection       `json:"section"`
 }
 
 func (u *hmiObjectDeserializer) toStruct() HmiObject {
-	return HmiObject{typ: u.Type, widget: u.Widget, connection: u.Connection}
+	return HmiObject{typ: u.Type, widget: u.Widget, connection: u.Connection, section: u.Section}
 }
 
 func (u *HmiObject) toSerializer() (interface{}, error) {
@@ -1073,6 +1075,14 @@ func (u *HmiObject) toSerializer() (interface{}, error) {
 			Type       string           `json:"type"`
 			Connection CanvasConnection `json:"connection"`
 		}{Type: "connection", Connection: *u.connection}, nil
+	case "section":
+		if u.section == nil {
+			return nil, fmt.Errorf("field \"section\" is required")
+		}
+		return struct {
+			Type    string     `json:"type"`
+			Section HmiSection `json:"section"`
+		}{Type: "section", Section: *u.section}, nil
 	}
 }
 
@@ -1099,6 +1109,10 @@ func (u *HmiObject) UnmarshalJSON(data []byte) error {
 		if u.connection == nil {
 			return fmt.Errorf("field \"connection\" is required")
 		}
+	case "section":
+		if u.section == nil {
+			return fmt.Errorf("field \"section\" is required")
+		}
 	}
 	return nil
 }
@@ -1119,7 +1133,7 @@ func (u *HmiObject) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *HmiObject) AcceptFuncs(widgetFunc func(HmiWidget) error, connectionFunc func(CanvasConnection) error, unknownFunc func(string) error) error {
+func (u *HmiObject) AcceptFuncs(widgetFunc func(HmiWidget) error, connectionFunc func(CanvasConnection) error, sectionFunc func(HmiSection) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -1136,6 +1150,11 @@ func (u *HmiObject) AcceptFuncs(widgetFunc func(HmiWidget) error, connectionFunc
 			return fmt.Errorf("field \"connection\" is required")
 		}
 		return connectionFunc(*u.connection)
+	case "section":
+		if u.section == nil {
+			return fmt.Errorf("field \"section\" is required")
+		}
+		return sectionFunc(*u.section)
 	}
 }
 
@@ -1144,6 +1163,10 @@ func (u *HmiObject) WidgetNoopSuccess(_ HmiWidget) error {
 }
 
 func (u *HmiObject) ConnectionNoopSuccess(_ CanvasConnection) error {
+	return nil
+}
+
+func (u *HmiObject) SectionNoopSuccess(_ HmiSection) error {
 	return nil
 }
 
@@ -1168,12 +1191,18 @@ func (u *HmiObject) Accept(v HmiObjectVisitor) error {
 			return fmt.Errorf("field \"connection\" is required")
 		}
 		return v.VisitConnection(*u.connection)
+	case "section":
+		if u.section == nil {
+			return fmt.Errorf("field \"section\" is required")
+		}
+		return v.VisitSection(*u.section)
 	}
 }
 
 type HmiObjectVisitor interface {
 	VisitWidget(v HmiWidget) error
 	VisitConnection(v CanvasConnection) error
+	VisitSection(v HmiSection) error
 	VisitUnknown(typeName string) error
 }
 
@@ -1194,12 +1223,18 @@ func (u *HmiObject) AcceptWithContext(ctx context.Context, v HmiObjectVisitorWit
 			return fmt.Errorf("field \"connection\" is required")
 		}
 		return v.VisitConnectionWithContext(ctx, *u.connection)
+	case "section":
+		if u.section == nil {
+			return fmt.Errorf("field \"section\" is required")
+		}
+		return v.VisitSectionWithContext(ctx, *u.section)
 	}
 }
 
 type HmiObjectVisitorWithContext interface {
 	VisitWidgetWithContext(ctx context.Context, v HmiWidget) error
 	VisitConnectionWithContext(ctx context.Context, v CanvasConnection) error
+	VisitSectionWithContext(ctx context.Context, v HmiSection) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -1209,6 +1244,145 @@ func NewHmiObjectFromWidget(v HmiWidget) HmiObject {
 
 func NewHmiObjectFromConnection(v CanvasConnection) HmiObject {
 	return HmiObject{typ: "connection", connection: &v}
+}
+
+func NewHmiObjectFromSection(v HmiSection) HmiObject {
+	return HmiObject{typ: "section", section: &v}
+}
+
+type HmiSection struct {
+	typ string
+	v1  *HmiSectionV1
+}
+
+type hmiSectionDeserializer struct {
+	Type string        `json:"type"`
+	V1   *HmiSectionV1 `json:"v1"`
+}
+
+func (u *hmiSectionDeserializer) toStruct() HmiSection {
+	return HmiSection{typ: u.Type, v1: u.V1}
+}
+
+func (u *HmiSection) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return nil, fmt.Errorf("field \"v1\" is required")
+		}
+		return struct {
+			Type string       `json:"type"`
+			V1   HmiSectionV1 `json:"v1"`
+		}{Type: "v1", V1: *u.v1}, nil
+	}
+}
+
+func (u HmiSection) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *HmiSection) UnmarshalJSON(data []byte) error {
+	var deser hmiSectionDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "v1":
+		if u.v1 == nil {
+			return fmt.Errorf("field \"v1\" is required")
+		}
+	}
+	return nil
+}
+
+func (u HmiSection) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *HmiSection) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *HmiSection) AcceptFuncs(v1Func func(HmiSectionV1) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in HmiSection type")
+		}
+		return unknownFunc(u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return fmt.Errorf("field \"v1\" is required")
+		}
+		return v1Func(*u.v1)
+	}
+}
+
+func (u *HmiSection) V1NoopSuccess(_ HmiSectionV1) error {
+	return nil
+}
+
+func (u *HmiSection) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *HmiSection) Accept(v HmiSectionVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return fmt.Errorf("field \"v1\" is required")
+		}
+		return v.VisitV1(*u.v1)
+	}
+}
+
+type HmiSectionVisitor interface {
+	VisitV1(v HmiSectionV1) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *HmiSection) AcceptWithContext(ctx context.Context, v HmiSectionVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return fmt.Errorf("field \"v1\" is required")
+		}
+		return v.VisitV1WithContext(ctx, *u.v1)
+	}
+}
+
+type HmiSectionVisitorWithContext interface {
+	VisitV1WithContext(ctx context.Context, v HmiSectionV1) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewHmiSectionFromV1(v HmiSectionV1) HmiSection {
+	return HmiSection{typ: "v1", v1: &v}
 }
 
 type Panel struct {
@@ -1222,6 +1396,7 @@ type Panel struct {
 	document *DocumentLayout
 	analyst  *AnalystLayout
 	hmi      *HmiLayout
+	slide    *Slide
 }
 
 type panelDeserializer struct {
@@ -1235,10 +1410,11 @@ type panelDeserializer struct {
 	Document *DocumentLayout `json:"document"`
 	Analyst  *AnalystLayout  `json:"analyst"`
 	Hmi      *HmiLayout      `json:"hmi"`
+	Slide    *Slide          `json:"slide"`
 }
 
 func (u *panelDeserializer) toStruct() Panel {
-	return Panel{typ: u.Type, viz: u.Viz, chart: u.Chart, empty: u.Empty, split: u.Split, tabbed: u.Tabbed, canvas: u.Canvas, document: u.Document, analyst: u.Analyst, hmi: u.Hmi}
+	return Panel{typ: u.Type, viz: u.Viz, chart: u.Chart, empty: u.Empty, split: u.Split, tabbed: u.Tabbed, canvas: u.Canvas, document: u.Document, analyst: u.Analyst, hmi: u.Hmi, slide: u.Slide}
 }
 
 func (u *Panel) toSerializer() (interface{}, error) {
@@ -1317,6 +1493,14 @@ func (u *Panel) toSerializer() (interface{}, error) {
 			Type string    `json:"type"`
 			Hmi  HmiLayout `json:"hmi"`
 		}{Type: "hmi", Hmi: *u.hmi}, nil
+	case "slide":
+		if u.slide == nil {
+			return nil, fmt.Errorf("field \"slide\" is required")
+		}
+		return struct {
+			Type  string `json:"type"`
+			Slide Slide  `json:"slide"`
+		}{Type: "slide", Slide: *u.slide}, nil
 	}
 }
 
@@ -1371,6 +1555,10 @@ func (u *Panel) UnmarshalJSON(data []byte) error {
 		if u.hmi == nil {
 			return fmt.Errorf("field \"hmi\" is required")
 		}
+	case "slide":
+		if u.slide == nil {
+			return fmt.Errorf("field \"slide\" is required")
+		}
 	}
 	return nil
 }
@@ -1391,7 +1579,7 @@ func (u *Panel) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *Panel) AcceptFuncs(vizFunc func(VizPanel) error, chartFunc func(ChartPanel) error, emptyFunc func(EmptyPanel) error, splitFunc func(SplitPanel) error, tabbedFunc func(TabbedPanel) error, canvasFunc func(CanvasLayout) error, documentFunc func(DocumentLayout) error, analystFunc func(AnalystLayout) error, hmiFunc func(HmiLayout) error, unknownFunc func(string) error) error {
+func (u *Panel) AcceptFuncs(vizFunc func(VizPanel) error, chartFunc func(ChartPanel) error, emptyFunc func(EmptyPanel) error, splitFunc func(SplitPanel) error, tabbedFunc func(TabbedPanel) error, canvasFunc func(CanvasLayout) error, documentFunc func(DocumentLayout) error, analystFunc func(AnalystLayout) error, hmiFunc func(HmiLayout) error, slideFunc func(Slide) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -1443,6 +1631,11 @@ func (u *Panel) AcceptFuncs(vizFunc func(VizPanel) error, chartFunc func(ChartPa
 			return fmt.Errorf("field \"hmi\" is required")
 		}
 		return hmiFunc(*u.hmi)
+	case "slide":
+		if u.slide == nil {
+			return fmt.Errorf("field \"slide\" is required")
+		}
+		return slideFunc(*u.slide)
 	}
 }
 
@@ -1479,6 +1672,10 @@ func (u *Panel) AnalystNoopSuccess(_ AnalystLayout) error {
 }
 
 func (u *Panel) HmiNoopSuccess(_ HmiLayout) error {
+	return nil
+}
+
+func (u *Panel) SlideNoopSuccess(_ Slide) error {
 	return nil
 }
 
@@ -1538,6 +1735,11 @@ func (u *Panel) Accept(v PanelVisitor) error {
 			return fmt.Errorf("field \"hmi\" is required")
 		}
 		return v.VisitHmi(*u.hmi)
+	case "slide":
+		if u.slide == nil {
+			return fmt.Errorf("field \"slide\" is required")
+		}
+		return v.VisitSlide(*u.slide)
 	}
 }
 
@@ -1551,6 +1753,7 @@ type PanelVisitor interface {
 	VisitDocument(v DocumentLayout) error
 	VisitAnalyst(v AnalystLayout) error
 	VisitHmi(v HmiLayout) error
+	VisitSlide(v Slide) error
 	VisitUnknown(typeName string) error
 }
 
@@ -1606,6 +1809,11 @@ func (u *Panel) AcceptWithContext(ctx context.Context, v PanelVisitorWithContext
 			return fmt.Errorf("field \"hmi\" is required")
 		}
 		return v.VisitHmiWithContext(ctx, *u.hmi)
+	case "slide":
+		if u.slide == nil {
+			return fmt.Errorf("field \"slide\" is required")
+		}
+		return v.VisitSlideWithContext(ctx, *u.slide)
 	}
 }
 
@@ -1619,6 +1827,7 @@ type PanelVisitorWithContext interface {
 	VisitDocumentWithContext(ctx context.Context, v DocumentLayout) error
 	VisitAnalystWithContext(ctx context.Context, v AnalystLayout) error
 	VisitHmiWithContext(ctx context.Context, v HmiLayout) error
+	VisitSlideWithContext(ctx context.Context, v Slide) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -1656,6 +1865,10 @@ func NewPanelFromAnalyst(v AnalystLayout) Panel {
 
 func NewPanelFromHmi(v HmiLayout) Panel {
 	return Panel{typ: "hmi", hmi: &v}
+}
+
+func NewPanelFromSlide(v Slide) Panel {
+	return Panel{typ: "slide", slide: &v}
 }
 
 // Panel's time range, either a literal time range or a time range input.
@@ -1966,6 +2179,141 @@ type SingleTabVisitorWithContext interface {
 
 func NewSingleTabFromV1(v SingleTabV1) SingleTab {
 	return SingleTab{typ: "v1", v1: &v}
+}
+
+type SlideObject struct {
+	typ   string
+	panel *SlidePanel
+}
+
+type slideObjectDeserializer struct {
+	Type  string      `json:"type"`
+	Panel *SlidePanel `json:"panel"`
+}
+
+func (u *slideObjectDeserializer) toStruct() SlideObject {
+	return SlideObject{typ: u.Type, panel: u.Panel}
+}
+
+func (u *SlideObject) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "panel":
+		if u.panel == nil {
+			return nil, fmt.Errorf("field \"panel\" is required")
+		}
+		return struct {
+			Type  string     `json:"type"`
+			Panel SlidePanel `json:"panel"`
+		}{Type: "panel", Panel: *u.panel}, nil
+	}
+}
+
+func (u SlideObject) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *SlideObject) UnmarshalJSON(data []byte) error {
+	var deser slideObjectDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "panel":
+		if u.panel == nil {
+			return fmt.Errorf("field \"panel\" is required")
+		}
+	}
+	return nil
+}
+
+func (u SlideObject) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *SlideObject) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *SlideObject) AcceptFuncs(panelFunc func(SlidePanel) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in SlideObject type")
+		}
+		return unknownFunc(u.typ)
+	case "panel":
+		if u.panel == nil {
+			return fmt.Errorf("field \"panel\" is required")
+		}
+		return panelFunc(*u.panel)
+	}
+}
+
+func (u *SlideObject) PanelNoopSuccess(_ SlidePanel) error {
+	return nil
+}
+
+func (u *SlideObject) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *SlideObject) Accept(v SlideObjectVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "panel":
+		if u.panel == nil {
+			return fmt.Errorf("field \"panel\" is required")
+		}
+		return v.VisitPanel(*u.panel)
+	}
+}
+
+type SlideObjectVisitor interface {
+	VisitPanel(v SlidePanel) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *SlideObject) AcceptWithContext(ctx context.Context, v SlideObjectVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "panel":
+		if u.panel == nil {
+			return fmt.Errorf("field \"panel\" is required")
+		}
+		return v.VisitPanelWithContext(ctx, *u.panel)
+	}
+}
+
+type SlideObjectVisitorWithContext interface {
+	VisitPanelWithContext(ctx context.Context, v SlidePanel) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewSlideObjectFromPanel(v SlidePanel) SlideObject {
+	return SlideObject{typ: "panel", panel: &v}
 }
 
 type SplitPanel struct {

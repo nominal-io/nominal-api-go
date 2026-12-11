@@ -1644,35 +1644,37 @@ func NewComputableNodeFromMultivariate(v SummarizeMultivariate) ComputableNode {
 }
 
 type ComputeNode struct {
-	typ      string
-	enum     *EnumSeries
-	numeric  *NumericSeries
-	log      *LogSeries
-	ranges   *RangeSeries
-	array    *ArraySeries
-	struct_  *StructSeries
-	curveFit *CurveFit
-	curveV2  *CurveFitV2
-	video    *api.Reference
-	raw      *api.Reference
+	typ           string
+	enum          *EnumSeries
+	numeric       *NumericSeries
+	log           *LogSeries
+	ranges        *RangeSeries
+	array         *ArraySeries
+	struct_       *StructSeries
+	curveFit      *CurveFit
+	curveV2       *CurveFitV2
+	video         *api.Reference
+	timeFrequency *api.TimeFrequencySeries
+	raw           *api.Reference
 }
 
 type computeNodeDeserializer struct {
-	Type     string         `json:"type"`
-	Enum     *EnumSeries    `json:"enum"`
-	Numeric  *NumericSeries `json:"numeric"`
-	Log      *LogSeries     `json:"log"`
-	Ranges   *RangeSeries   `json:"ranges"`
-	Array    *ArraySeries   `json:"array"`
-	Struct   *StructSeries  `json:"struct"`
-	CurveFit *CurveFit      `json:"curveFit"`
-	CurveV2  *CurveFitV2    `json:"curveV2"`
-	Video    *api.Reference `json:"video"`
-	Raw      *api.Reference `json:"raw"`
+	Type          string                   `json:"type"`
+	Enum          *EnumSeries              `json:"enum"`
+	Numeric       *NumericSeries           `json:"numeric"`
+	Log           *LogSeries               `json:"log"`
+	Ranges        *RangeSeries             `json:"ranges"`
+	Array         *ArraySeries             `json:"array"`
+	Struct        *StructSeries            `json:"struct"`
+	CurveFit      *CurveFit                `json:"curveFit"`
+	CurveV2       *CurveFitV2              `json:"curveV2"`
+	Video         *api.Reference           `json:"video"`
+	TimeFrequency *api.TimeFrequencySeries `json:"timeFrequency"`
+	Raw           *api.Reference           `json:"raw"`
 }
 
 func (u *computeNodeDeserializer) toStruct() ComputeNode {
-	return ComputeNode{typ: u.Type, enum: u.Enum, numeric: u.Numeric, log: u.Log, ranges: u.Ranges, array: u.Array, struct_: u.Struct, curveFit: u.CurveFit, curveV2: u.CurveV2, video: u.Video, raw: u.Raw}
+	return ComputeNode{typ: u.Type, enum: u.Enum, numeric: u.Numeric, log: u.Log, ranges: u.Ranges, array: u.Array, struct_: u.Struct, curveFit: u.CurveFit, curveV2: u.CurveV2, video: u.Video, timeFrequency: u.TimeFrequency, raw: u.Raw}
 }
 
 func (u *ComputeNode) toSerializer() (interface{}, error) {
@@ -1751,6 +1753,14 @@ func (u *ComputeNode) toSerializer() (interface{}, error) {
 			Type  string        `json:"type"`
 			Video api.Reference `json:"video"`
 		}{Type: "video", Video: *u.video}, nil
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return nil, fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return struct {
+			Type          string                  `json:"type"`
+			TimeFrequency api.TimeFrequencySeries `json:"timeFrequency"`
+		}{Type: "timeFrequency", TimeFrequency: *u.timeFrequency}, nil
 	case "raw":
 		if u.raw == nil {
 			return nil, fmt.Errorf("field \"raw\" is required")
@@ -1813,6 +1823,10 @@ func (u *ComputeNode) UnmarshalJSON(data []byte) error {
 		if u.video == nil {
 			return fmt.Errorf("field \"video\" is required")
 		}
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
 	case "raw":
 		if u.raw == nil {
 			return fmt.Errorf("field \"raw\" is required")
@@ -1837,7 +1851,7 @@ func (u *ComputeNode) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *ComputeNode) AcceptFuncs(enumFunc func(EnumSeries) error, numericFunc func(NumericSeries) error, logFunc func(LogSeries) error, rangesFunc func(RangeSeries) error, arrayFunc func(ArraySeries) error, struct_Func func(StructSeries) error, curveFitFunc func(CurveFit) error, curveV2Func func(CurveFitV2) error, videoFunc func(api.Reference) error, rawFunc func(api.Reference) error, unknownFunc func(string) error) error {
+func (u *ComputeNode) AcceptFuncs(enumFunc func(EnumSeries) error, numericFunc func(NumericSeries) error, logFunc func(LogSeries) error, rangesFunc func(RangeSeries) error, arrayFunc func(ArraySeries) error, struct_Func func(StructSeries) error, curveFitFunc func(CurveFit) error, curveV2Func func(CurveFitV2) error, videoFunc func(api.Reference) error, timeFrequencyFunc func(api.TimeFrequencySeries) error, rawFunc func(api.Reference) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -1889,6 +1903,11 @@ func (u *ComputeNode) AcceptFuncs(enumFunc func(EnumSeries) error, numericFunc f
 			return fmt.Errorf("field \"video\" is required")
 		}
 		return videoFunc(*u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return timeFrequencyFunc(*u.timeFrequency)
 	case "raw":
 		if u.raw == nil {
 			return fmt.Errorf("field \"raw\" is required")
@@ -1930,6 +1949,10 @@ func (u *ComputeNode) CurveV2NoopSuccess(_ CurveFitV2) error {
 }
 
 func (u *ComputeNode) VideoNoopSuccess(_ api.Reference) error {
+	return nil
+}
+
+func (u *ComputeNode) TimeFrequencyNoopSuccess(_ api.TimeFrequencySeries) error {
 	return nil
 }
 
@@ -1993,6 +2016,11 @@ func (u *ComputeNode) Accept(v ComputeNodeVisitor) error {
 			return fmt.Errorf("field \"video\" is required")
 		}
 		return v.VisitVideo(*u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return v.VisitTimeFrequency(*u.timeFrequency)
 	case "raw":
 		if u.raw == nil {
 			return fmt.Errorf("field \"raw\" is required")
@@ -2011,6 +2039,7 @@ type ComputeNodeVisitor interface {
 	VisitCurveFit(v CurveFit) error
 	VisitCurveV2(v CurveFitV2) error
 	VisitVideo(v api.Reference) error
+	VisitTimeFrequency(v api.TimeFrequencySeries) error
 	VisitRaw(v api.Reference) error
 	VisitUnknown(typeName string) error
 }
@@ -2067,6 +2096,11 @@ func (u *ComputeNode) AcceptWithContext(ctx context.Context, v ComputeNodeVisito
 			return fmt.Errorf("field \"video\" is required")
 		}
 		return v.VisitVideoWithContext(ctx, *u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return v.VisitTimeFrequencyWithContext(ctx, *u.timeFrequency)
 	case "raw":
 		if u.raw == nil {
 			return fmt.Errorf("field \"raw\" is required")
@@ -2085,6 +2119,7 @@ type ComputeNodeVisitorWithContext interface {
 	VisitCurveFitWithContext(ctx context.Context, v CurveFit) error
 	VisitCurveV2WithContext(ctx context.Context, v CurveFitV2) error
 	VisitVideoWithContext(ctx context.Context, v api.Reference) error
+	VisitTimeFrequencyWithContext(ctx context.Context, v api.TimeFrequencySeries) error
 	VisitRawWithContext(ctx context.Context, v api.Reference) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
@@ -2123,6 +2158,10 @@ func NewComputeNodeFromCurveV2(v CurveFitV2) ComputeNode {
 
 func NewComputeNodeFromVideo(v api.Reference) ComputeNode {
 	return ComputeNode{typ: "video", video: &v}
+}
+
+func NewComputeNodeFromTimeFrequency(v api.TimeFrequencySeries) ComputeNode {
+	return ComputeNode{typ: "timeFrequency", timeFrequency: &v}
 }
 
 func NewComputeNodeFromRaw(v api.Reference) ComputeNode {
@@ -2917,41 +2956,45 @@ A logical bundle of named series. For the time being, columns are each a time se
 A dataset is either rooted in persisted data (asset or dataset) or defined as a transformation of another dataset.
 */
 type Dataset struct {
-	typ            string
-	asset          *api.Asset
-	run            *api.Run
-	saved          *api.SavedDataset
-	search         *SearchDataset
-	combine        *CombinedDataset
-	tag            *TaggedDataset
-	filter         *FilteredDataset
-	timeShift      *TimeShiftedDataset
-	alignByAnchor  *AnchorAlignedDataset
-	withSeries     *WithSeriesDataset
-	dropSeries     *DropSeriesDataset
-	reference      *api.DatasetReference
-	withDimensions *DimensionsDataset
+	typ              string
+	asset            *api.Asset
+	run              *api.Run
+	saved            *api.SavedDataset
+	search           *SearchDataset
+	combine          *CombinedDataset
+	tag              *TaggedDataset
+	filter           *FilteredDataset
+	timeShift        *TimeShiftedDataset
+	alignByAnchor    *AnchorAlignedDataset
+	withSeries       *WithSeriesDataset
+	dropSeries       *DropSeriesDataset
+	reference        *api.DatasetReference
+	withDimensions   *DimensionsDataset
+	entitySet        *api.EntitySetDataset
+	traverseRelation *RelationTraversalDataset
 }
 
 type datasetDeserializer struct {
-	Type           string                `json:"type"`
-	Asset          *api.Asset            `json:"asset"`
-	Run            *api.Run              `json:"run"`
-	Saved          *api.SavedDataset     `json:"saved"`
-	Search         *SearchDataset        `json:"search"`
-	Combine        *CombinedDataset      `json:"combine"`
-	Tag            *TaggedDataset        `json:"tag"`
-	Filter         *FilteredDataset      `json:"filter"`
-	TimeShift      *TimeShiftedDataset   `json:"timeShift"`
-	AlignByAnchor  *AnchorAlignedDataset `json:"alignByAnchor"`
-	WithSeries     *WithSeriesDataset    `json:"withSeries"`
-	DropSeries     *DropSeriesDataset    `json:"dropSeries"`
-	Reference      *api.DatasetReference `json:"reference"`
-	WithDimensions *DimensionsDataset    `json:"withDimensions"`
+	Type             string                    `json:"type"`
+	Asset            *api.Asset                `json:"asset"`
+	Run              *api.Run                  `json:"run"`
+	Saved            *api.SavedDataset         `json:"saved"`
+	Search           *SearchDataset            `json:"search"`
+	Combine          *CombinedDataset          `json:"combine"`
+	Tag              *TaggedDataset            `json:"tag"`
+	Filter           *FilteredDataset          `json:"filter"`
+	TimeShift        *TimeShiftedDataset       `json:"timeShift"`
+	AlignByAnchor    *AnchorAlignedDataset     `json:"alignByAnchor"`
+	WithSeries       *WithSeriesDataset        `json:"withSeries"`
+	DropSeries       *DropSeriesDataset        `json:"dropSeries"`
+	Reference        *api.DatasetReference     `json:"reference"`
+	WithDimensions   *DimensionsDataset        `json:"withDimensions"`
+	EntitySet        *api.EntitySetDataset     `json:"entitySet"`
+	TraverseRelation *RelationTraversalDataset `json:"traverseRelation"`
 }
 
 func (u *datasetDeserializer) toStruct() Dataset {
-	return Dataset{typ: u.Type, asset: u.Asset, run: u.Run, saved: u.Saved, search: u.Search, combine: u.Combine, tag: u.Tag, filter: u.Filter, timeShift: u.TimeShift, alignByAnchor: u.AlignByAnchor, withSeries: u.WithSeries, dropSeries: u.DropSeries, reference: u.Reference, withDimensions: u.WithDimensions}
+	return Dataset{typ: u.Type, asset: u.Asset, run: u.Run, saved: u.Saved, search: u.Search, combine: u.Combine, tag: u.Tag, filter: u.Filter, timeShift: u.TimeShift, alignByAnchor: u.AlignByAnchor, withSeries: u.WithSeries, dropSeries: u.DropSeries, reference: u.Reference, withDimensions: u.WithDimensions, entitySet: u.EntitySet, traverseRelation: u.TraverseRelation}
 }
 
 func (u *Dataset) toSerializer() (interface{}, error) {
@@ -3062,6 +3105,22 @@ func (u *Dataset) toSerializer() (interface{}, error) {
 			Type           string            `json:"type"`
 			WithDimensions DimensionsDataset `json:"withDimensions"`
 		}{Type: "withDimensions", WithDimensions: *u.withDimensions}, nil
+	case "entitySet":
+		if u.entitySet == nil {
+			return nil, fmt.Errorf("field \"entitySet\" is required")
+		}
+		return struct {
+			Type      string               `json:"type"`
+			EntitySet api.EntitySetDataset `json:"entitySet"`
+		}{Type: "entitySet", EntitySet: *u.entitySet}, nil
+	case "traverseRelation":
+		if u.traverseRelation == nil {
+			return nil, fmt.Errorf("field \"traverseRelation\" is required")
+		}
+		return struct {
+			Type             string                   `json:"type"`
+			TraverseRelation RelationTraversalDataset `json:"traverseRelation"`
+		}{Type: "traverseRelation", TraverseRelation: *u.traverseRelation}, nil
 	}
 }
 
@@ -3132,6 +3191,14 @@ func (u *Dataset) UnmarshalJSON(data []byte) error {
 		if u.withDimensions == nil {
 			return fmt.Errorf("field \"withDimensions\" is required")
 		}
+	case "entitySet":
+		if u.entitySet == nil {
+			return fmt.Errorf("field \"entitySet\" is required")
+		}
+	case "traverseRelation":
+		if u.traverseRelation == nil {
+			return fmt.Errorf("field \"traverseRelation\" is required")
+		}
 	}
 	return nil
 }
@@ -3152,7 +3219,7 @@ func (u *Dataset) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *Dataset) AcceptFuncs(assetFunc func(api.Asset) error, runFunc func(api.Run) error, savedFunc func(api.SavedDataset) error, searchFunc func(SearchDataset) error, combineFunc func(CombinedDataset) error, tagFunc func(TaggedDataset) error, filterFunc func(FilteredDataset) error, timeShiftFunc func(TimeShiftedDataset) error, alignByAnchorFunc func(AnchorAlignedDataset) error, withSeriesFunc func(WithSeriesDataset) error, dropSeriesFunc func(DropSeriesDataset) error, referenceFunc func(api.DatasetReference) error, withDimensionsFunc func(DimensionsDataset) error, unknownFunc func(string) error) error {
+func (u *Dataset) AcceptFuncs(assetFunc func(api.Asset) error, runFunc func(api.Run) error, savedFunc func(api.SavedDataset) error, searchFunc func(SearchDataset) error, combineFunc func(CombinedDataset) error, tagFunc func(TaggedDataset) error, filterFunc func(FilteredDataset) error, timeShiftFunc func(TimeShiftedDataset) error, alignByAnchorFunc func(AnchorAlignedDataset) error, withSeriesFunc func(WithSeriesDataset) error, dropSeriesFunc func(DropSeriesDataset) error, referenceFunc func(api.DatasetReference) error, withDimensionsFunc func(DimensionsDataset) error, entitySetFunc func(api.EntitySetDataset) error, traverseRelationFunc func(RelationTraversalDataset) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -3224,6 +3291,16 @@ func (u *Dataset) AcceptFuncs(assetFunc func(api.Asset) error, runFunc func(api.
 			return fmt.Errorf("field \"withDimensions\" is required")
 		}
 		return withDimensionsFunc(*u.withDimensions)
+	case "entitySet":
+		if u.entitySet == nil {
+			return fmt.Errorf("field \"entitySet\" is required")
+		}
+		return entitySetFunc(*u.entitySet)
+	case "traverseRelation":
+		if u.traverseRelation == nil {
+			return fmt.Errorf("field \"traverseRelation\" is required")
+		}
+		return traverseRelationFunc(*u.traverseRelation)
 	}
 }
 
@@ -3276,6 +3353,14 @@ func (u *Dataset) ReferenceNoopSuccess(_ api.DatasetReference) error {
 }
 
 func (u *Dataset) WithDimensionsNoopSuccess(_ DimensionsDataset) error {
+	return nil
+}
+
+func (u *Dataset) EntitySetNoopSuccess(_ api.EntitySetDataset) error {
+	return nil
+}
+
+func (u *Dataset) TraverseRelationNoopSuccess(_ RelationTraversalDataset) error {
 	return nil
 }
 
@@ -3355,6 +3440,16 @@ func (u *Dataset) Accept(v DatasetVisitor) error {
 			return fmt.Errorf("field \"withDimensions\" is required")
 		}
 		return v.VisitWithDimensions(*u.withDimensions)
+	case "entitySet":
+		if u.entitySet == nil {
+			return fmt.Errorf("field \"entitySet\" is required")
+		}
+		return v.VisitEntitySet(*u.entitySet)
+	case "traverseRelation":
+		if u.traverseRelation == nil {
+			return fmt.Errorf("field \"traverseRelation\" is required")
+		}
+		return v.VisitTraverseRelation(*u.traverseRelation)
 	}
 }
 
@@ -3372,6 +3467,8 @@ type DatasetVisitor interface {
 	VisitDropSeries(v DropSeriesDataset) error
 	VisitReference(v api.DatasetReference) error
 	VisitWithDimensions(v DimensionsDataset) error
+	VisitEntitySet(v api.EntitySetDataset) error
+	VisitTraverseRelation(v RelationTraversalDataset) error
 	VisitUnknown(typeName string) error
 }
 
@@ -3447,6 +3544,16 @@ func (u *Dataset) AcceptWithContext(ctx context.Context, v DatasetVisitorWithCon
 			return fmt.Errorf("field \"withDimensions\" is required")
 		}
 		return v.VisitWithDimensionsWithContext(ctx, *u.withDimensions)
+	case "entitySet":
+		if u.entitySet == nil {
+			return fmt.Errorf("field \"entitySet\" is required")
+		}
+		return v.VisitEntitySetWithContext(ctx, *u.entitySet)
+	case "traverseRelation":
+		if u.traverseRelation == nil {
+			return fmt.Errorf("field \"traverseRelation\" is required")
+		}
+		return v.VisitTraverseRelationWithContext(ctx, *u.traverseRelation)
 	}
 }
 
@@ -3464,6 +3571,8 @@ type DatasetVisitorWithContext interface {
 	VisitDropSeriesWithContext(ctx context.Context, v DropSeriesDataset) error
 	VisitReferenceWithContext(ctx context.Context, v api.DatasetReference) error
 	VisitWithDimensionsWithContext(ctx context.Context, v DimensionsDataset) error
+	VisitEntitySetWithContext(ctx context.Context, v api.EntitySetDataset) error
+	VisitTraverseRelationWithContext(ctx context.Context, v RelationTraversalDataset) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -3517,6 +3626,14 @@ func NewDatasetFromReference(v api.DatasetReference) Dataset {
 
 func NewDatasetFromWithDimensions(v DimensionsDataset) Dataset {
 	return Dataset{typ: "withDimensions", withDimensions: &v}
+}
+
+func NewDatasetFromEntitySet(v api.EntitySetDataset) Dataset {
+	return Dataset{typ: "entitySet", entitySet: &v}
+}
+
+func NewDatasetFromTraverseRelation(v RelationTraversalDataset) Dataset {
+	return Dataset{typ: "traverseRelation", traverseRelation: &v}
 }
 
 type DatasetAnchor struct {
@@ -8183,6 +8300,7 @@ type NumericSeries struct {
 	power                       *Power
 	modulo                      *Modulo
 	atan2                       *Atan2
+	geoDistance                 *GeoDistance
 	max                         *MaxSeries
 	mean                        *MeanSeries
 	min                         *MinSeries
@@ -8190,6 +8308,7 @@ type NumericSeries struct {
 	union                       *NumericUnionSeries
 	product                     *ProductSeries
 	constant                    *api.ConstantNumericSeries
+	selectEntityDuration        *SelectEntityDurationSeries
 	selectNewestPoints          *SelectNewestPointsSeries
 	selectNumeric               *SelectSeries
 	selectNumericProperty       *SelectProperty
@@ -8237,6 +8356,7 @@ type NumericSeries struct {
 	contains                    *ContainsSeries
 	refprop                     *RefpropSeries
 	refpropV2                   *RefpropSeriesV2
+	tableLookup                 *NumericTableLookupSeries
 	extractFromStruct           *ExtractNumericFromStructSeries
 	tagByIntervals              *TagByIntervalsSeries
 	filterByTag                 *NumericTagFilterSeries
@@ -8275,6 +8395,7 @@ type numericSeriesDeserializer struct {
 	Power                       *Power                                    `json:"power"`
 	Modulo                      *Modulo                                   `json:"modulo"`
 	Atan2                       *Atan2                                    `json:"atan2"`
+	GeoDistance                 *GeoDistance                              `json:"geoDistance"`
 	Max                         *MaxSeries                                `json:"max"`
 	Mean                        *MeanSeries                               `json:"mean"`
 	Min                         *MinSeries                                `json:"min"`
@@ -8282,6 +8403,7 @@ type numericSeriesDeserializer struct {
 	Union                       *NumericUnionSeries                       `json:"union"`
 	Product                     *ProductSeries                            `json:"product"`
 	Constant                    *api.ConstantNumericSeries                `json:"constant"`
+	SelectEntityDuration        *SelectEntityDurationSeries               `json:"selectEntityDuration"`
 	SelectNewestPoints          *SelectNewestPointsSeries                 `json:"selectNewestPoints"`
 	SelectNumeric               *SelectSeries                             `json:"selectNumeric"`
 	SelectNumericProperty       *SelectProperty                           `json:"selectNumericProperty"`
@@ -8329,6 +8451,7 @@ type numericSeriesDeserializer struct {
 	Contains                    *ContainsSeries                           `json:"contains"`
 	Refprop                     *RefpropSeries                            `json:"refprop"`
 	RefpropV2                   *RefpropSeriesV2                          `json:"refpropV2"`
+	TableLookup                 *NumericTableLookupSeries                 `json:"tableLookup"`
 	ExtractFromStruct           *ExtractNumericFromStructSeries           `json:"extractFromStruct"`
 	TagByIntervals              *TagByIntervalsSeries                     `json:"tagByIntervals"`
 	FilterByTag                 *NumericTagFilterSeries                   `json:"filterByTag"`
@@ -8348,7 +8471,7 @@ type numericSeriesDeserializer struct {
 }
 
 func (u *numericSeriesDeserializer) toStruct() NumericSeries {
-	return NumericSeries{typ: u.Type, abs: u.Abs, negate: u.Negate, cos: u.Cos, sin: u.Sin, tan: u.Tan, acos: u.Acos, asin: u.Asin, ln: u.Ln, log10: u.Log10, sqrt: u.Sqrt, add: u.Add, subtract: u.Subtract, multiply: u.Multiply, divide: u.Divide, floorDivide: u.FloorDivide, power: u.Power, modulo: u.Modulo, atan2: u.Atan2, max: u.Max, mean: u.Mean, min: u.Min, sum: u.Sum, union: u.Union, product: u.Product, constant: u.Constant, selectNewestPoints: u.SelectNewestPoints, selectNumeric: u.SelectNumeric, selectNumericProperty: u.SelectNumericProperty, selectOldestPoints: u.SelectOldestPoints, bitAnd: u.BitAnd, bitOr: u.BitOr, bitXor: u.BitXor, bitShiftRight: u.BitShiftRight, bitShiftLeft: u.BitShiftLeft, bitTest: u.BitTest, ifElse: u.IfElse, numericAggregation: u.NumericAggregation, countDuplicate: u.CountDuplicate, cumulativeSum: u.CumulativeSum, derivative: u.Derivative, integral: u.Integral, zScore: u.ZScore, raw: u.Raw, derived: u.Derived, resample: u.Resample, resampleV2: u.ResampleV2, nthPointDownsample: u.NthPointDownsample, largestTriangleThreeBuckets: u.LargestTriangleThreeBuckets, signalFilter: u.SignalFilter, timeDifference: u.TimeDifference, absoluteTimestamp: u.AbsoluteTimestamp, timeRangeFilter: u.TimeRangeFilter, timeShift: u.TimeShift, timeShiftV2: u.TimeShiftV2, unitConversion: u.UnitConversion, unitOverride: u.UnitOverride, valueDifference: u.ValueDifference, filterTransformation: u.FilterTransformation, filterWhere: u.FilterWhere, thresholdFilter: u.ThresholdFilter, approximateFilter: u.ApproximateFilter, dropNan: u.DropNan, select1dArrayIndex: u.Select1dArrayIndex, aggregateUnderRanges: u.AggregateUnderRanges, rangeDuration: u.RangeDuration, groupWithinRangesV2: u.GroupWithinRangesV2, filterByExpression: u.FilterByExpression, scalarUdf: u.ScalarUdf, enumToNumeric: u.EnumToNumeric, contains: u.Contains, refprop: u.Refprop, refpropV2: u.RefpropV2, extractFromStruct: u.ExtractFromStruct, tagByIntervals: u.TagByIntervals, filterByTag: u.FilterByTag, selectTags: u.SelectTags, pairByTag: u.PairByTag, toStartOfInterval: u.ToStartOfInterval, phaseUnwrap: u.PhaseUnwrap, aggregate: u.Aggregate, rollingOperation: u.RollingOperation, bitOperation: u.BitOperation, channel: u.Channel, offset: u.Offset, scale: u.Scale, arithmetic: u.Arithmetic, unaryArithmetic: u.UnaryArithmetic, binaryArithmetic: u.BinaryArithmetic}
+	return NumericSeries{typ: u.Type, abs: u.Abs, negate: u.Negate, cos: u.Cos, sin: u.Sin, tan: u.Tan, acos: u.Acos, asin: u.Asin, ln: u.Ln, log10: u.Log10, sqrt: u.Sqrt, add: u.Add, subtract: u.Subtract, multiply: u.Multiply, divide: u.Divide, floorDivide: u.FloorDivide, power: u.Power, modulo: u.Modulo, atan2: u.Atan2, geoDistance: u.GeoDistance, max: u.Max, mean: u.Mean, min: u.Min, sum: u.Sum, union: u.Union, product: u.Product, constant: u.Constant, selectEntityDuration: u.SelectEntityDuration, selectNewestPoints: u.SelectNewestPoints, selectNumeric: u.SelectNumeric, selectNumericProperty: u.SelectNumericProperty, selectOldestPoints: u.SelectOldestPoints, bitAnd: u.BitAnd, bitOr: u.BitOr, bitXor: u.BitXor, bitShiftRight: u.BitShiftRight, bitShiftLeft: u.BitShiftLeft, bitTest: u.BitTest, ifElse: u.IfElse, numericAggregation: u.NumericAggregation, countDuplicate: u.CountDuplicate, cumulativeSum: u.CumulativeSum, derivative: u.Derivative, integral: u.Integral, zScore: u.ZScore, raw: u.Raw, derived: u.Derived, resample: u.Resample, resampleV2: u.ResampleV2, nthPointDownsample: u.NthPointDownsample, largestTriangleThreeBuckets: u.LargestTriangleThreeBuckets, signalFilter: u.SignalFilter, timeDifference: u.TimeDifference, absoluteTimestamp: u.AbsoluteTimestamp, timeRangeFilter: u.TimeRangeFilter, timeShift: u.TimeShift, timeShiftV2: u.TimeShiftV2, unitConversion: u.UnitConversion, unitOverride: u.UnitOverride, valueDifference: u.ValueDifference, filterTransformation: u.FilterTransformation, filterWhere: u.FilterWhere, thresholdFilter: u.ThresholdFilter, approximateFilter: u.ApproximateFilter, dropNan: u.DropNan, select1dArrayIndex: u.Select1dArrayIndex, aggregateUnderRanges: u.AggregateUnderRanges, rangeDuration: u.RangeDuration, groupWithinRangesV2: u.GroupWithinRangesV2, filterByExpression: u.FilterByExpression, scalarUdf: u.ScalarUdf, enumToNumeric: u.EnumToNumeric, contains: u.Contains, refprop: u.Refprop, refpropV2: u.RefpropV2, tableLookup: u.TableLookup, extractFromStruct: u.ExtractFromStruct, tagByIntervals: u.TagByIntervals, filterByTag: u.FilterByTag, selectTags: u.SelectTags, pairByTag: u.PairByTag, toStartOfInterval: u.ToStartOfInterval, phaseUnwrap: u.PhaseUnwrap, aggregate: u.Aggregate, rollingOperation: u.RollingOperation, bitOperation: u.BitOperation, channel: u.Channel, offset: u.Offset, scale: u.Scale, arithmetic: u.Arithmetic, unaryArithmetic: u.UnaryArithmetic, binaryArithmetic: u.BinaryArithmetic}
 }
 
 func (u *NumericSeries) toSerializer() (interface{}, error) {
@@ -8499,6 +8622,14 @@ func (u *NumericSeries) toSerializer() (interface{}, error) {
 			Type  string `json:"type"`
 			Atan2 Atan2  `json:"atan2"`
 		}{Type: "atan2", Atan2: *u.atan2}, nil
+	case "geoDistance":
+		if u.geoDistance == nil {
+			return nil, fmt.Errorf("field \"geoDistance\" is required")
+		}
+		return struct {
+			Type        string      `json:"type"`
+			GeoDistance GeoDistance `json:"geoDistance"`
+		}{Type: "geoDistance", GeoDistance: *u.geoDistance}, nil
 	case "max":
 		if u.max == nil {
 			return nil, fmt.Errorf("field \"max\" is required")
@@ -8555,6 +8686,14 @@ func (u *NumericSeries) toSerializer() (interface{}, error) {
 			Type     string                    `json:"type"`
 			Constant api.ConstantNumericSeries `json:"constant"`
 		}{Type: "constant", Constant: *u.constant}, nil
+	case "selectEntityDuration":
+		if u.selectEntityDuration == nil {
+			return nil, fmt.Errorf("field \"selectEntityDuration\" is required")
+		}
+		return struct {
+			Type                 string                     `json:"type"`
+			SelectEntityDuration SelectEntityDurationSeries `json:"selectEntityDuration"`
+		}{Type: "selectEntityDuration", SelectEntityDuration: *u.selectEntityDuration}, nil
 	case "selectNewestPoints":
 		if u.selectNewestPoints == nil {
 			return nil, fmt.Errorf("field \"selectNewestPoints\" is required")
@@ -8931,6 +9070,14 @@ func (u *NumericSeries) toSerializer() (interface{}, error) {
 			Type      string          `json:"type"`
 			RefpropV2 RefpropSeriesV2 `json:"refpropV2"`
 		}{Type: "refpropV2", RefpropV2: *u.refpropV2}, nil
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return nil, fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return struct {
+			Type        string                   `json:"type"`
+			TableLookup NumericTableLookupSeries `json:"tableLookup"`
+		}{Type: "tableLookup", TableLookup: *u.tableLookup}, nil
 	case "extractFromStruct":
 		if u.extractFromStruct == nil {
 			return nil, fmt.Errorf("field \"extractFromStruct\" is required")
@@ -9149,6 +9296,10 @@ func (u *NumericSeries) UnmarshalJSON(data []byte) error {
 		if u.atan2 == nil {
 			return fmt.Errorf("field \"atan2\" is required")
 		}
+	case "geoDistance":
+		if u.geoDistance == nil {
+			return fmt.Errorf("field \"geoDistance\" is required")
+		}
 	case "max":
 		if u.max == nil {
 			return fmt.Errorf("field \"max\" is required")
@@ -9176,6 +9327,10 @@ func (u *NumericSeries) UnmarshalJSON(data []byte) error {
 	case "constant":
 		if u.constant == nil {
 			return fmt.Errorf("field \"constant\" is required")
+		}
+	case "selectEntityDuration":
+		if u.selectEntityDuration == nil {
+			return fmt.Errorf("field \"selectEntityDuration\" is required")
 		}
 	case "selectNewestPoints":
 		if u.selectNewestPoints == nil {
@@ -9365,6 +9520,10 @@ func (u *NumericSeries) UnmarshalJSON(data []byte) error {
 		if u.refpropV2 == nil {
 			return fmt.Errorf("field \"refpropV2\" is required")
 		}
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return fmt.Errorf("field \"tableLookup\" is required")
+		}
 	case "extractFromStruct":
 		if u.extractFromStruct == nil {
 			return fmt.Errorf("field \"extractFromStruct\" is required")
@@ -9449,7 +9608,7 @@ func (u *NumericSeries) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *NumericSeries) AcceptFuncs(absFunc func(Abs) error, negateFunc func(Negate) error, cosFunc func(Cos) error, sinFunc func(Sin) error, tanFunc func(Tan) error, acosFunc func(Acos) error, asinFunc func(Asin) error, lnFunc func(Ln) error, log10Func func(Log10) error, sqrtFunc func(Sqrt) error, addFunc func(Add) error, subtractFunc func(Subtract) error, multiplyFunc func(Multiply) error, divideFunc func(Divide) error, floorDivideFunc func(FloorDivide) error, powerFunc func(Power) error, moduloFunc func(Modulo) error, atan2Func func(Atan2) error, maxFunc func(MaxSeries) error, meanFunc func(MeanSeries) error, minFunc func(MinSeries) error, sumFunc func(SumSeries) error, unionFunc func(NumericUnionSeries) error, productFunc func(ProductSeries) error, constantFunc func(api.ConstantNumericSeries) error, selectNewestPointsFunc func(SelectNewestPointsSeries) error, selectNumericFunc func(SelectSeries) error, selectNumericPropertyFunc func(SelectProperty) error, selectOldestPointsFunc func(SelectOldestPointsSeries) error, bitAndFunc func(BitAnd) error, bitOrFunc func(BitOr) error, bitXorFunc func(BitXor) error, bitShiftRightFunc func(BitShiftRight) error, bitShiftLeftFunc func(BitShiftLeft) error, bitTestFunc func(BitTest) error, ifElseFunc func(NumericIfElseSeries) error, numericAggregationFunc func(NumericAggregation) error, countDuplicateFunc func(EnumCountDuplicateSeries) error, cumulativeSumFunc func(CumulativeSumSeries) error, derivativeFunc func(DerivativeSeries) error, integralFunc func(IntegralSeries) error, zScoreFunc func(ZscoreSeries) error, rawFunc func(api.Reference) error, derivedFunc func(DerivedSeries) error, resampleFunc func(NumericResampleSeries) error, resampleV2Func func(NumericResampleSeriesV2) error, nthPointDownsampleFunc func(NumericNthPointDownsampleSeries) error, largestTriangleThreeBucketsFunc func(NumericLargestTriangleThreeBucketsSeries) error, signalFilterFunc func(SignalFilterSeries) error, timeDifferenceFunc func(TimeDifferenceSeries) error, absoluteTimestampFunc func(AbsoluteTimestampSeries) error, timeRangeFilterFunc func(NumericTimeRangeFilterSeries) error, timeShiftFunc func(NumericTimeShiftSeries) error, timeShiftV2Func func(NumericTimeShiftSeriesV2) error, unitConversionFunc func(UnitConversionSeries) error, unitOverrideFunc func(UnitOverrideSeries) error, valueDifferenceFunc func(ValueDifferenceSeries) error, filterTransformationFunc func(NumericFilterTransformationSeries) error, filterWhereFunc func(NumericFilterWhereSeries) error, thresholdFilterFunc func(NumericThresholdFilterSeries) error, approximateFilterFunc func(NumericApproximateFilterSeries) error, dropNanFunc func(NumericNanFilter) error, select1dArrayIndexFunc func(SelectIndexFrom1dNumericArraySeries) error, aggregateUnderRangesFunc func(AggregateUnderRangesSeries) error, rangeDurationFunc func(RangeDurationSeries) error, groupWithinRangesV2Func func(GroupWithinRangesSeriesV2) error, filterByExpressionFunc func(FilterByExpressionSeries) error, scalarUdfFunc func(ScalarUdfSeries) error, enumToNumericFunc func(EnumToNumericSeries) error, containsFunc func(ContainsSeries) error, refpropFunc func(RefpropSeries) error, refpropV2Func func(RefpropSeriesV2) error, extractFromStructFunc func(ExtractNumericFromStructSeries) error, tagByIntervalsFunc func(TagByIntervalsSeries) error, filterByTagFunc func(NumericTagFilterSeries) error, selectTagsFunc func(NumericSelectTagsSeries) error, pairByTagFunc func(NumericPairByTagSeries) error, toStartOfIntervalFunc func(NumericToStartOfIntervalSeries) error, phaseUnwrapFunc func(PhaseUnwrapSeries) error, aggregateFunc func(AggregateNumericSeries) error, rollingOperationFunc func(RollingOperationSeries) error, bitOperationFunc func(BitOperationSeries) error, channelFunc func(api.ChannelSeries) error, offsetFunc func(OffsetSeries) error, scaleFunc func(ScaleSeries) error, arithmeticFunc func(ArithmeticSeries) error, unaryArithmeticFunc func(UnaryArithmeticSeries) error, binaryArithmeticFunc func(BinaryArithmeticSeries) error, unknownFunc func(string) error) error {
+func (u *NumericSeries) AcceptFuncs(absFunc func(Abs) error, negateFunc func(Negate) error, cosFunc func(Cos) error, sinFunc func(Sin) error, tanFunc func(Tan) error, acosFunc func(Acos) error, asinFunc func(Asin) error, lnFunc func(Ln) error, log10Func func(Log10) error, sqrtFunc func(Sqrt) error, addFunc func(Add) error, subtractFunc func(Subtract) error, multiplyFunc func(Multiply) error, divideFunc func(Divide) error, floorDivideFunc func(FloorDivide) error, powerFunc func(Power) error, moduloFunc func(Modulo) error, atan2Func func(Atan2) error, geoDistanceFunc func(GeoDistance) error, maxFunc func(MaxSeries) error, meanFunc func(MeanSeries) error, minFunc func(MinSeries) error, sumFunc func(SumSeries) error, unionFunc func(NumericUnionSeries) error, productFunc func(ProductSeries) error, constantFunc func(api.ConstantNumericSeries) error, selectEntityDurationFunc func(SelectEntityDurationSeries) error, selectNewestPointsFunc func(SelectNewestPointsSeries) error, selectNumericFunc func(SelectSeries) error, selectNumericPropertyFunc func(SelectProperty) error, selectOldestPointsFunc func(SelectOldestPointsSeries) error, bitAndFunc func(BitAnd) error, bitOrFunc func(BitOr) error, bitXorFunc func(BitXor) error, bitShiftRightFunc func(BitShiftRight) error, bitShiftLeftFunc func(BitShiftLeft) error, bitTestFunc func(BitTest) error, ifElseFunc func(NumericIfElseSeries) error, numericAggregationFunc func(NumericAggregation) error, countDuplicateFunc func(EnumCountDuplicateSeries) error, cumulativeSumFunc func(CumulativeSumSeries) error, derivativeFunc func(DerivativeSeries) error, integralFunc func(IntegralSeries) error, zScoreFunc func(ZscoreSeries) error, rawFunc func(api.Reference) error, derivedFunc func(DerivedSeries) error, resampleFunc func(NumericResampleSeries) error, resampleV2Func func(NumericResampleSeriesV2) error, nthPointDownsampleFunc func(NumericNthPointDownsampleSeries) error, largestTriangleThreeBucketsFunc func(NumericLargestTriangleThreeBucketsSeries) error, signalFilterFunc func(SignalFilterSeries) error, timeDifferenceFunc func(TimeDifferenceSeries) error, absoluteTimestampFunc func(AbsoluteTimestampSeries) error, timeRangeFilterFunc func(NumericTimeRangeFilterSeries) error, timeShiftFunc func(NumericTimeShiftSeries) error, timeShiftV2Func func(NumericTimeShiftSeriesV2) error, unitConversionFunc func(UnitConversionSeries) error, unitOverrideFunc func(UnitOverrideSeries) error, valueDifferenceFunc func(ValueDifferenceSeries) error, filterTransformationFunc func(NumericFilterTransformationSeries) error, filterWhereFunc func(NumericFilterWhereSeries) error, thresholdFilterFunc func(NumericThresholdFilterSeries) error, approximateFilterFunc func(NumericApproximateFilterSeries) error, dropNanFunc func(NumericNanFilter) error, select1dArrayIndexFunc func(SelectIndexFrom1dNumericArraySeries) error, aggregateUnderRangesFunc func(AggregateUnderRangesSeries) error, rangeDurationFunc func(RangeDurationSeries) error, groupWithinRangesV2Func func(GroupWithinRangesSeriesV2) error, filterByExpressionFunc func(FilterByExpressionSeries) error, scalarUdfFunc func(ScalarUdfSeries) error, enumToNumericFunc func(EnumToNumericSeries) error, containsFunc func(ContainsSeries) error, refpropFunc func(RefpropSeries) error, refpropV2Func func(RefpropSeriesV2) error, tableLookupFunc func(NumericTableLookupSeries) error, extractFromStructFunc func(ExtractNumericFromStructSeries) error, tagByIntervalsFunc func(TagByIntervalsSeries) error, filterByTagFunc func(NumericTagFilterSeries) error, selectTagsFunc func(NumericSelectTagsSeries) error, pairByTagFunc func(NumericPairByTagSeries) error, toStartOfIntervalFunc func(NumericToStartOfIntervalSeries) error, phaseUnwrapFunc func(PhaseUnwrapSeries) error, aggregateFunc func(AggregateNumericSeries) error, rollingOperationFunc func(RollingOperationSeries) error, bitOperationFunc func(BitOperationSeries) error, channelFunc func(api.ChannelSeries) error, offsetFunc func(OffsetSeries) error, scaleFunc func(ScaleSeries) error, arithmeticFunc func(ArithmeticSeries) error, unaryArithmeticFunc func(UnaryArithmeticSeries) error, binaryArithmeticFunc func(BinaryArithmeticSeries) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -9546,6 +9705,11 @@ func (u *NumericSeries) AcceptFuncs(absFunc func(Abs) error, negateFunc func(Neg
 			return fmt.Errorf("field \"atan2\" is required")
 		}
 		return atan2Func(*u.atan2)
+	case "geoDistance":
+		if u.geoDistance == nil {
+			return fmt.Errorf("field \"geoDistance\" is required")
+		}
+		return geoDistanceFunc(*u.geoDistance)
 	case "max":
 		if u.max == nil {
 			return fmt.Errorf("field \"max\" is required")
@@ -9581,6 +9745,11 @@ func (u *NumericSeries) AcceptFuncs(absFunc func(Abs) error, negateFunc func(Neg
 			return fmt.Errorf("field \"constant\" is required")
 		}
 		return constantFunc(*u.constant)
+	case "selectEntityDuration":
+		if u.selectEntityDuration == nil {
+			return fmt.Errorf("field \"selectEntityDuration\" is required")
+		}
+		return selectEntityDurationFunc(*u.selectEntityDuration)
 	case "selectNewestPoints":
 		if u.selectNewestPoints == nil {
 			return fmt.Errorf("field \"selectNewestPoints\" is required")
@@ -9816,6 +9985,11 @@ func (u *NumericSeries) AcceptFuncs(absFunc func(Abs) error, negateFunc func(Neg
 			return fmt.Errorf("field \"refpropV2\" is required")
 		}
 		return refpropV2Func(*u.refpropV2)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return tableLookupFunc(*u.tableLookup)
 	case "extractFromStruct":
 		if u.extractFromStruct == nil {
 			return fmt.Errorf("field \"extractFromStruct\" is required")
@@ -9971,6 +10145,10 @@ func (u *NumericSeries) Atan2NoopSuccess(_ Atan2) error {
 	return nil
 }
 
+func (u *NumericSeries) GeoDistanceNoopSuccess(_ GeoDistance) error {
+	return nil
+}
+
 func (u *NumericSeries) MaxNoopSuccess(_ MaxSeries) error {
 	return nil
 }
@@ -9996,6 +10174,10 @@ func (u *NumericSeries) ProductNoopSuccess(_ ProductSeries) error {
 }
 
 func (u *NumericSeries) ConstantNoopSuccess(_ api.ConstantNumericSeries) error {
+	return nil
+}
+
+func (u *NumericSeries) SelectEntityDurationNoopSuccess(_ SelectEntityDurationSeries) error {
 	return nil
 }
 
@@ -10187,6 +10369,10 @@ func (u *NumericSeries) RefpropV2NoopSuccess(_ RefpropSeriesV2) error {
 	return nil
 }
 
+func (u *NumericSeries) TableLookupNoopSuccess(_ NumericTableLookupSeries) error {
+	return nil
+}
+
 func (u *NumericSeries) ExtractFromStructNoopSuccess(_ ExtractNumericFromStructSeries) error {
 	return nil
 }
@@ -10352,6 +10538,11 @@ func (u *NumericSeries) Accept(v NumericSeriesVisitor) error {
 			return fmt.Errorf("field \"atan2\" is required")
 		}
 		return v.VisitAtan2(*u.atan2)
+	case "geoDistance":
+		if u.geoDistance == nil {
+			return fmt.Errorf("field \"geoDistance\" is required")
+		}
+		return v.VisitGeoDistance(*u.geoDistance)
 	case "max":
 		if u.max == nil {
 			return fmt.Errorf("field \"max\" is required")
@@ -10387,6 +10578,11 @@ func (u *NumericSeries) Accept(v NumericSeriesVisitor) error {
 			return fmt.Errorf("field \"constant\" is required")
 		}
 		return v.VisitConstant(*u.constant)
+	case "selectEntityDuration":
+		if u.selectEntityDuration == nil {
+			return fmt.Errorf("field \"selectEntityDuration\" is required")
+		}
+		return v.VisitSelectEntityDuration(*u.selectEntityDuration)
 	case "selectNewestPoints":
 		if u.selectNewestPoints == nil {
 			return fmt.Errorf("field \"selectNewestPoints\" is required")
@@ -10622,6 +10818,11 @@ func (u *NumericSeries) Accept(v NumericSeriesVisitor) error {
 			return fmt.Errorf("field \"refpropV2\" is required")
 		}
 		return v.VisitRefpropV2(*u.refpropV2)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return v.VisitTableLookup(*u.tableLookup)
 	case "extractFromStruct":
 		if u.extractFromStruct == nil {
 			return fmt.Errorf("field \"extractFromStruct\" is required")
@@ -10724,6 +10925,7 @@ type NumericSeriesVisitor interface {
 	VisitPower(v Power) error
 	VisitModulo(v Modulo) error
 	VisitAtan2(v Atan2) error
+	VisitGeoDistance(v GeoDistance) error
 	VisitMax(v MaxSeries) error
 	VisitMean(v MeanSeries) error
 	VisitMin(v MinSeries) error
@@ -10731,6 +10933,7 @@ type NumericSeriesVisitor interface {
 	VisitUnion(v NumericUnionSeries) error
 	VisitProduct(v ProductSeries) error
 	VisitConstant(v api.ConstantNumericSeries) error
+	VisitSelectEntityDuration(v SelectEntityDurationSeries) error
 	VisitSelectNewestPoints(v SelectNewestPointsSeries) error
 	VisitSelectNumeric(v SelectSeries) error
 	VisitSelectNumericProperty(v SelectProperty) error
@@ -10778,6 +10981,7 @@ type NumericSeriesVisitor interface {
 	VisitContains(v ContainsSeries) error
 	VisitRefprop(v RefpropSeries) error
 	VisitRefpropV2(v RefpropSeriesV2) error
+	VisitTableLookup(v NumericTableLookupSeries) error
 	VisitExtractFromStruct(v ExtractNumericFromStructSeries) error
 	VisitTagByIntervals(v TagByIntervalsSeries) error
 	VisitFilterByTag(v NumericTagFilterSeries) error
@@ -10894,6 +11098,11 @@ func (u *NumericSeries) AcceptWithContext(ctx context.Context, v NumericSeriesVi
 			return fmt.Errorf("field \"atan2\" is required")
 		}
 		return v.VisitAtan2WithContext(ctx, *u.atan2)
+	case "geoDistance":
+		if u.geoDistance == nil {
+			return fmt.Errorf("field \"geoDistance\" is required")
+		}
+		return v.VisitGeoDistanceWithContext(ctx, *u.geoDistance)
 	case "max":
 		if u.max == nil {
 			return fmt.Errorf("field \"max\" is required")
@@ -10929,6 +11138,11 @@ func (u *NumericSeries) AcceptWithContext(ctx context.Context, v NumericSeriesVi
 			return fmt.Errorf("field \"constant\" is required")
 		}
 		return v.VisitConstantWithContext(ctx, *u.constant)
+	case "selectEntityDuration":
+		if u.selectEntityDuration == nil {
+			return fmt.Errorf("field \"selectEntityDuration\" is required")
+		}
+		return v.VisitSelectEntityDurationWithContext(ctx, *u.selectEntityDuration)
 	case "selectNewestPoints":
 		if u.selectNewestPoints == nil {
 			return fmt.Errorf("field \"selectNewestPoints\" is required")
@@ -11164,6 +11378,11 @@ func (u *NumericSeries) AcceptWithContext(ctx context.Context, v NumericSeriesVi
 			return fmt.Errorf("field \"refpropV2\" is required")
 		}
 		return v.VisitRefpropV2WithContext(ctx, *u.refpropV2)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return v.VisitTableLookupWithContext(ctx, *u.tableLookup)
 	case "extractFromStruct":
 		if u.extractFromStruct == nil {
 			return fmt.Errorf("field \"extractFromStruct\" is required")
@@ -11266,6 +11485,7 @@ type NumericSeriesVisitorWithContext interface {
 	VisitPowerWithContext(ctx context.Context, v Power) error
 	VisitModuloWithContext(ctx context.Context, v Modulo) error
 	VisitAtan2WithContext(ctx context.Context, v Atan2) error
+	VisitGeoDistanceWithContext(ctx context.Context, v GeoDistance) error
 	VisitMaxWithContext(ctx context.Context, v MaxSeries) error
 	VisitMeanWithContext(ctx context.Context, v MeanSeries) error
 	VisitMinWithContext(ctx context.Context, v MinSeries) error
@@ -11273,6 +11493,7 @@ type NumericSeriesVisitorWithContext interface {
 	VisitUnionWithContext(ctx context.Context, v NumericUnionSeries) error
 	VisitProductWithContext(ctx context.Context, v ProductSeries) error
 	VisitConstantWithContext(ctx context.Context, v api.ConstantNumericSeries) error
+	VisitSelectEntityDurationWithContext(ctx context.Context, v SelectEntityDurationSeries) error
 	VisitSelectNewestPointsWithContext(ctx context.Context, v SelectNewestPointsSeries) error
 	VisitSelectNumericWithContext(ctx context.Context, v SelectSeries) error
 	VisitSelectNumericPropertyWithContext(ctx context.Context, v SelectProperty) error
@@ -11320,6 +11541,7 @@ type NumericSeriesVisitorWithContext interface {
 	VisitContainsWithContext(ctx context.Context, v ContainsSeries) error
 	VisitRefpropWithContext(ctx context.Context, v RefpropSeries) error
 	VisitRefpropV2WithContext(ctx context.Context, v RefpropSeriesV2) error
+	VisitTableLookupWithContext(ctx context.Context, v NumericTableLookupSeries) error
 	VisitExtractFromStructWithContext(ctx context.Context, v ExtractNumericFromStructSeries) error
 	VisitTagByIntervalsWithContext(ctx context.Context, v TagByIntervalsSeries) error
 	VisitFilterByTagWithContext(ctx context.Context, v NumericTagFilterSeries) error
@@ -11411,6 +11633,10 @@ func NewNumericSeriesFromAtan2(v Atan2) NumericSeries {
 	return NumericSeries{typ: "atan2", atan2: &v}
 }
 
+func NewNumericSeriesFromGeoDistance(v GeoDistance) NumericSeries {
+	return NumericSeries{typ: "geoDistance", geoDistance: &v}
+}
+
 func NewNumericSeriesFromMax(v MaxSeries) NumericSeries {
 	return NumericSeries{typ: "max", max: &v}
 }
@@ -11437,6 +11663,10 @@ func NewNumericSeriesFromProduct(v ProductSeries) NumericSeries {
 
 func NewNumericSeriesFromConstant(v api.ConstantNumericSeries) NumericSeries {
 	return NumericSeries{typ: "constant", constant: &v}
+}
+
+func NewNumericSeriesFromSelectEntityDuration(v SelectEntityDurationSeries) NumericSeries {
+	return NumericSeries{typ: "selectEntityDuration", selectEntityDuration: &v}
 }
 
 func NewNumericSeriesFromSelectNewestPoints(v SelectNewestPointsSeries) NumericSeries {
@@ -11625,6 +11855,10 @@ func NewNumericSeriesFromRefprop(v RefpropSeries) NumericSeries {
 
 func NewNumericSeriesFromRefpropV2(v RefpropSeriesV2) NumericSeries {
 	return NumericSeries{typ: "refpropV2", refpropV2: &v}
+}
+
+func NewNumericSeriesFromTableLookup(v NumericTableLookupSeries) NumericSeries {
+	return NumericSeries{typ: "tableLookup", tableLookup: &v}
 }
 
 func NewNumericSeriesFromExtractFromStruct(v ExtractNumericFromStructSeries) NumericSeries {
@@ -13081,6 +13315,7 @@ type ResourceSearchQuery struct {
 	numericProperty      *api3.NumericPropertyPredicate
 	numericPropertyRange *api3.NumericPropertyRangePredicate
 	labels               *api2.LabelsFilter
+	types                *ResourceTypesFilter
 	workspace            *api.StringConstant
 	and                  *[]ResourceSearchQuery
 	or                   *[]ResourceSearchQuery
@@ -13093,6 +13328,7 @@ type resourceSearchQueryDeserializer struct {
 	NumericProperty      *api3.NumericPropertyPredicate      `json:"numericProperty"`
 	NumericPropertyRange *api3.NumericPropertyRangePredicate `json:"numericPropertyRange"`
 	Labels               *api2.LabelsFilter                  `json:"labels"`
+	Types                *ResourceTypesFilter                `json:"types"`
 	Workspace            *api.StringConstant                 `json:"workspace"`
 	And                  *[]ResourceSearchQuery              `json:"and"`
 	Or                   *[]ResourceSearchQuery              `json:"or"`
@@ -13100,7 +13336,7 @@ type resourceSearchQueryDeserializer struct {
 }
 
 func (u *resourceSearchQueryDeserializer) toStruct() ResourceSearchQuery {
-	return ResourceSearchQuery{typ: u.Type, properties: u.Properties, numericProperty: u.NumericProperty, numericPropertyRange: u.NumericPropertyRange, labels: u.Labels, workspace: u.Workspace, and: u.And, or: u.Or, not: u.Not}
+	return ResourceSearchQuery{typ: u.Type, properties: u.Properties, numericProperty: u.NumericProperty, numericPropertyRange: u.NumericPropertyRange, labels: u.Labels, types: u.Types, workspace: u.Workspace, and: u.And, or: u.Or, not: u.Not}
 }
 
 func (u *ResourceSearchQuery) toSerializer() (interface{}, error) {
@@ -13139,6 +13375,14 @@ func (u *ResourceSearchQuery) toSerializer() (interface{}, error) {
 			Type   string            `json:"type"`
 			Labels api2.LabelsFilter `json:"labels"`
 		}{Type: "labels", Labels: *u.labels}, nil
+	case "types":
+		if u.types == nil {
+			return nil, fmt.Errorf("field \"types\" is required")
+		}
+		return struct {
+			Type  string              `json:"type"`
+			Types ResourceTypesFilter `json:"types"`
+		}{Type: "types", Types: *u.types}, nil
 	case "workspace":
 		if u.workspace == nil {
 			return nil, fmt.Errorf("field \"workspace\" is required")
@@ -13205,6 +13449,10 @@ func (u *ResourceSearchQuery) UnmarshalJSON(data []byte) error {
 		if u.labels == nil {
 			return fmt.Errorf("field \"labels\" is required")
 		}
+	case "types":
+		if u.types == nil {
+			return fmt.Errorf("field \"types\" is required")
+		}
 	case "workspace":
 		if u.workspace == nil {
 			return fmt.Errorf("field \"workspace\" is required")
@@ -13241,7 +13489,7 @@ func (u *ResourceSearchQuery) UnmarshalYAML(unmarshal func(interface{}) error) e
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *ResourceSearchQuery) AcceptFuncs(propertiesFunc func(api2.PropertiesFilter) error, numericPropertyFunc func(api3.NumericPropertyPredicate) error, numericPropertyRangeFunc func(api3.NumericPropertyRangePredicate) error, labelsFunc func(api2.LabelsFilter) error, workspaceFunc func(api.StringConstant) error, andFunc func([]ResourceSearchQuery) error, orFunc func([]ResourceSearchQuery) error, notFunc func(ResourceSearchQuery) error, unknownFunc func(string) error) error {
+func (u *ResourceSearchQuery) AcceptFuncs(propertiesFunc func(api2.PropertiesFilter) error, numericPropertyFunc func(api3.NumericPropertyPredicate) error, numericPropertyRangeFunc func(api3.NumericPropertyRangePredicate) error, labelsFunc func(api2.LabelsFilter) error, typesFunc func(ResourceTypesFilter) error, workspaceFunc func(api.StringConstant) error, andFunc func([]ResourceSearchQuery) error, orFunc func([]ResourceSearchQuery) error, notFunc func(ResourceSearchQuery) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -13268,6 +13516,11 @@ func (u *ResourceSearchQuery) AcceptFuncs(propertiesFunc func(api2.PropertiesFil
 			return fmt.Errorf("field \"labels\" is required")
 		}
 		return labelsFunc(*u.labels)
+	case "types":
+		if u.types == nil {
+			return fmt.Errorf("field \"types\" is required")
+		}
+		return typesFunc(*u.types)
 	case "workspace":
 		if u.workspace == nil {
 			return fmt.Errorf("field \"workspace\" is required")
@@ -13304,6 +13557,10 @@ func (u *ResourceSearchQuery) NumericPropertyRangeNoopSuccess(_ api3.NumericProp
 }
 
 func (u *ResourceSearchQuery) LabelsNoopSuccess(_ api2.LabelsFilter) error {
+	return nil
+}
+
+func (u *ResourceSearchQuery) TypesNoopSuccess(_ ResourceTypesFilter) error {
 	return nil
 }
 
@@ -13354,6 +13611,11 @@ func (u *ResourceSearchQuery) Accept(v ResourceSearchQueryVisitor) error {
 			return fmt.Errorf("field \"labels\" is required")
 		}
 		return v.VisitLabels(*u.labels)
+	case "types":
+		if u.types == nil {
+			return fmt.Errorf("field \"types\" is required")
+		}
+		return v.VisitTypes(*u.types)
 	case "workspace":
 		if u.workspace == nil {
 			return fmt.Errorf("field \"workspace\" is required")
@@ -13382,6 +13644,7 @@ type ResourceSearchQueryVisitor interface {
 	VisitNumericProperty(v api3.NumericPropertyPredicate) error
 	VisitNumericPropertyRange(v api3.NumericPropertyRangePredicate) error
 	VisitLabels(v api2.LabelsFilter) error
+	VisitTypes(v ResourceTypesFilter) error
 	VisitWorkspace(v api.StringConstant) error
 	VisitAnd(v []ResourceSearchQuery) error
 	VisitOr(v []ResourceSearchQuery) error
@@ -13416,6 +13679,11 @@ func (u *ResourceSearchQuery) AcceptWithContext(ctx context.Context, v ResourceS
 			return fmt.Errorf("field \"labels\" is required")
 		}
 		return v.VisitLabelsWithContext(ctx, *u.labels)
+	case "types":
+		if u.types == nil {
+			return fmt.Errorf("field \"types\" is required")
+		}
+		return v.VisitTypesWithContext(ctx, *u.types)
 	case "workspace":
 		if u.workspace == nil {
 			return fmt.Errorf("field \"workspace\" is required")
@@ -13444,6 +13712,7 @@ type ResourceSearchQueryVisitorWithContext interface {
 	VisitNumericPropertyWithContext(ctx context.Context, v api3.NumericPropertyPredicate) error
 	VisitNumericPropertyRangeWithContext(ctx context.Context, v api3.NumericPropertyRangePredicate) error
 	VisitLabelsWithContext(ctx context.Context, v api2.LabelsFilter) error
+	VisitTypesWithContext(ctx context.Context, v ResourceTypesFilter) error
 	VisitWorkspaceWithContext(ctx context.Context, v api.StringConstant) error
 	VisitAndWithContext(ctx context.Context, v []ResourceSearchQuery) error
 	VisitOrWithContext(ctx context.Context, v []ResourceSearchQuery) error
@@ -13465,6 +13734,10 @@ func NewResourceSearchQueryFromNumericPropertyRange(v api3.NumericPropertyRangeP
 
 func NewResourceSearchQueryFromLabels(v api2.LabelsFilter) ResourceSearchQuery {
 	return ResourceSearchQuery{typ: "labels", labels: &v}
+}
+
+func NewResourceSearchQueryFromTypes(v ResourceTypesFilter) ResourceSearchQuery {
+	return ResourceSearchQuery{typ: "types", types: &v}
 }
 
 func NewResourceSearchQueryFromWorkspace(v api.StringConstant) ResourceSearchQuery {
@@ -14028,29 +14301,31 @@ func NewSelectValueFromNthRange(v NthRange) SelectValue {
 
 // A time series of values, with one variant for each data type.
 type Series struct {
-	typ     string
-	raw     *api.Reference
-	enum    *EnumSeries
-	numeric *NumericSeries
-	log     *LogSeries
-	array   *ArraySeries
-	struct_ *StructSeries
-	video   *api.Reference
+	typ           string
+	raw           *api.Reference
+	enum          *EnumSeries
+	numeric       *NumericSeries
+	log           *LogSeries
+	array         *ArraySeries
+	struct_       *StructSeries
+	video         *api.Reference
+	timeFrequency *api.TimeFrequencySeries
 }
 
 type seriesDeserializer struct {
-	Type    string         `json:"type"`
-	Raw     *api.Reference `json:"raw"`
-	Enum    *EnumSeries    `json:"enum"`
-	Numeric *NumericSeries `json:"numeric"`
-	Log     *LogSeries     `json:"log"`
-	Array   *ArraySeries   `json:"array"`
-	Struct  *StructSeries  `json:"struct"`
-	Video   *api.Reference `json:"video"`
+	Type          string                   `json:"type"`
+	Raw           *api.Reference           `json:"raw"`
+	Enum          *EnumSeries              `json:"enum"`
+	Numeric       *NumericSeries           `json:"numeric"`
+	Log           *LogSeries               `json:"log"`
+	Array         *ArraySeries             `json:"array"`
+	Struct        *StructSeries            `json:"struct"`
+	Video         *api.Reference           `json:"video"`
+	TimeFrequency *api.TimeFrequencySeries `json:"timeFrequency"`
 }
 
 func (u *seriesDeserializer) toStruct() Series {
-	return Series{typ: u.Type, raw: u.Raw, enum: u.Enum, numeric: u.Numeric, log: u.Log, array: u.Array, struct_: u.Struct, video: u.Video}
+	return Series{typ: u.Type, raw: u.Raw, enum: u.Enum, numeric: u.Numeric, log: u.Log, array: u.Array, struct_: u.Struct, video: u.Video, timeFrequency: u.TimeFrequency}
 }
 
 func (u *Series) toSerializer() (interface{}, error) {
@@ -14113,6 +14388,14 @@ func (u *Series) toSerializer() (interface{}, error) {
 			Type  string        `json:"type"`
 			Video api.Reference `json:"video"`
 		}{Type: "video", Video: *u.video}, nil
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return nil, fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return struct {
+			Type          string                  `json:"type"`
+			TimeFrequency api.TimeFrequencySeries `json:"timeFrequency"`
+		}{Type: "timeFrequency", TimeFrequency: *u.timeFrequency}, nil
 	}
 }
 
@@ -14159,6 +14442,10 @@ func (u *Series) UnmarshalJSON(data []byte) error {
 		if u.video == nil {
 			return fmt.Errorf("field \"video\" is required")
 		}
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
 	}
 	return nil
 }
@@ -14179,7 +14466,7 @@ func (u *Series) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *Series) AcceptFuncs(rawFunc func(api.Reference) error, enumFunc func(EnumSeries) error, numericFunc func(NumericSeries) error, logFunc func(LogSeries) error, arrayFunc func(ArraySeries) error, struct_Func func(StructSeries) error, videoFunc func(api.Reference) error, unknownFunc func(string) error) error {
+func (u *Series) AcceptFuncs(rawFunc func(api.Reference) error, enumFunc func(EnumSeries) error, numericFunc func(NumericSeries) error, logFunc func(LogSeries) error, arrayFunc func(ArraySeries) error, struct_Func func(StructSeries) error, videoFunc func(api.Reference) error, timeFrequencyFunc func(api.TimeFrequencySeries) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -14221,6 +14508,11 @@ func (u *Series) AcceptFuncs(rawFunc func(api.Reference) error, enumFunc func(En
 			return fmt.Errorf("field \"video\" is required")
 		}
 		return videoFunc(*u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return timeFrequencyFunc(*u.timeFrequency)
 	}
 }
 
@@ -14249,6 +14541,10 @@ func (u *Series) StructNoopSuccess(_ StructSeries) error {
 }
 
 func (u *Series) VideoNoopSuccess(_ api.Reference) error {
+	return nil
+}
+
+func (u *Series) TimeFrequencyNoopSuccess(_ api.TimeFrequencySeries) error {
 	return nil
 }
 
@@ -14298,6 +14594,11 @@ func (u *Series) Accept(v SeriesVisitor) error {
 			return fmt.Errorf("field \"video\" is required")
 		}
 		return v.VisitVideo(*u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return v.VisitTimeFrequency(*u.timeFrequency)
 	}
 }
 
@@ -14309,6 +14610,7 @@ type SeriesVisitor interface {
 	VisitArray(v ArraySeries) error
 	VisitStruct(v StructSeries) error
 	VisitVideo(v api.Reference) error
+	VisitTimeFrequency(v api.TimeFrequencySeries) error
 	VisitUnknown(typeName string) error
 }
 
@@ -14354,6 +14656,11 @@ func (u *Series) AcceptWithContext(ctx context.Context, v SeriesVisitorWithConte
 			return fmt.Errorf("field \"video\" is required")
 		}
 		return v.VisitVideoWithContext(ctx, *u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return v.VisitTimeFrequencyWithContext(ctx, *u.timeFrequency)
 	}
 }
 
@@ -14365,6 +14672,7 @@ type SeriesVisitorWithContext interface {
 	VisitArrayWithContext(ctx context.Context, v ArraySeries) error
 	VisitStructWithContext(ctx context.Context, v StructSeries) error
 	VisitVideoWithContext(ctx context.Context, v api.Reference) error
+	VisitTimeFrequencyWithContext(ctx context.Context, v api.TimeFrequencySeries) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -14394,6 +14702,10 @@ func NewSeriesFromStruct(v StructSeries) Series {
 
 func NewSeriesFromVideo(v api.Reference) Series {
 	return Series{typ: "video", video: &v}
+}
+
+func NewSeriesFromTimeFrequency(v api.TimeFrequencySeries) Series {
+	return Series{typ: "timeFrequency", timeFrequency: &v}
 }
 
 type StructSeries struct {
