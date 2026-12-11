@@ -1649,6 +1649,37 @@ func (o *Dimension) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// A table in a CSV or Parquet file uploaded to a drive.
+// safelogging:@Safe
+type DriveFileTable struct {
+	/*
+	   The uploaded drive file, from the drive's file listing. Uses the file's latest revision unless `revision`
+	   is set.
+	*/
+	File rids.DriveFileRid `json:"file" safelogging:"@Safe"`
+	/*
+	   A revision of `file` to use instead of the latest, from the file's revision history. Pinning a revision
+	   keeps later edits to the file from changing results.
+	*/
+	Revision *rids.DriveFileRevisionRid `json:"revision,omitempty" safelogging:"@Safe"`
+}
+
+func (o DriveFileTable) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *DriveFileTable) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // Uses the driver series timestamps as the alignment grid.
 type DriverSeries struct{}
 
@@ -1886,6 +1917,31 @@ func (o EarliestAnchorReference) MarshalYAML() (interface{}, error) {
 }
 
 func (o *EarliestAnchorReference) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+Entity set reference for `Dataset.entitySet`. The `rid` field accepts either a literal entity set RID or a
+`StringConstant` reference resolved from `Context`.
+*/
+type EntitySetDataset struct {
+	// Resource identifier of an entity set
+	Rid StringConstant `json:"rid"`
+}
+
+func (o EntitySetDataset) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *EntitySetDataset) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -2608,6 +2664,30 @@ func (o FrequencyPoint) MarshalYAML() (interface{}, error) {
 }
 
 func (o *FrequencyPoint) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// One point of a time-frequency series.
+type FrequencyRow struct {
+	Timestamp api.Timestamp `json:"timestamp" safelogging:"@Safe"`
+	// Frequency of the point, in Hz.
+	Frequency float64 `json:"frequency"`
+	Value     float64 `json:"value"`
+}
+
+func (o FrequencyRow) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *FrequencyRow) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -5129,6 +5209,57 @@ func (o ThresholdRangesOrderedComparison) MarshalYAML() (interface{}, error) {
 }
 
 func (o *ThresholdRangesOrderedComparison) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Points of a time-frequency series at full resolution, one row per point.
+type TimeFrequencySamples struct {
+	Rows []FrequencyRow `json:"rows"`
+	/*
+	   Continuation token for this paged result. Can only be returned if paging was requested.
+	   To retrieve the next page, repeat the same request with this
+	   value as `pageToken` and keep the pageSize sign unchanged. Returned only when this response
+	   contains exactly `abs(pageSize)` points; the next response may still be empty if this page ended exactly at
+	   the result-set boundary. Empty means this response was short and there are no further points in the
+	   requested direction.
+	*/
+	NextPageToken *PageToken `json:"nextPageToken,omitempty"`
+}
+
+func (o TimeFrequencySamples) MarshalJSON() ([]byte, error) {
+	if o.Rows == nil {
+		o.Rows = make([]FrequencyRow, 0)
+	}
+	type _tmpTimeFrequencySamples TimeFrequencySamples
+	return safejson.Marshal(_tmpTimeFrequencySamples(o))
+}
+
+func (o *TimeFrequencySamples) UnmarshalJSON(data []byte) error {
+	type _tmpTimeFrequencySamples TimeFrequencySamples
+	var rawTimeFrequencySamples _tmpTimeFrequencySamples
+	if err := safejson.Unmarshal(data, &rawTimeFrequencySamples); err != nil {
+		return err
+	}
+	if rawTimeFrequencySamples.Rows == nil {
+		rawTimeFrequencySamples.Rows = make([]FrequencyRow, 0)
+	}
+	*o = TimeFrequencySamples(rawTimeFrequencySamples)
+	return nil
+}
+
+func (o TimeFrequencySamples) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *TimeFrequencySamples) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err

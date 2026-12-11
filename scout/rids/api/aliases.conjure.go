@@ -346,39 +346,39 @@ func (a *DataReviewRid) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&a)
 }
 
-type FrozenObjectSetRid rid.ResourceIdentifier // safelogging:@Safe
+type EntitySetRid rid.ResourceIdentifier // safelogging:@Safe
 
-func (a FrozenObjectSetRid) String() string {
+func (a EntitySetRid) String() string {
 	return rid.ResourceIdentifier(a).String()
 }
 
-func (a FrozenObjectSetRid) MarshalText() ([]byte, error) {
+func (a EntitySetRid) MarshalText() ([]byte, error) {
 	return rid.ResourceIdentifier(a).MarshalText()
 }
 
-func (a *FrozenObjectSetRid) UnmarshalText(data []byte) error {
-	var rawFrozenObjectSetRid rid.ResourceIdentifier
-	if err := rawFrozenObjectSetRid.UnmarshalText(data); err != nil {
+func (a *EntitySetRid) UnmarshalText(data []byte) error {
+	var rawEntitySetRid rid.ResourceIdentifier
+	if err := rawEntitySetRid.UnmarshalText(data); err != nil {
 		return err
 	}
-	*a = FrozenObjectSetRid(rawFrozenObjectSetRid)
+	*a = EntitySetRid(rawEntitySetRid)
 	return nil
 }
 
-func (a FrozenObjectSetRid) MarshalJSON() ([]byte, error) {
+func (a EntitySetRid) MarshalJSON() ([]byte, error) {
 	return safejson.Marshal(rid.ResourceIdentifier(a))
 }
 
-func (a *FrozenObjectSetRid) UnmarshalJSON(data []byte) error {
-	var rawFrozenObjectSetRid rid.ResourceIdentifier
-	if err := safejson.Unmarshal(data, &rawFrozenObjectSetRid); err != nil {
+func (a *EntitySetRid) UnmarshalJSON(data []byte) error {
+	var rawEntitySetRid rid.ResourceIdentifier
+	if err := safejson.Unmarshal(data, &rawEntitySetRid); err != nil {
 		return err
 	}
-	*a = FrozenObjectSetRid(rawFrozenObjectSetRid)
+	*a = EntitySetRid(rawEntitySetRid)
 	return nil
 }
 
-func (a FrozenObjectSetRid) MarshalYAML() (interface{}, error) {
+func (a EntitySetRid) MarshalYAML() (interface{}, error) {
 	jsonBytes, err := safejson.Marshal(a)
 	if err != nil {
 		return nil, err
@@ -386,7 +386,7 @@ func (a FrozenObjectSetRid) MarshalYAML() (interface{}, error) {
 	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
 }
 
-func (a *FrozenObjectSetRid) UnmarshalYAML(unmarshal func(interface{}) error) error {
+func (a *EntitySetRid) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -675,6 +675,54 @@ func (a NotebookRid) MarshalYAML() (interface{}, error) {
 }
 
 func (a *NotebookRid) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&a)
+}
+
+type RelationRid rid.ResourceIdentifier // safelogging:@Safe
+
+func (a RelationRid) String() string {
+	return rid.ResourceIdentifier(a).String()
+}
+
+func (a RelationRid) MarshalText() ([]byte, error) {
+	return rid.ResourceIdentifier(a).MarshalText()
+}
+
+func (a *RelationRid) UnmarshalText(data []byte) error {
+	var rawRelationRid rid.ResourceIdentifier
+	if err := rawRelationRid.UnmarshalText(data); err != nil {
+		return err
+	}
+	*a = RelationRid(rawRelationRid)
+	return nil
+}
+
+func (a RelationRid) MarshalJSON() ([]byte, error) {
+	return safejson.Marshal(rid.ResourceIdentifier(a))
+}
+
+func (a *RelationRid) UnmarshalJSON(data []byte) error {
+	var rawRelationRid rid.ResourceIdentifier
+	if err := safejson.Unmarshal(data, &rawRelationRid); err != nil {
+		return err
+	}
+	*a = RelationRid(rawRelationRid)
+	return nil
+}
+
+func (a RelationRid) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(a)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (a *RelationRid) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err

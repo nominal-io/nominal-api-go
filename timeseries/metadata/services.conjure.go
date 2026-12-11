@@ -141,13 +141,15 @@ type SeriesMetadataServiceClient interface {
 	   Creates the series metadata and series of video channels in datasets, and records the time bounds of each
 	   series. Returns one entry per request, in request order, with the series metadata RID and the series UUID.
 
-	   A channel that already has series metadata keeps it, and its RID is returned, so retries are safe. The
-	   series is identified by the request's channel and tags, even when the channel already has series metadata.
-	   The caller needs permission to edit the metadata of every dataset.
+	   A video channel that already has series metadata keeps it, and its RID is returned, so retries are safe.
+	   The series is identified by the request's channel and tags, even when the channel already has series
+	   metadata. The caller needs permission to edit the metadata of every dataset.
 
 	   Errors:
 	   - INVALID_ARGUMENT (SeriesMetadata:DataSourcesNotFound): a dataset does not exist, or the caller cannot edit
 	     its metadata.
+	   - INVALID_ARGUMENT (SeriesMetadata:IncompatibleSeriesMetadataUpdate): a channel already has series metadata
+	     that is not video.
 	*/
 	BatchCreateVideoSeries(ctx context.Context, authHeader bearertoken.Token, requestArg api.BatchCreateVideoSeriesRequest) (api.BatchCreateVideoSeriesResponse, error)
 }
@@ -427,13 +429,15 @@ type SeriesMetadataServiceClientWithAuth interface {
 	   Creates the series metadata and series of video channels in datasets, and records the time bounds of each
 	   series. Returns one entry per request, in request order, with the series metadata RID and the series UUID.
 
-	   A channel that already has series metadata keeps it, and its RID is returned, so retries are safe. The
-	   series is identified by the request's channel and tags, even when the channel already has series metadata.
-	   The caller needs permission to edit the metadata of every dataset.
+	   A video channel that already has series metadata keeps it, and its RID is returned, so retries are safe.
+	   The series is identified by the request's channel and tags, even when the channel already has series
+	   metadata. The caller needs permission to edit the metadata of every dataset.
 
 	   Errors:
 	   - INVALID_ARGUMENT (SeriesMetadata:DataSourcesNotFound): a dataset does not exist, or the caller cannot edit
 	     its metadata.
+	   - INVALID_ARGUMENT (SeriesMetadata:IncompatibleSeriesMetadataUpdate): a channel already has series metadata
+	     that is not video.
 	*/
 	BatchCreateVideoSeries(ctx context.Context, requestArg api.BatchCreateVideoSeriesRequest) (api.BatchCreateVideoSeriesResponse, error)
 }

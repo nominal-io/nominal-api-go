@@ -1248,6 +1248,8 @@ type ComputeNodeResponse struct {
 	frequencyDomain           *FrequencyDomainPlot
 	frequencyDomainV2         *FrequencyDomainPlotV2
 	spectrogram               *SpectrogramPlot
+	timeFrequency             *TimeFrequencySamples
+	arrowTimeFrequency        *ArrowPlot
 	bucketedFrequencyDomain   *BucketedFrequencyDomainPlot
 	numericHistogram          *NumericHistogramPlot
 	enumHistogram             *EnumHistogramPlot
@@ -1287,6 +1289,8 @@ type computeNodeResponseDeserializer struct {
 	FrequencyDomain           *FrequencyDomainPlot         `json:"frequencyDomain"`
 	FrequencyDomainV2         *FrequencyDomainPlotV2       `json:"frequencyDomainV2"`
 	Spectrogram               *SpectrogramPlot             `json:"spectrogram"`
+	TimeFrequency             *TimeFrequencySamples        `json:"timeFrequency"`
+	ArrowTimeFrequency        *ArrowPlot                   `json:"arrowTimeFrequency"`
 	BucketedFrequencyDomain   *BucketedFrequencyDomainPlot `json:"bucketedFrequencyDomain"`
 	NumericHistogram          *NumericHistogramPlot        `json:"numericHistogram"`
 	EnumHistogram             *EnumHistogramPlot           `json:"enumHistogram"`
@@ -1302,7 +1306,7 @@ type computeNodeResponseDeserializer struct {
 }
 
 func (u *computeNodeResponseDeserializer) toStruct() ComputeNodeResponse {
-	return ComputeNodeResponse{typ: u.Type, range_: u.Range, rangesSummary: u.RangesSummary, rangeValue: u.RangeValue, numeric: u.Numeric, bucketedNumeric: u.BucketedNumeric, numericPoint: u.NumericPoint, singlePoint: u.SinglePoint, arrowNumeric: u.ArrowNumeric, arrowBucketedNumeric: u.ArrowBucketedNumeric, enum: u.Enum, enumPoint: u.EnumPoint, bucketedEnum: u.BucketedEnum, arrowEnum: u.ArrowEnum, arrowBucketedEnum: u.ArrowBucketedEnum, pagedLog: u.PagedLog, logPoint: u.LogPoint, arrowLog: u.ArrowLog, cartesian: u.Cartesian, bucketedCartesian: u.BucketedCartesian, bucketedCartesian3d: u.BucketedCartesian3d, frequencyDomain: u.FrequencyDomain, frequencyDomainV2: u.FrequencyDomainV2, spectrogram: u.Spectrogram, bucketedFrequencyDomain: u.BucketedFrequencyDomain, numericHistogram: u.NumericHistogram, enumHistogram: u.EnumHistogram, curveFit: u.CurveFit, curveFitV2: u.CurveFitV2, grouped: u.Grouped, array: u.Array, bucketedStruct: u.BucketedStruct, arrowStruct: u.ArrowStruct, fullResolution: u.FullResolution, arrowBucketedMultivariate: u.ArrowBucketedMultivariate, multivariate: u.Multivariate}
+	return ComputeNodeResponse{typ: u.Type, range_: u.Range, rangesSummary: u.RangesSummary, rangeValue: u.RangeValue, numeric: u.Numeric, bucketedNumeric: u.BucketedNumeric, numericPoint: u.NumericPoint, singlePoint: u.SinglePoint, arrowNumeric: u.ArrowNumeric, arrowBucketedNumeric: u.ArrowBucketedNumeric, enum: u.Enum, enumPoint: u.EnumPoint, bucketedEnum: u.BucketedEnum, arrowEnum: u.ArrowEnum, arrowBucketedEnum: u.ArrowBucketedEnum, pagedLog: u.PagedLog, logPoint: u.LogPoint, arrowLog: u.ArrowLog, cartesian: u.Cartesian, bucketedCartesian: u.BucketedCartesian, bucketedCartesian3d: u.BucketedCartesian3d, frequencyDomain: u.FrequencyDomain, frequencyDomainV2: u.FrequencyDomainV2, spectrogram: u.Spectrogram, timeFrequency: u.TimeFrequency, arrowTimeFrequency: u.ArrowTimeFrequency, bucketedFrequencyDomain: u.BucketedFrequencyDomain, numericHistogram: u.NumericHistogram, enumHistogram: u.EnumHistogram, curveFit: u.CurveFit, curveFitV2: u.CurveFitV2, grouped: u.Grouped, array: u.Array, bucketedStruct: u.BucketedStruct, arrowStruct: u.ArrowStruct, fullResolution: u.FullResolution, arrowBucketedMultivariate: u.ArrowBucketedMultivariate, multivariate: u.Multivariate}
 }
 
 func (u *ComputeNodeResponse) toSerializer() (interface{}, error) {
@@ -1498,6 +1502,22 @@ func (u *ComputeNodeResponse) toSerializer() (interface{}, error) {
 			Type        string          `json:"type"`
 			Spectrogram SpectrogramPlot `json:"spectrogram"`
 		}{Type: "spectrogram", Spectrogram: *u.spectrogram}, nil
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return nil, fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return struct {
+			Type          string               `json:"type"`
+			TimeFrequency TimeFrequencySamples `json:"timeFrequency"`
+		}{Type: "timeFrequency", TimeFrequency: *u.timeFrequency}, nil
+	case "arrowTimeFrequency":
+		if u.arrowTimeFrequency == nil {
+			return nil, fmt.Errorf("field \"arrowTimeFrequency\" is required")
+		}
+		return struct {
+			Type               string    `json:"type"`
+			ArrowTimeFrequency ArrowPlot `json:"arrowTimeFrequency"`
+		}{Type: "arrowTimeFrequency", ArrowTimeFrequency: *u.arrowTimeFrequency}, nil
 	case "bucketedFrequencyDomain":
 		if u.bucketedFrequencyDomain == nil {
 			return nil, fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
@@ -1689,6 +1709,14 @@ func (u *ComputeNodeResponse) UnmarshalJSON(data []byte) error {
 		if u.spectrogram == nil {
 			return fmt.Errorf("field \"spectrogram\" is required")
 		}
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+	case "arrowTimeFrequency":
+		if u.arrowTimeFrequency == nil {
+			return fmt.Errorf("field \"arrowTimeFrequency\" is required")
+		}
 	case "bucketedFrequencyDomain":
 		if u.bucketedFrequencyDomain == nil {
 			return fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
@@ -1757,7 +1785,7 @@ func (u *ComputeNodeResponse) UnmarshalYAML(unmarshal func(interface{}) error) e
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *ComputeNodeResponse) AcceptFuncs(range_Func func([]Range) error, rangesSummaryFunc func(RangesSummary) error, rangeValueFunc func(*Range) error, numericFunc func(NumericPlot) error, bucketedNumericFunc func(BucketedNumericPlot) error, numericPointFunc func(*NumericPoint) error, singlePointFunc func(*SinglePoint) error, arrowNumericFunc func(ArrowPlot) error, arrowBucketedNumericFunc func(ArrowPlot) error, enumFunc func(EnumPlot) error, enumPointFunc func(*EnumPoint) error, bucketedEnumFunc func(BucketedEnumPlot) error, arrowEnumFunc func(ArrowPlot) error, arrowBucketedEnumFunc func(ArrowPlot) error, pagedLogFunc func(PagedLogPlot) error, logPointFunc func(*LogPoint) error, arrowLogFunc func(ArrowPlot) error, cartesianFunc func(CartesianPlot) error, bucketedCartesianFunc func(BucketedCartesianPlot) error, bucketedCartesian3dFunc func(BucketedCartesian3dPlot) error, frequencyDomainFunc func(FrequencyDomainPlot) error, frequencyDomainV2Func func(FrequencyDomainPlotV2) error, spectrogramFunc func(SpectrogramPlot) error, bucketedFrequencyDomainFunc func(BucketedFrequencyDomainPlot) error, numericHistogramFunc func(NumericHistogramPlot) error, enumHistogramFunc func(EnumHistogramPlot) error, curveFitFunc func(CurveFitResult) error, curveFitV2Func func(CurveFitResultV2) error, groupedFunc func(GroupedComputeNodeResponses) error, arrayFunc func(ArrowArrayPlot) error, bucketedStructFunc func(ArrowPlot) error, arrowStructFunc func(ArrowPlot) error, fullResolutionFunc func(ArrowPlot) error, arrowBucketedMultivariateFunc func(ArrowPlot) error, multivariateFunc func(BucketedMultivariatePlot) error, unknownFunc func(string) error) error {
+func (u *ComputeNodeResponse) AcceptFuncs(range_Func func([]Range) error, rangesSummaryFunc func(RangesSummary) error, rangeValueFunc func(*Range) error, numericFunc func(NumericPlot) error, bucketedNumericFunc func(BucketedNumericPlot) error, numericPointFunc func(*NumericPoint) error, singlePointFunc func(*SinglePoint) error, arrowNumericFunc func(ArrowPlot) error, arrowBucketedNumericFunc func(ArrowPlot) error, enumFunc func(EnumPlot) error, enumPointFunc func(*EnumPoint) error, bucketedEnumFunc func(BucketedEnumPlot) error, arrowEnumFunc func(ArrowPlot) error, arrowBucketedEnumFunc func(ArrowPlot) error, pagedLogFunc func(PagedLogPlot) error, logPointFunc func(*LogPoint) error, arrowLogFunc func(ArrowPlot) error, cartesianFunc func(CartesianPlot) error, bucketedCartesianFunc func(BucketedCartesianPlot) error, bucketedCartesian3dFunc func(BucketedCartesian3dPlot) error, frequencyDomainFunc func(FrequencyDomainPlot) error, frequencyDomainV2Func func(FrequencyDomainPlotV2) error, spectrogramFunc func(SpectrogramPlot) error, timeFrequencyFunc func(TimeFrequencySamples) error, arrowTimeFrequencyFunc func(ArrowPlot) error, bucketedFrequencyDomainFunc func(BucketedFrequencyDomainPlot) error, numericHistogramFunc func(NumericHistogramPlot) error, enumHistogramFunc func(EnumHistogramPlot) error, curveFitFunc func(CurveFitResult) error, curveFitV2Func func(CurveFitResultV2) error, groupedFunc func(GroupedComputeNodeResponses) error, arrayFunc func(ArrowArrayPlot) error, bucketedStructFunc func(ArrowPlot) error, arrowStructFunc func(ArrowPlot) error, fullResolutionFunc func(ArrowPlot) error, arrowBucketedMultivariateFunc func(ArrowPlot) error, multivariateFunc func(BucketedMultivariatePlot) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -1884,6 +1912,16 @@ func (u *ComputeNodeResponse) AcceptFuncs(range_Func func([]Range) error, ranges
 			return fmt.Errorf("field \"spectrogram\" is required")
 		}
 		return spectrogramFunc(*u.spectrogram)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return timeFrequencyFunc(*u.timeFrequency)
+	case "arrowTimeFrequency":
+		if u.arrowTimeFrequency == nil {
+			return fmt.Errorf("field \"arrowTimeFrequency\" is required")
+		}
+		return arrowTimeFrequencyFunc(*u.arrowTimeFrequency)
 	case "bucketedFrequencyDomain":
 		if u.bucketedFrequencyDomain == nil {
 			return fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
@@ -2036,6 +2074,14 @@ func (u *ComputeNodeResponse) FrequencyDomainV2NoopSuccess(_ FrequencyDomainPlot
 }
 
 func (u *ComputeNodeResponse) SpectrogramNoopSuccess(_ SpectrogramPlot) error {
+	return nil
+}
+
+func (u *ComputeNodeResponse) TimeFrequencyNoopSuccess(_ TimeFrequencySamples) error {
+	return nil
+}
+
+func (u *ComputeNodeResponse) ArrowTimeFrequencyNoopSuccess(_ ArrowPlot) error {
 	return nil
 }
 
@@ -2218,6 +2264,16 @@ func (u *ComputeNodeResponse) Accept(v ComputeNodeResponseVisitor) error {
 			return fmt.Errorf("field \"spectrogram\" is required")
 		}
 		return v.VisitSpectrogram(*u.spectrogram)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return v.VisitTimeFrequency(*u.timeFrequency)
+	case "arrowTimeFrequency":
+		if u.arrowTimeFrequency == nil {
+			return fmt.Errorf("field \"arrowTimeFrequency\" is required")
+		}
+		return v.VisitArrowTimeFrequency(*u.arrowTimeFrequency)
 	case "bucketedFrequencyDomain":
 		if u.bucketedFrequencyDomain == nil {
 			return fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
@@ -2305,6 +2361,8 @@ type ComputeNodeResponseVisitor interface {
 	VisitFrequencyDomain(v FrequencyDomainPlot) error
 	VisitFrequencyDomainV2(v FrequencyDomainPlotV2) error
 	VisitSpectrogram(v SpectrogramPlot) error
+	VisitTimeFrequency(v TimeFrequencySamples) error
+	VisitArrowTimeFrequency(v ArrowPlot) error
 	VisitBucketedFrequencyDomain(v BucketedFrequencyDomainPlot) error
 	VisitNumericHistogram(v NumericHistogramPlot) error
 	VisitEnumHistogram(v EnumHistogramPlot) error
@@ -2447,6 +2505,16 @@ func (u *ComputeNodeResponse) AcceptWithContext(ctx context.Context, v ComputeNo
 			return fmt.Errorf("field \"spectrogram\" is required")
 		}
 		return v.VisitSpectrogramWithContext(ctx, *u.spectrogram)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return v.VisitTimeFrequencyWithContext(ctx, *u.timeFrequency)
+	case "arrowTimeFrequency":
+		if u.arrowTimeFrequency == nil {
+			return fmt.Errorf("field \"arrowTimeFrequency\" is required")
+		}
+		return v.VisitArrowTimeFrequencyWithContext(ctx, *u.arrowTimeFrequency)
 	case "bucketedFrequencyDomain":
 		if u.bucketedFrequencyDomain == nil {
 			return fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
@@ -2534,6 +2602,8 @@ type ComputeNodeResponseVisitorWithContext interface {
 	VisitFrequencyDomainWithContext(ctx context.Context, v FrequencyDomainPlot) error
 	VisitFrequencyDomainV2WithContext(ctx context.Context, v FrequencyDomainPlotV2) error
 	VisitSpectrogramWithContext(ctx context.Context, v SpectrogramPlot) error
+	VisitTimeFrequencyWithContext(ctx context.Context, v TimeFrequencySamples) error
+	VisitArrowTimeFrequencyWithContext(ctx context.Context, v ArrowPlot) error
 	VisitBucketedFrequencyDomainWithContext(ctx context.Context, v BucketedFrequencyDomainPlot) error
 	VisitNumericHistogramWithContext(ctx context.Context, v NumericHistogramPlot) error
 	VisitEnumHistogramWithContext(ctx context.Context, v EnumHistogramPlot) error
@@ -2639,6 +2709,14 @@ func NewComputeNodeResponseFromFrequencyDomainV2(v FrequencyDomainPlotV2) Comput
 
 func NewComputeNodeResponseFromSpectrogram(v SpectrogramPlot) ComputeNodeResponse {
 	return ComputeNodeResponse{typ: "spectrogram", spectrogram: &v}
+}
+
+func NewComputeNodeResponseFromTimeFrequency(v TimeFrequencySamples) ComputeNodeResponse {
+	return ComputeNodeResponse{typ: "timeFrequency", timeFrequency: &v}
+}
+
+func NewComputeNodeResponseFromArrowTimeFrequency(v ArrowPlot) ComputeNodeResponse {
+	return ComputeNodeResponse{typ: "arrowTimeFrequency", arrowTimeFrequency: &v}
 }
 
 func NewComputeNodeResponseFromBucketedFrequencyDomain(v BucketedFrequencyDomainPlot) ComputeNodeResponse {
@@ -6619,16 +6697,18 @@ type GroupByTimestamp struct {
 	typ     string
 	current *api.Empty
 	every   *Duration
+	window  *api.Empty
 }
 
 type groupByTimestampDeserializer struct {
 	Type    string     `json:"type"`
 	Current *api.Empty `json:"current"`
 	Every   *Duration  `json:"every"`
+	Window  *api.Empty `json:"window"`
 }
 
 func (u *groupByTimestampDeserializer) toStruct() GroupByTimestamp {
-	return GroupByTimestamp{typ: u.Type, current: u.Current, every: u.Every}
+	return GroupByTimestamp{typ: u.Type, current: u.Current, every: u.Every, window: u.Window}
 }
 
 func (u *GroupByTimestamp) toSerializer() (interface{}, error) {
@@ -6651,6 +6731,14 @@ func (u *GroupByTimestamp) toSerializer() (interface{}, error) {
 			Type  string   `json:"type"`
 			Every Duration `json:"every"`
 		}{Type: "every", Every: *u.every}, nil
+	case "window":
+		if u.window == nil {
+			return nil, fmt.Errorf("field \"window\" is required")
+		}
+		return struct {
+			Type   string    `json:"type"`
+			Window api.Empty `json:"window"`
+		}{Type: "window", Window: *u.window}, nil
 	}
 }
 
@@ -6677,6 +6765,10 @@ func (u *GroupByTimestamp) UnmarshalJSON(data []byte) error {
 		if u.every == nil {
 			return fmt.Errorf("field \"every\" is required")
 		}
+	case "window":
+		if u.window == nil {
+			return fmt.Errorf("field \"window\" is required")
+		}
 	}
 	return nil
 }
@@ -6697,7 +6789,7 @@ func (u *GroupByTimestamp) UnmarshalYAML(unmarshal func(interface{}) error) erro
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *GroupByTimestamp) AcceptFuncs(currentFunc func(api.Empty) error, everyFunc func(Duration) error, unknownFunc func(string) error) error {
+func (u *GroupByTimestamp) AcceptFuncs(currentFunc func(api.Empty) error, everyFunc func(Duration) error, windowFunc func(api.Empty) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -6714,6 +6806,11 @@ func (u *GroupByTimestamp) AcceptFuncs(currentFunc func(api.Empty) error, everyF
 			return fmt.Errorf("field \"every\" is required")
 		}
 		return everyFunc(*u.every)
+	case "window":
+		if u.window == nil {
+			return fmt.Errorf("field \"window\" is required")
+		}
+		return windowFunc(*u.window)
 	}
 }
 
@@ -6722,6 +6819,10 @@ func (u *GroupByTimestamp) CurrentNoopSuccess(_ api.Empty) error {
 }
 
 func (u *GroupByTimestamp) EveryNoopSuccess(_ Duration) error {
+	return nil
+}
+
+func (u *GroupByTimestamp) WindowNoopSuccess(_ api.Empty) error {
 	return nil
 }
 
@@ -6746,12 +6847,18 @@ func (u *GroupByTimestamp) Accept(v GroupByTimestampVisitor) error {
 			return fmt.Errorf("field \"every\" is required")
 		}
 		return v.VisitEvery(*u.every)
+	case "window":
+		if u.window == nil {
+			return fmt.Errorf("field \"window\" is required")
+		}
+		return v.VisitWindow(*u.window)
 	}
 }
 
 type GroupByTimestampVisitor interface {
 	VisitCurrent(v api.Empty) error
 	VisitEvery(v Duration) error
+	VisitWindow(v api.Empty) error
 	VisitUnknown(typeName string) error
 }
 
@@ -6772,12 +6879,18 @@ func (u *GroupByTimestamp) AcceptWithContext(ctx context.Context, v GroupByTimes
 			return fmt.Errorf("field \"every\" is required")
 		}
 		return v.VisitEveryWithContext(ctx, *u.every)
+	case "window":
+		if u.window == nil {
+			return fmt.Errorf("field \"window\" is required")
+		}
+		return v.VisitWindowWithContext(ctx, *u.window)
 	}
 }
 
 type GroupByTimestampVisitorWithContext interface {
 	VisitCurrentWithContext(ctx context.Context, v api.Empty) error
 	VisitEveryWithContext(ctx context.Context, v Duration) error
+	VisitWindowWithContext(ctx context.Context, v api.Empty) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -6787,6 +6900,10 @@ func NewGroupByTimestampFromCurrent(v api.Empty) GroupByTimestamp {
 
 func NewGroupByTimestampFromEvery(v Duration) GroupByTimestamp {
 	return GroupByTimestamp{typ: "every", every: &v}
+}
+
+func NewGroupByTimestampFromWindow(v api.Empty) GroupByTimestamp {
+	return GroupByTimestamp{typ: "window", window: &v}
 }
 
 type Grouping struct {
@@ -8749,6 +8866,142 @@ func NewNumericResampleInterpolationConfigurationFromForwardFillResampleInterpol
 
 func NewNumericResampleInterpolationConfigurationFromConstantResampleInterpolationConfiguration(v NumericConstantResampleInterpolationConfiguration) NumericResampleInterpolationConfiguration {
 	return NumericResampleInterpolationConfiguration{typ: "constantResampleInterpolationConfiguration", constantResampleInterpolationConfiguration: &v}
+}
+
+// A table whose columns hold numbers, such as the points of a lookup table.
+type NumericTable struct {
+	typ       string
+	driveFile *DriveFileTable
+}
+
+type numericTableDeserializer struct {
+	Type      string          `json:"type"`
+	DriveFile *DriveFileTable `json:"driveFile"`
+}
+
+func (u *numericTableDeserializer) toStruct() NumericTable {
+	return NumericTable{typ: u.Type, driveFile: u.DriveFile}
+}
+
+func (u *NumericTable) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "driveFile":
+		if u.driveFile == nil {
+			return nil, fmt.Errorf("field \"driveFile\" is required")
+		}
+		return struct {
+			Type      string         `json:"type"`
+			DriveFile DriveFileTable `json:"driveFile"`
+		}{Type: "driveFile", DriveFile: *u.driveFile}, nil
+	}
+}
+
+func (u NumericTable) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *NumericTable) UnmarshalJSON(data []byte) error {
+	var deser numericTableDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "driveFile":
+		if u.driveFile == nil {
+			return fmt.Errorf("field \"driveFile\" is required")
+		}
+	}
+	return nil
+}
+
+func (u NumericTable) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *NumericTable) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *NumericTable) AcceptFuncs(driveFileFunc func(DriveFileTable) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in NumericTable type")
+		}
+		return unknownFunc(u.typ)
+	case "driveFile":
+		if u.driveFile == nil {
+			return fmt.Errorf("field \"driveFile\" is required")
+		}
+		return driveFileFunc(*u.driveFile)
+	}
+}
+
+func (u *NumericTable) DriveFileNoopSuccess(_ DriveFileTable) error {
+	return nil
+}
+
+func (u *NumericTable) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *NumericTable) Accept(v NumericTableVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "driveFile":
+		if u.driveFile == nil {
+			return fmt.Errorf("field \"driveFile\" is required")
+		}
+		return v.VisitDriveFile(*u.driveFile)
+	}
+}
+
+type NumericTableVisitor interface {
+	VisitDriveFile(v DriveFileTable) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *NumericTable) AcceptWithContext(ctx context.Context, v NumericTableVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "driveFile":
+		if u.driveFile == nil {
+			return fmt.Errorf("field \"driveFile\" is required")
+		}
+		return v.VisitDriveFileWithContext(ctx, *u.driveFile)
+	}
+}
+
+type NumericTableVisitorWithContext interface {
+	VisitDriveFileWithContext(ctx context.Context, v DriveFileTable) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewNumericTableFromDriveFile(v DriveFileTable) NumericTable {
+	return NumericTable{typ: "driveFile", driveFile: &v}
 }
 
 type OutputRangeStart struct {
@@ -12446,6 +12699,142 @@ func NewThresholdRangesComparisonFromEq(v ThresholdRangesEqualityComparison) Thr
 
 func NewThresholdRangesComparisonFromNe(v ThresholdRangesEqualityComparison) ThresholdRangesComparison {
 	return ThresholdRangesComparison{typ: "ne", ne: &v}
+}
+
+// A series in the TIME_FREQUENCY domain: each point has a timestamp, a frequency, in Hz and a value.
+type TimeFrequencySeries struct {
+	typ string
+	raw *Reference
+}
+
+type timeFrequencySeriesDeserializer struct {
+	Type string     `json:"type"`
+	Raw  *Reference `json:"raw"`
+}
+
+func (u *timeFrequencySeriesDeserializer) toStruct() TimeFrequencySeries {
+	return TimeFrequencySeries{typ: u.Type, raw: u.Raw}
+}
+
+func (u *TimeFrequencySeries) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "raw":
+		if u.raw == nil {
+			return nil, fmt.Errorf("field \"raw\" is required")
+		}
+		return struct {
+			Type string    `json:"type"`
+			Raw  Reference `json:"raw"`
+		}{Type: "raw", Raw: *u.raw}, nil
+	}
+}
+
+func (u TimeFrequencySeries) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *TimeFrequencySeries) UnmarshalJSON(data []byte) error {
+	var deser timeFrequencySeriesDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "raw":
+		if u.raw == nil {
+			return fmt.Errorf("field \"raw\" is required")
+		}
+	}
+	return nil
+}
+
+func (u TimeFrequencySeries) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *TimeFrequencySeries) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *TimeFrequencySeries) AcceptFuncs(rawFunc func(Reference) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in TimeFrequencySeries type")
+		}
+		return unknownFunc(u.typ)
+	case "raw":
+		if u.raw == nil {
+			return fmt.Errorf("field \"raw\" is required")
+		}
+		return rawFunc(*u.raw)
+	}
+}
+
+func (u *TimeFrequencySeries) RawNoopSuccess(_ Reference) error {
+	return nil
+}
+
+func (u *TimeFrequencySeries) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *TimeFrequencySeries) Accept(v TimeFrequencySeriesVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "raw":
+		if u.raw == nil {
+			return fmt.Errorf("field \"raw\" is required")
+		}
+		return v.VisitRaw(*u.raw)
+	}
+}
+
+type TimeFrequencySeriesVisitor interface {
+	VisitRaw(v Reference) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *TimeFrequencySeries) AcceptWithContext(ctx context.Context, v TimeFrequencySeriesVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "raw":
+		if u.raw == nil {
+			return fmt.Errorf("field \"raw\" is required")
+		}
+		return v.VisitRawWithContext(ctx, *u.raw)
+	}
+}
+
+type TimeFrequencySeriesVisitorWithContext interface {
+	VisitRawWithContext(ctx context.Context, v Reference) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewTimeFrequencySeriesFromRaw(v Reference) TimeFrequencySeries {
+	return TimeFrequencySeries{typ: "raw", raw: &v}
 }
 
 // A timestamp constant that can be a literal value or a named variable reference.

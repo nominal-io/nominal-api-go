@@ -58,6 +58,27 @@ func (o *AssetDataScopeInputValue) UnmarshalYAML(unmarshal func(interface{}) err
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// Assets from a list or search.
+type AssetEntitySetInputSource struct {
+	Definition AssetEntitySetInputDefinition `json:"definition"`
+}
+
+func (o AssetEntitySetInputSource) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *AssetEntitySetInputSource) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // A data scope input value resolving to an explicit list of assets.
 // safelogging:@Safe
 type AssetListDataScopeInputValue struct {
@@ -94,6 +115,49 @@ func (o AssetListDataScopeInputValue) MarshalYAML() (interface{}, error) {
 }
 
 func (o *AssetListDataScopeInputValue) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// safelogging:@Safe
+type AssetListEntitySetInputDefinition struct {
+	// The client keeps this to at most 10,000 assets, the most an entity set holds.
+	AssetRids []api.AssetRid `json:"assetRids" safelogging:"@Safe"`
+}
+
+func (o AssetListEntitySetInputDefinition) MarshalJSON() ([]byte, error) {
+	if o.AssetRids == nil {
+		o.AssetRids = make([]api.AssetRid, 0)
+	}
+	type _tmpAssetListEntitySetInputDefinition AssetListEntitySetInputDefinition
+	return safejson.Marshal(_tmpAssetListEntitySetInputDefinition(o))
+}
+
+func (o *AssetListEntitySetInputDefinition) UnmarshalJSON(data []byte) error {
+	type _tmpAssetListEntitySetInputDefinition AssetListEntitySetInputDefinition
+	var rawAssetListEntitySetInputDefinition _tmpAssetListEntitySetInputDefinition
+	if err := safejson.Unmarshal(data, &rawAssetListEntitySetInputDefinition); err != nil {
+		return err
+	}
+	if rawAssetListEntitySetInputDefinition.AssetRids == nil {
+		rawAssetListEntitySetInputDefinition.AssetRids = make([]api.AssetRid, 0)
+	}
+	*o = AssetListEntitySetInputDefinition(rawAssetListEntitySetInputDefinition)
+	return nil
+}
+
+func (o AssetListEntitySetInputDefinition) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *AssetListEntitySetInputDefinition) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -140,6 +204,27 @@ func (o AssetQueryDataScopeInputValue) MarshalYAML() (interface{}, error) {
 }
 
 func (o *AssetQueryDataScopeInputValue) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// A search matching more than 10,000 assets cannot be stored in an entity set.
+type AssetSearchEntitySetInputDefinition struct {
+	Query api11.ResourceSearchQuery `json:"query"`
+}
+
+func (o AssetSearchEntitySetInputDefinition) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *AssetSearchEntitySetInputDefinition) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -312,6 +397,55 @@ func (o DriverSeriesAlignment) MarshalYAML() (interface{}, error) {
 }
 
 func (o *DriverSeriesAlignment) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+A data scope input value whose runs or assets are the stored members of a frozen entity set. The source
+records what the workbook built the set from. The set can be changed outside the workbook, so its definition
+may no longer match the source.
+*/
+type EntitySetDataScopeInputValue struct {
+	Source EntitySetInputSource `json:"source"`
+	// The frozen entity set built from the source.
+	EntitySetRid api.EntitySetRid `json:"entitySetRid" safelogging:"@Safe"`
+}
+
+func (o EntitySetDataScopeInputValue) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *EntitySetDataScopeInputValue) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// A step in a relation walk, optionally with another step to take after it
+type EntityTraversalTransform struct {
+	Traversal api.RelationEndSelector   `json:"traversal"`
+	Next      *EntityTraversalTransform `json:"next,omitempty"`
+}
+
+func (o EntityTraversalTransform) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *EntityTraversalTransform) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -495,6 +629,53 @@ func (o *RunDataScopeInputValue) UnmarshalYAML(unmarshal func(interface{}) error
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// Keeps the runs in which the range series finds at least one range.
+type RunEntitySetComputeFilter struct {
+	Title string `json:"title"`
+	// May reference workbook variables.
+	RangeSeries api11.RangeSeries `json:"rangeSeries"`
+	// The compute-expression source `rangeSeries` was compiled from, kept so a client can edit it as code.
+	Expression *string `json:"expression,omitempty"`
+}
+
+func (o RunEntitySetComputeFilter) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *RunEntitySetComputeFilter) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Runs from a list or search, optionally narrowed by a compute filter.
+type RunEntitySetInputSource struct {
+	Definition    RunEntitySetInputDefinition `json:"definition"`
+	ComputeFilter *RunEntitySetComputeFilter  `json:"computeFilter,omitempty"`
+}
+
+func (o RunEntitySetInputSource) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *RunEntitySetInputSource) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // A data scope input value resolving to an explicit list of runs.
 // safelogging:@Safe
 type RunListDataScopeInputValue struct {
@@ -531,6 +712,49 @@ func (o RunListDataScopeInputValue) MarshalYAML() (interface{}, error) {
 }
 
 func (o *RunListDataScopeInputValue) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// safelogging:@Safe
+type RunListEntitySetInputDefinition struct {
+	// The client keeps this to at most 10,000 runs, the most an entity set holds.
+	RunRids []api2.RunRid `json:"runRids" safelogging:"@Safe"`
+}
+
+func (o RunListEntitySetInputDefinition) MarshalJSON() ([]byte, error) {
+	if o.RunRids == nil {
+		o.RunRids = make([]api2.RunRid, 0)
+	}
+	type _tmpRunListEntitySetInputDefinition RunListEntitySetInputDefinition
+	return safejson.Marshal(_tmpRunListEntitySetInputDefinition(o))
+}
+
+func (o *RunListEntitySetInputDefinition) UnmarshalJSON(data []byte) error {
+	type _tmpRunListEntitySetInputDefinition RunListEntitySetInputDefinition
+	var rawRunListEntitySetInputDefinition _tmpRunListEntitySetInputDefinition
+	if err := safejson.Unmarshal(data, &rawRunListEntitySetInputDefinition); err != nil {
+		return err
+	}
+	if rawRunListEntitySetInputDefinition.RunRids == nil {
+		rawRunListEntitySetInputDefinition.RunRids = make([]api2.RunRid, 0)
+	}
+	*o = RunListEntitySetInputDefinition(rawRunListEntitySetInputDefinition)
+	return nil
+}
+
+func (o RunListEntitySetInputDefinition) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *RunListEntitySetInputDefinition) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -577,6 +801,27 @@ func (o RunQueryDataScopeInputValue) MarshalYAML() (interface{}, error) {
 }
 
 func (o *RunQueryDataScopeInputValue) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// A search matching more than 10,000 runs cannot be stored in an entity set.
+type RunSearchEntitySetInputDefinition struct {
+	Query api11.ResourceSearchQuery `json:"query"`
+}
+
+func (o RunSearchEntitySetInputDefinition) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *RunSearchEntitySetInputDefinition) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -892,6 +1137,11 @@ type WorkbookDataScopeInput struct {
 	   Absent or empty means the input is unfiltered.
 	*/
 	Filters *[]DataScopeInputFilter `json:"filters,omitempty"`
+	/*
+	   A nested sequence of relation steps taken starting from the entities in the input value.
+	   Maximum traversal depth of 10
+	*/
+	Traversal *EntityTraversalTransform `json:"traversal,omitempty"`
 }
 
 func (o WorkbookDataScopeInput) MarshalYAML() (interface{}, error) {

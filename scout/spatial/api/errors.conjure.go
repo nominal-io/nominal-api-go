@@ -16,6 +16,165 @@ import (
 	werror "github.com/palantir/witchcraft-go-error"
 )
 
+type ambiguousSpatialVersion struct {
+	SpatialRid  rids.SpatialRid `json:"spatialRid" safelogging:"@Safe"`
+	NumVersions int             `json:"numVersions"`
+}
+
+func (o ambiguousSpatialVersion) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ambiguousSpatialVersion) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// NewAmbiguousSpatialVersion returns new instance of AmbiguousSpatialVersion error.
+func NewAmbiguousSpatialVersion(spatialRidArg rids.SpatialRid, numVersionsArg int) *AmbiguousSpatialVersion {
+	return &AmbiguousSpatialVersion{errorInstanceID: uuid.NewUUID(), stack: werror.NewStackTrace(), ambiguousSpatialVersion: ambiguousSpatialVersion{SpatialRid: spatialRidArg, NumVersions: numVersionsArg}}
+}
+
+// WrapWithAmbiguousSpatialVersion returns new instance of AmbiguousSpatialVersion error wrapping an existing error.
+func WrapWithAmbiguousSpatialVersion(err error, spatialRidArg rids.SpatialRid, numVersionsArg int) *AmbiguousSpatialVersion {
+	return &AmbiguousSpatialVersion{errorInstanceID: uuid.NewUUID(), stack: werror.NewStackTrace(), cause: err, ambiguousSpatialVersion: ambiguousSpatialVersion{SpatialRid: spatialRidArg, NumVersions: numVersionsArg}}
+}
+
+// AmbiguousSpatialVersion is an error type.
+/*
+An operation that must address exactly one version could not resolve
+one: the spatial holds several and none was named, or it holds none
+because every version is archived.
+
+Thrown rather than guessing, because writing data into the wrong
+version is silent and not obviously recoverable. numVersions says
+which case it was.
+*/
+type AmbiguousSpatialVersion struct {
+	errorInstanceID uuid.UUID
+	ambiguousSpatialVersion
+	cause error
+	stack werror.StackTrace
+}
+
+// IsAmbiguousSpatialVersion returns true if err is an instance of AmbiguousSpatialVersion.
+func IsAmbiguousSpatialVersion(err error) bool {
+	if err == nil {
+		return false
+	}
+	_, ok := errors.GetConjureError(err).(*AmbiguousSpatialVersion)
+	return ok
+}
+
+func (e *AmbiguousSpatialVersion) Error() string {
+	return fmt.Sprintf("INVALID_ARGUMENT Spatial:AmbiguousSpatialVersion (%s)", e.errorInstanceID)
+}
+
+// Cause returns the underlying cause of the error, or nil if none.
+// Note that cause is not serialized and sent over the wire.
+func (e *AmbiguousSpatialVersion) Cause() error {
+	return e.cause
+}
+
+// StackTrace returns the StackTrace for the error, or nil if none.
+// Note that stack traces are not serialized and sent over the wire.
+func (e *AmbiguousSpatialVersion) StackTrace() werror.StackTrace {
+	return e.stack
+}
+
+// Message returns the message body for the error.
+func (e *AmbiguousSpatialVersion) Message() string {
+	return "INVALID_ARGUMENT Spatial:AmbiguousSpatialVersion"
+}
+
+// Format implements fmt.Formatter, a requirement of werror.Werror.
+func (e *AmbiguousSpatialVersion) Format(state fmt.State, verb rune) {
+	werror.Format(e, e.safeParams(), state, verb)
+}
+
+// Code returns an enum describing error category.
+func (e *AmbiguousSpatialVersion) Code() errors.ErrorCode {
+	return errors.InvalidArgument
+}
+
+// Name returns an error name identifying error type.
+func (e *AmbiguousSpatialVersion) Name() string {
+	return "Spatial:AmbiguousSpatialVersion"
+}
+
+// InstanceID returns unique identifier of this particular error instance.
+func (e *AmbiguousSpatialVersion) InstanceID() uuid.UUID {
+	return e.errorInstanceID
+}
+
+// Parameters returns a set of named parameters detailing this particular error instance.
+func (e *AmbiguousSpatialVersion) Parameters() map[string]interface{} {
+	return map[string]interface{}{"spatialRid": e.SpatialRid, "numVersions": e.NumVersions}
+}
+
+// safeParams returns a set of named safe parameters detailing this particular error instance.
+func (e *AmbiguousSpatialVersion) safeParams() map[string]interface{} {
+	return map[string]interface{}{"spatialRid": e.SpatialRid, "numVersions": e.NumVersions, "errorInstanceId": e.errorInstanceID, "errorName": e.Name()}
+}
+
+// SafeParams returns a set of named safe parameters detailing this particular error instance and
+// any underlying causes.
+func (e *AmbiguousSpatialVersion) SafeParams() map[string]interface{} {
+	safeParams, _ := werror.ParamsFromError(e.cause)
+	for k, v := range e.safeParams() {
+		if _, exists := safeParams[k]; !exists {
+			safeParams[k] = v
+		}
+	}
+	return safeParams
+}
+
+// unsafeParams returns a set of named unsafe parameters detailing this particular error instance.
+func (e *AmbiguousSpatialVersion) unsafeParams() map[string]interface{} {
+	return map[string]interface{}{}
+}
+
+// UnsafeParams returns a set of named unsafe parameters detailing this particular error instance and
+// any underlying causes.
+func (e *AmbiguousSpatialVersion) UnsafeParams() map[string]interface{} {
+	_, unsafeParams := werror.ParamsFromError(e.cause)
+	for k, v := range e.unsafeParams() {
+		if _, exists := unsafeParams[k]; !exists {
+			unsafeParams[k] = v
+		}
+	}
+	return unsafeParams
+}
+
+func (e AmbiguousSpatialVersion) MarshalJSON() ([]byte, error) {
+	parameters, err := safejson.Marshal(e.ambiguousSpatialVersion)
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(errors.SerializableError{ErrorCode: errors.InvalidArgument, ErrorName: "Spatial:AmbiguousSpatialVersion", ErrorInstanceID: e.errorInstanceID, Parameters: json.RawMessage(parameters)})
+}
+
+func (e *AmbiguousSpatialVersion) UnmarshalJSON(data []byte) error {
+	var serializableError errors.SerializableError
+	if err := safejson.Unmarshal(data, &serializableError); err != nil {
+		return err
+	}
+	var parameters ambiguousSpatialVersion
+	if err := safejson.Unmarshal([]byte(serializableError.Parameters), &parameters); err != nil {
+		return err
+	}
+	e.errorInstanceID = serializableError.ErrorInstanceID
+	e.ambiguousSpatialVersion = parameters
+	return nil
+}
+
 // safelogging:@Safe
 type notAuthorized struct {
 	SpatialRid rids.SpatialRid `json:"spatialRid" safelogging:"@Safe"`
@@ -316,7 +475,164 @@ func (e *SpatialNotFound) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// safelogging:@Safe
+type spatialVersionNotFound struct {
+	SpatialVersionRid rids.SpatialVersionRid `json:"spatialVersionRid" safelogging:"@Safe"`
+}
+
+func (o spatialVersionNotFound) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *spatialVersionNotFound) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// NewSpatialVersionNotFound returns new instance of SpatialVersionNotFound error.
+func NewSpatialVersionNotFound(spatialVersionRidArg rids.SpatialVersionRid) *SpatialVersionNotFound {
+	return &SpatialVersionNotFound{errorInstanceID: uuid.NewUUID(), stack: werror.NewStackTrace(), spatialVersionNotFound: spatialVersionNotFound{SpatialVersionRid: spatialVersionRidArg}}
+}
+
+// WrapWithSpatialVersionNotFound returns new instance of SpatialVersionNotFound error wrapping an existing error.
+func WrapWithSpatialVersionNotFound(err error, spatialVersionRidArg rids.SpatialVersionRid) *SpatialVersionNotFound {
+	return &SpatialVersionNotFound{errorInstanceID: uuid.NewUUID(), stack: werror.NewStackTrace(), cause: err, spatialVersionNotFound: spatialVersionNotFound{SpatialVersionRid: spatialVersionRidArg}}
+}
+
+// SpatialVersionNotFound is an error type.
+/*
+Accessing a spatial version by RID that does not exist, or that you do
+not have permission to read. Indistinguishable by design, so a caller
+cannot probe for existence.
+*/
+type SpatialVersionNotFound struct {
+	errorInstanceID uuid.UUID
+	spatialVersionNotFound
+	cause error
+	stack werror.StackTrace
+}
+
+// IsSpatialVersionNotFound returns true if err is an instance of SpatialVersionNotFound.
+func IsSpatialVersionNotFound(err error) bool {
+	if err == nil {
+		return false
+	}
+	_, ok := errors.GetConjureError(err).(*SpatialVersionNotFound)
+	return ok
+}
+
+func (e *SpatialVersionNotFound) Error() string {
+	return fmt.Sprintf("NOT_FOUND Spatial:SpatialVersionNotFound (%s)", e.errorInstanceID)
+}
+
+// Cause returns the underlying cause of the error, or nil if none.
+// Note that cause is not serialized and sent over the wire.
+func (e *SpatialVersionNotFound) Cause() error {
+	return e.cause
+}
+
+// StackTrace returns the StackTrace for the error, or nil if none.
+// Note that stack traces are not serialized and sent over the wire.
+func (e *SpatialVersionNotFound) StackTrace() werror.StackTrace {
+	return e.stack
+}
+
+// Message returns the message body for the error.
+func (e *SpatialVersionNotFound) Message() string {
+	return "NOT_FOUND Spatial:SpatialVersionNotFound"
+}
+
+// Format implements fmt.Formatter, a requirement of werror.Werror.
+func (e *SpatialVersionNotFound) Format(state fmt.State, verb rune) {
+	werror.Format(e, e.safeParams(), state, verb)
+}
+
+// Code returns an enum describing error category.
+func (e *SpatialVersionNotFound) Code() errors.ErrorCode {
+	return errors.NotFound
+}
+
+// Name returns an error name identifying error type.
+func (e *SpatialVersionNotFound) Name() string {
+	return "Spatial:SpatialVersionNotFound"
+}
+
+// InstanceID returns unique identifier of this particular error instance.
+func (e *SpatialVersionNotFound) InstanceID() uuid.UUID {
+	return e.errorInstanceID
+}
+
+// Parameters returns a set of named parameters detailing this particular error instance.
+func (e *SpatialVersionNotFound) Parameters() map[string]interface{} {
+	return map[string]interface{}{"spatialVersionRid": e.SpatialVersionRid}
+}
+
+// safeParams returns a set of named safe parameters detailing this particular error instance.
+func (e *SpatialVersionNotFound) safeParams() map[string]interface{} {
+	return map[string]interface{}{"spatialVersionRid": e.SpatialVersionRid, "errorInstanceId": e.errorInstanceID, "errorName": e.Name()}
+}
+
+// SafeParams returns a set of named safe parameters detailing this particular error instance and
+// any underlying causes.
+func (e *SpatialVersionNotFound) SafeParams() map[string]interface{} {
+	safeParams, _ := werror.ParamsFromError(e.cause)
+	for k, v := range e.safeParams() {
+		if _, exists := safeParams[k]; !exists {
+			safeParams[k] = v
+		}
+	}
+	return safeParams
+}
+
+// unsafeParams returns a set of named unsafe parameters detailing this particular error instance.
+func (e *SpatialVersionNotFound) unsafeParams() map[string]interface{} {
+	return map[string]interface{}{}
+}
+
+// UnsafeParams returns a set of named unsafe parameters detailing this particular error instance and
+// any underlying causes.
+func (e *SpatialVersionNotFound) UnsafeParams() map[string]interface{} {
+	_, unsafeParams := werror.ParamsFromError(e.cause)
+	for k, v := range e.unsafeParams() {
+		if _, exists := unsafeParams[k]; !exists {
+			unsafeParams[k] = v
+		}
+	}
+	return unsafeParams
+}
+
+func (e SpatialVersionNotFound) MarshalJSON() ([]byte, error) {
+	parameters, err := safejson.Marshal(e.spatialVersionNotFound)
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(errors.SerializableError{ErrorCode: errors.NotFound, ErrorName: "Spatial:SpatialVersionNotFound", ErrorInstanceID: e.errorInstanceID, Parameters: json.RawMessage(parameters)})
+}
+
+func (e *SpatialVersionNotFound) UnmarshalJSON(data []byte) error {
+	var serializableError errors.SerializableError
+	if err := safejson.Unmarshal(data, &serializableError); err != nil {
+		return err
+	}
+	var parameters spatialVersionNotFound
+	if err := safejson.Unmarshal([]byte(serializableError.Parameters), &parameters); err != nil {
+		return err
+	}
+	e.errorInstanceID = serializableError.ErrorInstanceID
+	e.spatialVersionNotFound = parameters
+	return nil
+}
+
 func init() {
+	conjureerrors.RegisterErrorType("Spatial:AmbiguousSpatialVersion", reflect.TypeOf(AmbiguousSpatialVersion{}))
 	conjureerrors.RegisterErrorType("Spatial:NotAuthorized", reflect.TypeOf(NotAuthorized{}))
 	conjureerrors.RegisterErrorType("Spatial:SpatialNotFound", reflect.TypeOf(SpatialNotFound{}))
+	conjureerrors.RegisterErrorType("Spatial:SpatialVersionNotFound", reflect.TypeOf(SpatialVersionNotFound{}))
 }

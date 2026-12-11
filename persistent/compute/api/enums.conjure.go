@@ -6,6 +6,66 @@ import (
 	"strings"
 )
 
+// Why `allowedLateness` is not applied to a subscription that set `useFlink`.
+type AllowedLatenessUnsupportedReason struct {
+	val AllowedLatenessUnsupportedReason_Value
+}
+
+type AllowedLatenessUnsupportedReason_Value string
+
+const (
+	// The resolved compute graph contains node types that do not support allowed lateness.
+	AllowedLatenessUnsupportedReason_UNSUPPORTED_COMPUTATION AllowedLatenessUnsupportedReason_Value = "UNSUPPORTED_COMPUTATION"
+	// The streaming engine that applies allowed lateness is not enabled on this server.
+	AllowedLatenessUnsupportedReason_ENGINE_UNAVAILABLE AllowedLatenessUnsupportedReason_Value = "ENGINE_UNAVAILABLE"
+	AllowedLatenessUnsupportedReason_UNKNOWN            AllowedLatenessUnsupportedReason_Value = "UNKNOWN"
+)
+
+// AllowedLatenessUnsupportedReason_Values returns all known variants of AllowedLatenessUnsupportedReason.
+func AllowedLatenessUnsupportedReason_Values() []AllowedLatenessUnsupportedReason_Value {
+	return []AllowedLatenessUnsupportedReason_Value{AllowedLatenessUnsupportedReason_UNSUPPORTED_COMPUTATION, AllowedLatenessUnsupportedReason_ENGINE_UNAVAILABLE}
+}
+
+func New_AllowedLatenessUnsupportedReason(value AllowedLatenessUnsupportedReason_Value) AllowedLatenessUnsupportedReason {
+	return AllowedLatenessUnsupportedReason{val: value}
+}
+
+// IsUnknown returns false for all known variants of AllowedLatenessUnsupportedReason and true otherwise.
+func (e AllowedLatenessUnsupportedReason) IsUnknown() bool {
+	switch e.val {
+	case AllowedLatenessUnsupportedReason_UNSUPPORTED_COMPUTATION, AllowedLatenessUnsupportedReason_ENGINE_UNAVAILABLE:
+		return false
+	}
+	return true
+}
+
+func (e AllowedLatenessUnsupportedReason) Value() AllowedLatenessUnsupportedReason_Value {
+	if e.IsUnknown() {
+		return AllowedLatenessUnsupportedReason_UNKNOWN
+	}
+	return e.val
+}
+
+func (e AllowedLatenessUnsupportedReason) String() string {
+	return string(e.val)
+}
+
+func (e AllowedLatenessUnsupportedReason) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *AllowedLatenessUnsupportedReason) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_AllowedLatenessUnsupportedReason(AllowedLatenessUnsupportedReason_Value(v))
+	case "UNSUPPORTED_COMPUTATION":
+		*e = New_AllowedLatenessUnsupportedReason(AllowedLatenessUnsupportedReason_UNSUPPORTED_COMPUTATION)
+	case "ENGINE_UNAVAILABLE":
+		*e = New_AllowedLatenessUnsupportedReason(AllowedLatenessUnsupportedReason_ENGINE_UNAVAILABLE)
+	}
+	return nil
+}
+
 /*
 Compute types that are completely incompatible with streaming.
 If any of these are present, the subscription cannot be created.
@@ -121,12 +181,13 @@ const (
 	PollingOnlyComputationType_AGGREGATION_UDF                       PollingOnlyComputationType_Value = "AGGREGATION_UDF"
 	PollingOnlyComputationType_ARRAY                                 PollingOnlyComputationType_Value = "ARRAY"
 	PollingOnlyComputationType_STRUCT                                PollingOnlyComputationType_Value = "STRUCT"
+	PollingOnlyComputationType_TABLE_LOOKUP                          PollingOnlyComputationType_Value = "TABLE_LOOKUP"
 	PollingOnlyComputationType_UNKNOWN                               PollingOnlyComputationType_Value = "UNKNOWN"
 )
 
 // PollingOnlyComputationType_Values returns all known variants of PollingOnlyComputationType.
 func PollingOnlyComputationType_Values() []PollingOnlyComputationType_Value {
-	return []PollingOnlyComputationType_Value{PollingOnlyComputationType_FREQUENCY_DOMAIN, PollingOnlyComputationType_LTTB_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_PAGE_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_TRUNCATE_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_LARGEST_TRIANGLE_THREE_BUCKETS_SERIES, PollingOnlyComputationType_LOG_SERIES, PollingOnlyComputationType_CURVE_FITTING, PollingOnlyComputationType_SIGNAL_FILTER, PollingOnlyComputationType_SCALAR_UDF, PollingOnlyComputationType_AGGREGATION_UDF, PollingOnlyComputationType_ARRAY, PollingOnlyComputationType_STRUCT}
+	return []PollingOnlyComputationType_Value{PollingOnlyComputationType_FREQUENCY_DOMAIN, PollingOnlyComputationType_LTTB_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_PAGE_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_TRUNCATE_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_LARGEST_TRIANGLE_THREE_BUCKETS_SERIES, PollingOnlyComputationType_LOG_SERIES, PollingOnlyComputationType_CURVE_FITTING, PollingOnlyComputationType_SIGNAL_FILTER, PollingOnlyComputationType_SCALAR_UDF, PollingOnlyComputationType_AGGREGATION_UDF, PollingOnlyComputationType_ARRAY, PollingOnlyComputationType_STRUCT, PollingOnlyComputationType_TABLE_LOOKUP}
 }
 
 func New_PollingOnlyComputationType(value PollingOnlyComputationType_Value) PollingOnlyComputationType {
@@ -136,7 +197,7 @@ func New_PollingOnlyComputationType(value PollingOnlyComputationType_Value) Poll
 // IsUnknown returns false for all known variants of PollingOnlyComputationType and true otherwise.
 func (e PollingOnlyComputationType) IsUnknown() bool {
 	switch e.val {
-	case PollingOnlyComputationType_FREQUENCY_DOMAIN, PollingOnlyComputationType_LTTB_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_PAGE_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_TRUNCATE_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_LARGEST_TRIANGLE_THREE_BUCKETS_SERIES, PollingOnlyComputationType_LOG_SERIES, PollingOnlyComputationType_CURVE_FITTING, PollingOnlyComputationType_SIGNAL_FILTER, PollingOnlyComputationType_SCALAR_UDF, PollingOnlyComputationType_AGGREGATION_UDF, PollingOnlyComputationType_ARRAY, PollingOnlyComputationType_STRUCT:
+	case PollingOnlyComputationType_FREQUENCY_DOMAIN, PollingOnlyComputationType_LTTB_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_PAGE_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_TRUNCATE_SUMMARIZATION_STRATEGY, PollingOnlyComputationType_LARGEST_TRIANGLE_THREE_BUCKETS_SERIES, PollingOnlyComputationType_LOG_SERIES, PollingOnlyComputationType_CURVE_FITTING, PollingOnlyComputationType_SIGNAL_FILTER, PollingOnlyComputationType_SCALAR_UDF, PollingOnlyComputationType_AGGREGATION_UDF, PollingOnlyComputationType_ARRAY, PollingOnlyComputationType_STRUCT, PollingOnlyComputationType_TABLE_LOOKUP:
 		return false
 	}
 	return true
@@ -185,6 +246,8 @@ func (e *PollingOnlyComputationType) UnmarshalText(data []byte) error {
 		*e = New_PollingOnlyComputationType(PollingOnlyComputationType_ARRAY)
 	case "STRUCT":
 		*e = New_PollingOnlyComputationType(PollingOnlyComputationType_STRUCT)
+	case "TABLE_LOOKUP":
+		*e = New_PollingOnlyComputationType(PollingOnlyComputationType_TABLE_LOOKUP)
 	}
 	return nil
 }
