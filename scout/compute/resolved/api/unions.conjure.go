@@ -4302,6 +4302,7 @@ type NumericSeriesNode struct {
 	zScore                            *ZscoreSeriesNode
 	phaseUnwrap                       *PhaseUnwrapSeriesNode
 	genericTransform                  *GenericTransformNode
+	tableLookup                       *TableLookupSeriesNode
 }
 
 type numericSeriesNodeDeserializer struct {
@@ -4351,10 +4352,11 @@ type numericSeriesNodeDeserializer struct {
 	ZScore                            *ZscoreSeriesNode                             `json:"zScore"`
 	PhaseUnwrap                       *PhaseUnwrapSeriesNode                        `json:"phaseUnwrap"`
 	GenericTransform                  *GenericTransformNode                         `json:"genericTransform"`
+	TableLookup                       *TableLookupSeriesNode                        `json:"tableLookup"`
 }
 
 func (u *numericSeriesNodeDeserializer) toStruct() NumericSeriesNode {
-	return NumericSeriesNode{typ: u.Type, constant: u.Constant, arithmetic: u.Arithmetic, bitOperation: u.BitOperation, countDuplicate: u.CountDuplicate, cumulativeSum: u.CumulativeSum, derivative: u.Derivative, integral: u.Integral, max: u.Max, mean: u.Mean, min: u.Min, offset: u.Offset, product: u.Product, oldestPoints: u.OldestPoints, raw: u.Raw, resample: u.Resample, nthPointDownsample: u.NthPointDownsample, largestTriangleThreeBuckets: u.LargestTriangleThreeBuckets, rollingOperation: u.RollingOperation, rollingPointOperation: u.RollingPointOperation, aggregate: u.Aggregate, signalFilter: u.SignalFilter, sum: u.Sum, scale: u.Scale, timeDifference: u.TimeDifference, union: u.Union, unitConversion: u.UnitConversion, unitOverride: u.UnitOverride, valueDifference: u.ValueDifference, filterTransformation: u.FilterTransformation, thresholdFilter: u.ThresholdFilter, dropNan: u.DropNan, arraySelect: u.ArraySelect, absoluteTimestamp: u.AbsoluteTimestamp, newestPoints: u.NewestPoints, rangesNumericAggregationToNumeric: u.RangesNumericAggregationToNumeric, rangeDuration: u.RangeDuration, filterByExpression: u.FilterByExpression, scalarUdf: u.ScalarUdf, enumToNumeric: u.EnumToNumeric, contains: u.Contains, refprop: u.Refprop, extractFromStruct: u.ExtractFromStruct, zScore: u.ZScore, phaseUnwrap: u.PhaseUnwrap, genericTransform: u.GenericTransform}
+	return NumericSeriesNode{typ: u.Type, constant: u.Constant, arithmetic: u.Arithmetic, bitOperation: u.BitOperation, countDuplicate: u.CountDuplicate, cumulativeSum: u.CumulativeSum, derivative: u.Derivative, integral: u.Integral, max: u.Max, mean: u.Mean, min: u.Min, offset: u.Offset, product: u.Product, oldestPoints: u.OldestPoints, raw: u.Raw, resample: u.Resample, nthPointDownsample: u.NthPointDownsample, largestTriangleThreeBuckets: u.LargestTriangleThreeBuckets, rollingOperation: u.RollingOperation, rollingPointOperation: u.RollingPointOperation, aggregate: u.Aggregate, signalFilter: u.SignalFilter, sum: u.Sum, scale: u.Scale, timeDifference: u.TimeDifference, union: u.Union, unitConversion: u.UnitConversion, unitOverride: u.UnitOverride, valueDifference: u.ValueDifference, filterTransformation: u.FilterTransformation, thresholdFilter: u.ThresholdFilter, dropNan: u.DropNan, arraySelect: u.ArraySelect, absoluteTimestamp: u.AbsoluteTimestamp, newestPoints: u.NewestPoints, rangesNumericAggregationToNumeric: u.RangesNumericAggregationToNumeric, rangeDuration: u.RangeDuration, filterByExpression: u.FilterByExpression, scalarUdf: u.ScalarUdf, enumToNumeric: u.EnumToNumeric, contains: u.Contains, refprop: u.Refprop, extractFromStruct: u.ExtractFromStruct, zScore: u.ZScore, phaseUnwrap: u.PhaseUnwrap, genericTransform: u.GenericTransform, tableLookup: u.TableLookup}
 }
 
 func (u *NumericSeriesNode) toSerializer() (interface{}, error) {
@@ -4721,6 +4723,14 @@ func (u *NumericSeriesNode) toSerializer() (interface{}, error) {
 			Type             string               `json:"type"`
 			GenericTransform GenericTransformNode `json:"genericTransform"`
 		}{Type: "genericTransform", GenericTransform: *u.genericTransform}, nil
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return nil, fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return struct {
+			Type        string                `json:"type"`
+			TableLookup TableLookupSeriesNode `json:"tableLookup"`
+		}{Type: "tableLookup", TableLookup: *u.tableLookup}, nil
 	}
 }
 
@@ -4919,6 +4929,10 @@ func (u *NumericSeriesNode) UnmarshalJSON(data []byte) error {
 		if u.genericTransform == nil {
 			return fmt.Errorf("field \"genericTransform\" is required")
 		}
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return fmt.Errorf("field \"tableLookup\" is required")
+		}
 	}
 	return nil
 }
@@ -4939,7 +4953,7 @@ func (u *NumericSeriesNode) UnmarshalYAML(unmarshal func(interface{}) error) err
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *NumericSeriesNode) AcceptFuncs(constantFunc func(ConstantNumericSeriesNode) error, arithmeticFunc func(ArithmeticSeriesNode) error, bitOperationFunc func(BitOperationSeriesNode) error, countDuplicateFunc func(EnumCountDuplicateSeriesNode) error, cumulativeSumFunc func(CumulativeSumSeriesNode) error, derivativeFunc func(DerivativeSeriesNode) error, integralFunc func(IntegralSeriesNode) error, maxFunc func(MaxSeriesNode) error, meanFunc func(MeanSeriesNode) error, minFunc func(MinSeriesNode) error, offsetFunc func(OffsetSeriesNode) error, productFunc func(ProductSeriesNode) error, oldestPointsFunc func(SelectOldestPointsSeriesNode) error, rawFunc func(RawNumericSeriesNode) error, resampleFunc func(NumericResampleSeriesNode) error, nthPointDownsampleFunc func(NumericNthPointDownsampleSeriesNode) error, largestTriangleThreeBucketsFunc func(NumericLargestTriangleThreeBucketsSeriesNode) error, rollingOperationFunc func(RollingOperationSeriesNode) error, rollingPointOperationFunc func(RollingPointOperationSeriesNode) error, aggregateFunc func(AggregateNumericSeriesNode) error, signalFilterFunc func(SignalFilterSeriesNode) error, sumFunc func(SumSeriesNode) error, scaleFunc func(ScaleSeriesNode) error, timeDifferenceFunc func(TimeDifferenceSeriesNode) error, unionFunc func(NumericUnionSeriesNode) error, unitConversionFunc func(UnitConversionSeriesNode) error, unitOverrideFunc func(UnitOverrideSeriesNode) error, valueDifferenceFunc func(ValueDifferenceSeriesNode) error, filterTransformationFunc func(NumericFilterTransformationSeriesNode) error, thresholdFilterFunc func(NumericThresholdFilterSeriesNode) error, dropNanFunc func(NumericNanFilterNode) error, arraySelectFunc func(SelectIndexFromNumericArraySeriesNode) error, absoluteTimestampFunc func(AbsoluteTimestampSeriesNode) error, newestPointsFunc func(SelectNewestPointsSeriesNode) error, rangesNumericAggregationToNumericFunc func(RangesNumericAggregationToNumericSeriesNode) error, rangeDurationFunc func(RangeDurationSeriesNode) error, filterByExpressionFunc func(FilterByExpressionSeriesNode) error, scalarUdfFunc func(ScalarUdfSeriesNode) error, enumToNumericFunc func(EnumToNumericSeriesNode) error, containsFunc func(ContainsSeriesNode) error, refpropFunc func(RefpropSeriesNode) error, extractFromStructFunc func(ExtractNumericFromStructSeriesNode) error, zScoreFunc func(ZscoreSeriesNode) error, phaseUnwrapFunc func(PhaseUnwrapSeriesNode) error, genericTransformFunc func(GenericTransformNode) error, unknownFunc func(string) error) error {
+func (u *NumericSeriesNode) AcceptFuncs(constantFunc func(ConstantNumericSeriesNode) error, arithmeticFunc func(ArithmeticSeriesNode) error, bitOperationFunc func(BitOperationSeriesNode) error, countDuplicateFunc func(EnumCountDuplicateSeriesNode) error, cumulativeSumFunc func(CumulativeSumSeriesNode) error, derivativeFunc func(DerivativeSeriesNode) error, integralFunc func(IntegralSeriesNode) error, maxFunc func(MaxSeriesNode) error, meanFunc func(MeanSeriesNode) error, minFunc func(MinSeriesNode) error, offsetFunc func(OffsetSeriesNode) error, productFunc func(ProductSeriesNode) error, oldestPointsFunc func(SelectOldestPointsSeriesNode) error, rawFunc func(RawNumericSeriesNode) error, resampleFunc func(NumericResampleSeriesNode) error, nthPointDownsampleFunc func(NumericNthPointDownsampleSeriesNode) error, largestTriangleThreeBucketsFunc func(NumericLargestTriangleThreeBucketsSeriesNode) error, rollingOperationFunc func(RollingOperationSeriesNode) error, rollingPointOperationFunc func(RollingPointOperationSeriesNode) error, aggregateFunc func(AggregateNumericSeriesNode) error, signalFilterFunc func(SignalFilterSeriesNode) error, sumFunc func(SumSeriesNode) error, scaleFunc func(ScaleSeriesNode) error, timeDifferenceFunc func(TimeDifferenceSeriesNode) error, unionFunc func(NumericUnionSeriesNode) error, unitConversionFunc func(UnitConversionSeriesNode) error, unitOverrideFunc func(UnitOverrideSeriesNode) error, valueDifferenceFunc func(ValueDifferenceSeriesNode) error, filterTransformationFunc func(NumericFilterTransformationSeriesNode) error, thresholdFilterFunc func(NumericThresholdFilterSeriesNode) error, dropNanFunc func(NumericNanFilterNode) error, arraySelectFunc func(SelectIndexFromNumericArraySeriesNode) error, absoluteTimestampFunc func(AbsoluteTimestampSeriesNode) error, newestPointsFunc func(SelectNewestPointsSeriesNode) error, rangesNumericAggregationToNumericFunc func(RangesNumericAggregationToNumericSeriesNode) error, rangeDurationFunc func(RangeDurationSeriesNode) error, filterByExpressionFunc func(FilterByExpressionSeriesNode) error, scalarUdfFunc func(ScalarUdfSeriesNode) error, enumToNumericFunc func(EnumToNumericSeriesNode) error, containsFunc func(ContainsSeriesNode) error, refpropFunc func(RefpropSeriesNode) error, extractFromStructFunc func(ExtractNumericFromStructSeriesNode) error, zScoreFunc func(ZscoreSeriesNode) error, phaseUnwrapFunc func(PhaseUnwrapSeriesNode) error, genericTransformFunc func(GenericTransformNode) error, tableLookupFunc func(TableLookupSeriesNode) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -5171,6 +5185,11 @@ func (u *NumericSeriesNode) AcceptFuncs(constantFunc func(ConstantNumericSeriesN
 			return fmt.Errorf("field \"genericTransform\" is required")
 		}
 		return genericTransformFunc(*u.genericTransform)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return tableLookupFunc(*u.tableLookup)
 	}
 }
 
@@ -5351,6 +5370,10 @@ func (u *NumericSeriesNode) PhaseUnwrapNoopSuccess(_ PhaseUnwrapSeriesNode) erro
 }
 
 func (u *NumericSeriesNode) GenericTransformNoopSuccess(_ GenericTransformNode) error {
+	return nil
+}
+
+func (u *NumericSeriesNode) TableLookupNoopSuccess(_ TableLookupSeriesNode) error {
 	return nil
 }
 
@@ -5590,6 +5613,11 @@ func (u *NumericSeriesNode) Accept(v NumericSeriesNodeVisitor) error {
 			return fmt.Errorf("field \"genericTransform\" is required")
 		}
 		return v.VisitGenericTransform(*u.genericTransform)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return v.VisitTableLookup(*u.tableLookup)
 	}
 }
 
@@ -5639,6 +5667,7 @@ type NumericSeriesNodeVisitor interface {
 	VisitZScore(v ZscoreSeriesNode) error
 	VisitPhaseUnwrap(v PhaseUnwrapSeriesNode) error
 	VisitGenericTransform(v GenericTransformNode) error
+	VisitTableLookup(v TableLookupSeriesNode) error
 	VisitUnknown(typeName string) error
 }
 
@@ -5874,6 +5903,11 @@ func (u *NumericSeriesNode) AcceptWithContext(ctx context.Context, v NumericSeri
 			return fmt.Errorf("field \"genericTransform\" is required")
 		}
 		return v.VisitGenericTransformWithContext(ctx, *u.genericTransform)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return v.VisitTableLookupWithContext(ctx, *u.tableLookup)
 	}
 }
 
@@ -5923,6 +5957,7 @@ type NumericSeriesNodeVisitorWithContext interface {
 	VisitZScoreWithContext(ctx context.Context, v ZscoreSeriesNode) error
 	VisitPhaseUnwrapWithContext(ctx context.Context, v PhaseUnwrapSeriesNode) error
 	VisitGenericTransformWithContext(ctx context.Context, v GenericTransformNode) error
+	VisitTableLookupWithContext(ctx context.Context, v TableLookupSeriesNode) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -6104,6 +6139,146 @@ func NewNumericSeriesNodeFromPhaseUnwrap(v PhaseUnwrapSeriesNode) NumericSeriesN
 
 func NewNumericSeriesNodeFromGenericTransform(v GenericTransformNode) NumericSeriesNode {
 	return NumericSeriesNode{typ: "genericTransform", genericTransform: &v}
+}
+
+func NewNumericSeriesNodeFromTableLookup(v TableLookupSeriesNode) NumericSeriesNode {
+	return NumericSeriesNode{typ: "tableLookup", tableLookup: &v}
+}
+
+// A table resolved to where compute reads it.
+type NumericTableNode struct {
+	typ  string
+	file *NumericTableFile
+}
+
+type numericTableNodeDeserializer struct {
+	Type string            `json:"type"`
+	File *NumericTableFile `json:"file"`
+}
+
+func (u *numericTableNodeDeserializer) toStruct() NumericTableNode {
+	return NumericTableNode{typ: u.Type, file: u.File}
+}
+
+func (u *NumericTableNode) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "file":
+		if u.file == nil {
+			return nil, fmt.Errorf("field \"file\" is required")
+		}
+		return struct {
+			Type string           `json:"type"`
+			File NumericTableFile `json:"file"`
+		}{Type: "file", File: *u.file}, nil
+	}
+}
+
+func (u NumericTableNode) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *NumericTableNode) UnmarshalJSON(data []byte) error {
+	var deser numericTableNodeDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "file":
+		if u.file == nil {
+			return fmt.Errorf("field \"file\" is required")
+		}
+	}
+	return nil
+}
+
+func (u NumericTableNode) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *NumericTableNode) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *NumericTableNode) AcceptFuncs(fileFunc func(NumericTableFile) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in NumericTableNode type")
+		}
+		return unknownFunc(u.typ)
+	case "file":
+		if u.file == nil {
+			return fmt.Errorf("field \"file\" is required")
+		}
+		return fileFunc(*u.file)
+	}
+}
+
+func (u *NumericTableNode) FileNoopSuccess(_ NumericTableFile) error {
+	return nil
+}
+
+func (u *NumericTableNode) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *NumericTableNode) Accept(v NumericTableNodeVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "file":
+		if u.file == nil {
+			return fmt.Errorf("field \"file\" is required")
+		}
+		return v.VisitFile(*u.file)
+	}
+}
+
+type NumericTableNodeVisitor interface {
+	VisitFile(v NumericTableFile) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *NumericTableNode) AcceptWithContext(ctx context.Context, v NumericTableNodeVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "file":
+		if u.file == nil {
+			return fmt.Errorf("field \"file\" is required")
+		}
+		return v.VisitFileWithContext(ctx, *u.file)
+	}
+}
+
+type NumericTableNodeVisitorWithContext interface {
+	VisitFileWithContext(ctx context.Context, v NumericTableFile) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewNumericTableNodeFromFile(v NumericTableFile) NumericTableNode {
+	return NumericTableNode{typ: "file", file: &v}
 }
 
 type RangesNode struct {

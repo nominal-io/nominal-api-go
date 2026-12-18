@@ -243,6 +243,70 @@ func (e *ColorScheme) UnmarshalText(data []byte) error {
 	return nil
 }
 
+/*
+A preset size for the dropdown. Each size fixes the dropdown's height
+and text size; it does not constrain the width.
+*/
+type DropdownSize struct {
+	val DropdownSize_Value
+}
+
+type DropdownSize_Value string
+
+const (
+	DropdownSize_SMALL   DropdownSize_Value = "SMALL"
+	DropdownSize_MEDIUM  DropdownSize_Value = "MEDIUM"
+	DropdownSize_LARGE   DropdownSize_Value = "LARGE"
+	DropdownSize_UNKNOWN DropdownSize_Value = "UNKNOWN"
+)
+
+// DropdownSize_Values returns all known variants of DropdownSize.
+func DropdownSize_Values() []DropdownSize_Value {
+	return []DropdownSize_Value{DropdownSize_SMALL, DropdownSize_MEDIUM, DropdownSize_LARGE}
+}
+
+func New_DropdownSize(value DropdownSize_Value) DropdownSize {
+	return DropdownSize{val: value}
+}
+
+// IsUnknown returns false for all known variants of DropdownSize and true otherwise.
+func (e DropdownSize) IsUnknown() bool {
+	switch e.val {
+	case DropdownSize_SMALL, DropdownSize_MEDIUM, DropdownSize_LARGE:
+		return false
+	}
+	return true
+}
+
+func (e DropdownSize) Value() DropdownSize_Value {
+	if e.IsUnknown() {
+		return DropdownSize_UNKNOWN
+	}
+	return e.val
+}
+
+func (e DropdownSize) String() string {
+	return string(e.val)
+}
+
+func (e DropdownSize) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *DropdownSize) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_DropdownSize(DropdownSize_Value(v))
+	case "SMALL":
+		*e = New_DropdownSize(DropdownSize_SMALL)
+	case "MEDIUM":
+		*e = New_DropdownSize(DropdownSize_MEDIUM)
+	case "LARGE":
+		*e = New_DropdownSize(DropdownSize_LARGE)
+	}
+	return nil
+}
+
 type FloatingLegendPresetPosition struct {
 	val FloatingLegendPresetPosition_Value
 }
@@ -427,6 +491,124 @@ func (e *GaugeSize) UnmarshalText(data []byte) error {
 	return nil
 }
 
+// Surface a WGS84 height is measured from.
+type Geo3dAltitudeReference struct {
+	val Geo3dAltitudeReference_Value
+}
+
+type Geo3dAltitudeReference_Value string
+
+const (
+	// Height above the WGS84 ellipsoid.
+	Geo3dAltitudeReference_ELLIPSOID Geo3dAltitudeReference_Value = "ELLIPSOID"
+	// Height above mean sea level (the geoid).
+	Geo3dAltitudeReference_SEA_LEVEL Geo3dAltitudeReference_Value = "SEA_LEVEL"
+	Geo3dAltitudeReference_UNKNOWN   Geo3dAltitudeReference_Value = "UNKNOWN"
+)
+
+// Geo3dAltitudeReference_Values returns all known variants of Geo3dAltitudeReference.
+func Geo3dAltitudeReference_Values() []Geo3dAltitudeReference_Value {
+	return []Geo3dAltitudeReference_Value{Geo3dAltitudeReference_ELLIPSOID, Geo3dAltitudeReference_SEA_LEVEL}
+}
+
+func New_Geo3dAltitudeReference(value Geo3dAltitudeReference_Value) Geo3dAltitudeReference {
+	return Geo3dAltitudeReference{val: value}
+}
+
+// IsUnknown returns false for all known variants of Geo3dAltitudeReference and true otherwise.
+func (e Geo3dAltitudeReference) IsUnknown() bool {
+	switch e.val {
+	case Geo3dAltitudeReference_ELLIPSOID, Geo3dAltitudeReference_SEA_LEVEL:
+		return false
+	}
+	return true
+}
+
+func (e Geo3dAltitudeReference) Value() Geo3dAltitudeReference_Value {
+	if e.IsUnknown() {
+		return Geo3dAltitudeReference_UNKNOWN
+	}
+	return e.val
+}
+
+func (e Geo3dAltitudeReference) String() string {
+	return string(e.val)
+}
+
+func (e Geo3dAltitudeReference) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *Geo3dAltitudeReference) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_Geo3dAltitudeReference(Geo3dAltitudeReference_Value(v))
+	case "ELLIPSOID":
+		*e = New_Geo3dAltitudeReference(Geo3dAltitudeReference_ELLIPSOID)
+	case "SEA_LEVEL":
+		*e = New_Geo3dAltitudeReference(Geo3dAltitudeReference_SEA_LEVEL)
+	}
+	return nil
+}
+
+// Unit of a WGS84 height channel.
+type Geo3dAltitudeUnit struct {
+	val Geo3dAltitudeUnit_Value
+}
+
+type Geo3dAltitudeUnit_Value string
+
+const (
+	Geo3dAltitudeUnit_METERS  Geo3dAltitudeUnit_Value = "METERS"
+	Geo3dAltitudeUnit_FEET    Geo3dAltitudeUnit_Value = "FEET"
+	Geo3dAltitudeUnit_UNKNOWN Geo3dAltitudeUnit_Value = "UNKNOWN"
+)
+
+// Geo3dAltitudeUnit_Values returns all known variants of Geo3dAltitudeUnit.
+func Geo3dAltitudeUnit_Values() []Geo3dAltitudeUnit_Value {
+	return []Geo3dAltitudeUnit_Value{Geo3dAltitudeUnit_METERS, Geo3dAltitudeUnit_FEET}
+}
+
+func New_Geo3dAltitudeUnit(value Geo3dAltitudeUnit_Value) Geo3dAltitudeUnit {
+	return Geo3dAltitudeUnit{val: value}
+}
+
+// IsUnknown returns false for all known variants of Geo3dAltitudeUnit and true otherwise.
+func (e Geo3dAltitudeUnit) IsUnknown() bool {
+	switch e.val {
+	case Geo3dAltitudeUnit_METERS, Geo3dAltitudeUnit_FEET:
+		return false
+	}
+	return true
+}
+
+func (e Geo3dAltitudeUnit) Value() Geo3dAltitudeUnit_Value {
+	if e.IsUnknown() {
+		return Geo3dAltitudeUnit_UNKNOWN
+	}
+	return e.val
+}
+
+func (e Geo3dAltitudeUnit) String() string {
+	return string(e.val)
+}
+
+func (e Geo3dAltitudeUnit) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *Geo3dAltitudeUnit) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_Geo3dAltitudeUnit(Geo3dAltitudeUnit_Value(v))
+	case "METERS":
+		*e = New_Geo3dAltitudeUnit(Geo3dAltitudeUnit_METERS)
+	case "FEET":
+		*e = New_Geo3dAltitudeUnit(Geo3dAltitudeUnit_FEET)
+	}
+	return nil
+}
+
 type Geo3dDefaultModel struct {
 	val Geo3dDefaultModel_Value
 }
@@ -486,6 +668,64 @@ func (e *Geo3dDefaultModel) UnmarshalText(data []byte) error {
 		*e = New_Geo3dDefaultModel(Geo3dDefaultModel_QUADCOPTER)
 	case "FIXEDWING":
 		*e = New_Geo3dDefaultModel(Geo3dDefaultModel_FIXEDWING)
+	}
+	return nil
+}
+
+// Unit of ECEF coordinate channels.
+type Geo3dEcefUnit struct {
+	val Geo3dEcefUnit_Value
+}
+
+type Geo3dEcefUnit_Value string
+
+const (
+	Geo3dEcefUnit_KILOMETERS Geo3dEcefUnit_Value = "KILOMETERS"
+	Geo3dEcefUnit_METERS     Geo3dEcefUnit_Value = "METERS"
+	Geo3dEcefUnit_UNKNOWN    Geo3dEcefUnit_Value = "UNKNOWN"
+)
+
+// Geo3dEcefUnit_Values returns all known variants of Geo3dEcefUnit.
+func Geo3dEcefUnit_Values() []Geo3dEcefUnit_Value {
+	return []Geo3dEcefUnit_Value{Geo3dEcefUnit_KILOMETERS, Geo3dEcefUnit_METERS}
+}
+
+func New_Geo3dEcefUnit(value Geo3dEcefUnit_Value) Geo3dEcefUnit {
+	return Geo3dEcefUnit{val: value}
+}
+
+// IsUnknown returns false for all known variants of Geo3dEcefUnit and true otherwise.
+func (e Geo3dEcefUnit) IsUnknown() bool {
+	switch e.val {
+	case Geo3dEcefUnit_KILOMETERS, Geo3dEcefUnit_METERS:
+		return false
+	}
+	return true
+}
+
+func (e Geo3dEcefUnit) Value() Geo3dEcefUnit_Value {
+	if e.IsUnknown() {
+		return Geo3dEcefUnit_UNKNOWN
+	}
+	return e.val
+}
+
+func (e Geo3dEcefUnit) String() string {
+	return string(e.val)
+}
+
+func (e Geo3dEcefUnit) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *Geo3dEcefUnit) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_Geo3dEcefUnit(Geo3dEcefUnit_Value(v))
+	case "KILOMETERS":
+		*e = New_Geo3dEcefUnit(Geo3dEcefUnit_KILOMETERS)
+	case "METERS":
+		*e = New_Geo3dEcefUnit(Geo3dEcefUnit_METERS)
 	}
 	return nil
 }
@@ -1404,6 +1644,70 @@ func (e *NumberInputSize) UnmarshalText(data []byte) error {
 	return nil
 }
 
+/*
+A preset size for the slider. Each size fixes the track thickness,
+thumb size and text size; it does not constrain the length.
+*/
+type NumberSliderSize struct {
+	val NumberSliderSize_Value
+}
+
+type NumberSliderSize_Value string
+
+const (
+	NumberSliderSize_SMALL   NumberSliderSize_Value = "SMALL"
+	NumberSliderSize_MEDIUM  NumberSliderSize_Value = "MEDIUM"
+	NumberSliderSize_LARGE   NumberSliderSize_Value = "LARGE"
+	NumberSliderSize_UNKNOWN NumberSliderSize_Value = "UNKNOWN"
+)
+
+// NumberSliderSize_Values returns all known variants of NumberSliderSize.
+func NumberSliderSize_Values() []NumberSliderSize_Value {
+	return []NumberSliderSize_Value{NumberSliderSize_SMALL, NumberSliderSize_MEDIUM, NumberSliderSize_LARGE}
+}
+
+func New_NumberSliderSize(value NumberSliderSize_Value) NumberSliderSize {
+	return NumberSliderSize{val: value}
+}
+
+// IsUnknown returns false for all known variants of NumberSliderSize and true otherwise.
+func (e NumberSliderSize) IsUnknown() bool {
+	switch e.val {
+	case NumberSliderSize_SMALL, NumberSliderSize_MEDIUM, NumberSliderSize_LARGE:
+		return false
+	}
+	return true
+}
+
+func (e NumberSliderSize) Value() NumberSliderSize_Value {
+	if e.IsUnknown() {
+		return NumberSliderSize_UNKNOWN
+	}
+	return e.val
+}
+
+func (e NumberSliderSize) String() string {
+	return string(e.val)
+}
+
+func (e NumberSliderSize) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *NumberSliderSize) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_NumberSliderSize(NumberSliderSize_Value(v))
+	case "SMALL":
+		*e = New_NumberSliderSize(NumberSliderSize_SMALL)
+	case "MEDIUM":
+		*e = New_NumberSliderSize(NumberSliderSize_MEDIUM)
+	case "LARGE":
+		*e = New_NumberSliderSize(NumberSliderSize_LARGE)
+	}
+	return nil
+}
+
 type OverlayScope struct {
 	val OverlayScope_Value
 }
@@ -1517,6 +1821,66 @@ func (e *PeakDetectionMode) UnmarshalText(data []byte) error {
 		*e = New_PeakDetectionMode(PeakDetectionMode_NEGATIVE)
 	case "MEAN":
 		*e = New_PeakDetectionMode(PeakDetectionMode_MEAN)
+	}
+	return nil
+}
+
+// The color scheme of a primary flight display.
+type PfdTheme struct {
+	val PfdTheme_Value
+}
+
+type PfdTheme_Value string
+
+const (
+	// A blue sky over a brown ground, as on a conventional attitude indicator.
+	PfdTheme_DEFAULT PfdTheme_Value = "DEFAULT"
+	// Neutral tones from the Nominal palette in place of the blue and brown.
+	PfdTheme_MONO    PfdTheme_Value = "MONO"
+	PfdTheme_UNKNOWN PfdTheme_Value = "UNKNOWN"
+)
+
+// PfdTheme_Values returns all known variants of PfdTheme.
+func PfdTheme_Values() []PfdTheme_Value {
+	return []PfdTheme_Value{PfdTheme_DEFAULT, PfdTheme_MONO}
+}
+
+func New_PfdTheme(value PfdTheme_Value) PfdTheme {
+	return PfdTheme{val: value}
+}
+
+// IsUnknown returns false for all known variants of PfdTheme and true otherwise.
+func (e PfdTheme) IsUnknown() bool {
+	switch e.val {
+	case PfdTheme_DEFAULT, PfdTheme_MONO:
+		return false
+	}
+	return true
+}
+
+func (e PfdTheme) Value() PfdTheme_Value {
+	if e.IsUnknown() {
+		return PfdTheme_UNKNOWN
+	}
+	return e.val
+}
+
+func (e PfdTheme) String() string {
+	return string(e.val)
+}
+
+func (e PfdTheme) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *PfdTheme) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_PfdTheme(PfdTheme_Value(v))
+	case "DEFAULT":
+		*e = New_PfdTheme(PfdTheme_DEFAULT)
+	case "MONO":
+		*e = New_PfdTheme(PfdTheme_MONO)
 	}
 	return nil
 }
@@ -1751,6 +2115,70 @@ func (e *Scatter3dDecimationStrategy) UnmarshalText(data []byte) error {
 		*e = New_Scatter3dDecimationStrategy(Scatter3dDecimationStrategy_SPATIAL)
 	case "TEMPORAL":
 		*e = New_Scatter3dDecimationStrategy(Scatter3dDecimationStrategy_TEMPORAL)
+	}
+	return nil
+}
+
+/*
+A preset size for the segmented button. Each size fixes the segments'
+height and text size; it does not constrain the width.
+*/
+type SegmentedButtonSize struct {
+	val SegmentedButtonSize_Value
+}
+
+type SegmentedButtonSize_Value string
+
+const (
+	SegmentedButtonSize_SMALL   SegmentedButtonSize_Value = "SMALL"
+	SegmentedButtonSize_MEDIUM  SegmentedButtonSize_Value = "MEDIUM"
+	SegmentedButtonSize_LARGE   SegmentedButtonSize_Value = "LARGE"
+	SegmentedButtonSize_UNKNOWN SegmentedButtonSize_Value = "UNKNOWN"
+)
+
+// SegmentedButtonSize_Values returns all known variants of SegmentedButtonSize.
+func SegmentedButtonSize_Values() []SegmentedButtonSize_Value {
+	return []SegmentedButtonSize_Value{SegmentedButtonSize_SMALL, SegmentedButtonSize_MEDIUM, SegmentedButtonSize_LARGE}
+}
+
+func New_SegmentedButtonSize(value SegmentedButtonSize_Value) SegmentedButtonSize {
+	return SegmentedButtonSize{val: value}
+}
+
+// IsUnknown returns false for all known variants of SegmentedButtonSize and true otherwise.
+func (e SegmentedButtonSize) IsUnknown() bool {
+	switch e.val {
+	case SegmentedButtonSize_SMALL, SegmentedButtonSize_MEDIUM, SegmentedButtonSize_LARGE:
+		return false
+	}
+	return true
+}
+
+func (e SegmentedButtonSize) Value() SegmentedButtonSize_Value {
+	if e.IsUnknown() {
+		return SegmentedButtonSize_UNKNOWN
+	}
+	return e.val
+}
+
+func (e SegmentedButtonSize) String() string {
+	return string(e.val)
+}
+
+func (e SegmentedButtonSize) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *SegmentedButtonSize) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_SegmentedButtonSize(SegmentedButtonSize_Value(v))
+	case "SMALL":
+		*e = New_SegmentedButtonSize(SegmentedButtonSize_SMALL)
+	case "MEDIUM":
+		*e = New_SegmentedButtonSize(SegmentedButtonSize_MEDIUM)
+	case "LARGE":
+		*e = New_SegmentedButtonSize(SegmentedButtonSize_LARGE)
 	}
 	return nil
 }

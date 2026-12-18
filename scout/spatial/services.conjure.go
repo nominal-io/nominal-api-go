@@ -48,7 +48,8 @@ type SpatialServiceClient interface {
 	Search(ctx context.Context, authHeader bearertoken.Token, requestArg api.SearchSpatialsRequest) (api.SearchSpatialsResponse, error)
 	/*
 	   Registers a point cloud (spatial asset in the API) in a workspace for a model already stored, with
-	   title, type metadata, labels, properties, and optional markings. Returns the new point cloud.
+	   title, type metadata, labels, properties, and optional markings, together with its first version.
+	   Returns the new point cloud.
 
 	   The server assigns the RID and records the caller as the creator. The workspace is the one in the
 	   request, or the default workspace of the caller's organization. The server does not check that the
@@ -249,7 +250,8 @@ type SpatialServiceClientWithAuth interface {
 	Search(ctx context.Context, requestArg api.SearchSpatialsRequest) (api.SearchSpatialsResponse, error)
 	/*
 	   Registers a point cloud (spatial asset in the API) in a workspace for a model already stored, with
-	   title, type metadata, labels, properties, and optional markings. Returns the new point cloud.
+	   title, type metadata, labels, properties, and optional markings, together with its first version.
+	   Returns the new point cloud.
 
 	   The server assigns the RID and records the caller as the creator. The workspace is the one in the
 	   request, or the default workspace of the caller's organization. The server does not check that the
@@ -396,4 +398,319 @@ func (c *spatialServiceClientWithTokenProvider) Unarchive(ctx context.Context, s
 		return err
 	}
 	return c.client.Unarchive(ctx, bearertoken.Token(token), spatialRidArg)
+}
+
+/*
+Manages the individual versions that hold a spatial's data. A spatial is a
+container; each version covers a time range and owns a Dagger model.
+
+Permissions are always checked against the owning spatial, so reading or
+editing a version requires the same grant as the spatial itself.
+*/
+type SpatialVersionServiceClient interface {
+	/*
+	   Creates a version under a spatial and recomputes the spatial's
+	   rollups. Requires datasource:write_data on the spatial: the new
+	   version names a Dagger model, and the version with the latest start
+	   becomes the model the spatial itself reports.
+	*/
+	Create(ctx context.Context, authHeader bearertoken.Token, requestArg api.CreateSpatialVersionRequest) (api.SpatialVersion, error)
+	// Returns one version. Requires datasource:read_metadata on its spatial.
+	Get(ctx context.Context, authHeader bearertoken.Token, spatialVersionRidArg rids.SpatialVersionRid) (api.SpatialVersion, error)
+	/*
+	   Returns the given versions. Versions that do not exist, or whose
+	   spatial the caller cannot read, are omitted rather than failing the
+	   call.
+	*/
+	BatchGet(ctx context.Context, authHeader bearertoken.Token, requestArg api.GetSpatialVersionsRequest) (api.GetSpatialVersionsResponse, error)
+	/*
+	   Returns a spatial's versions in time order. Requires
+	   datasource:read_metadata on the spatial.
+	*/
+	List(ctx context.Context, authHeader bearertoken.Token, requestArg api.ListSpatialVersionsRequest) (api.ListSpatialVersionsResponse, error)
+	/*
+	   Updates a version's metadata and recomputes the spatial's rollups.
+	   Requires datasource:edit_metadata on the spatial.
+	*/
+	UpdateMetadata(ctx context.Context, authHeader bearertoken.Token, spatialVersionRidArg rids.SpatialVersionRid, requestArg api.UpdateSpatialVersionMetadataRequest) (api.SpatialVersion, error)
+	/*
+	   Archives a version, excluding it from the spatial's rollups and from
+	   list by default. Can be unarchived. Requires
+	   datasource:edit_metadata on the spatial.
+	*/
+	Archive(ctx context.Context, authHeader bearertoken.Token, spatialVersionRidArg rids.SpatialVersionRid) error
+	/*
+	   Unarchives a previously archived version. Requires
+	   datasource:edit_metadata on the spatial.
+	*/
+	Unarchive(ctx context.Context, authHeader bearertoken.Token, spatialVersionRidArg rids.SpatialVersionRid) error
+}
+
+type spatialVersionServiceClient struct {
+	client httpclient.Client
+}
+
+func NewSpatialVersionServiceClient(client httpclient.Client) SpatialVersionServiceClient {
+	return &spatialVersionServiceClient{client: client}
+}
+
+func (c *spatialVersionServiceClient) Create(ctx context.Context, authHeader bearertoken.Token, requestArg api.CreateSpatialVersionRequest) (api.SpatialVersion, error) {
+	var returnVal *api.SpatialVersion
+	var requestParams []httpclient.RequestParam
+	requestParams = append(requestParams, httpclient.WithRPCMethodName("Create"))
+	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
+	requestParams = append(requestParams, httpclient.WithPathf("/spatial/v1/spatial-versions"))
+	requestParams = append(requestParams, httpclient.WithJSONRequest(requestArg))
+	requestParams = append(requestParams, httpclient.WithJSONResponse(&returnVal))
+	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
+	if _, err := c.client.Post(ctx, requestParams...); err != nil {
+		return *new(api.SpatialVersion), werror.WrapWithContextParams(ctx, err, "create failed")
+	}
+	if returnVal == nil {
+		return *new(api.SpatialVersion), werror.ErrorWithContextParams(ctx, "create response cannot be nil")
+	}
+	return *returnVal, nil
+}
+
+func (c *spatialVersionServiceClient) Get(ctx context.Context, authHeader bearertoken.Token, spatialVersionRidArg rids.SpatialVersionRid) (api.SpatialVersion, error) {
+	var returnVal *api.SpatialVersion
+	var requestParams []httpclient.RequestParam
+	requestParams = append(requestParams, httpclient.WithRPCMethodName("Get"))
+	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
+	requestParams = append(requestParams, httpclient.WithPathf("/spatial/v1/spatial-versions/%s", url.PathEscape(fmt.Sprint(spatialVersionRidArg))))
+	requestParams = append(requestParams, httpclient.WithJSONResponse(&returnVal))
+	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
+	if _, err := c.client.Get(ctx, requestParams...); err != nil {
+		return *new(api.SpatialVersion), werror.WrapWithContextParams(ctx, err, "get failed")
+	}
+	if returnVal == nil {
+		return *new(api.SpatialVersion), werror.ErrorWithContextParams(ctx, "get response cannot be nil")
+	}
+	return *returnVal, nil
+}
+
+func (c *spatialVersionServiceClient) BatchGet(ctx context.Context, authHeader bearertoken.Token, requestArg api.GetSpatialVersionsRequest) (api.GetSpatialVersionsResponse, error) {
+	var returnVal *api.GetSpatialVersionsResponse
+	var requestParams []httpclient.RequestParam
+	requestParams = append(requestParams, httpclient.WithRPCMethodName("BatchGet"))
+	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
+	requestParams = append(requestParams, httpclient.WithPathf("/spatial/v1/spatial-versions/batchGet"))
+	requestParams = append(requestParams, httpclient.WithJSONRequest(requestArg))
+	requestParams = append(requestParams, httpclient.WithJSONResponse(&returnVal))
+	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
+	if _, err := c.client.Post(ctx, requestParams...); err != nil {
+		return *new(api.GetSpatialVersionsResponse), werror.WrapWithContextParams(ctx, err, "batchGet failed")
+	}
+	if returnVal == nil {
+		return *new(api.GetSpatialVersionsResponse), werror.ErrorWithContextParams(ctx, "batchGet response cannot be nil")
+	}
+	return *returnVal, nil
+}
+
+func (c *spatialVersionServiceClient) List(ctx context.Context, authHeader bearertoken.Token, requestArg api.ListSpatialVersionsRequest) (api.ListSpatialVersionsResponse, error) {
+	var returnVal *api.ListSpatialVersionsResponse
+	var requestParams []httpclient.RequestParam
+	requestParams = append(requestParams, httpclient.WithRPCMethodName("List"))
+	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
+	requestParams = append(requestParams, httpclient.WithPathf("/spatial/v1/spatial-versions/list"))
+	requestParams = append(requestParams, httpclient.WithJSONRequest(requestArg))
+	requestParams = append(requestParams, httpclient.WithJSONResponse(&returnVal))
+	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
+	if _, err := c.client.Post(ctx, requestParams...); err != nil {
+		return *new(api.ListSpatialVersionsResponse), werror.WrapWithContextParams(ctx, err, "list failed")
+	}
+	if returnVal == nil {
+		return *new(api.ListSpatialVersionsResponse), werror.ErrorWithContextParams(ctx, "list response cannot be nil")
+	}
+	return *returnVal, nil
+}
+
+func (c *spatialVersionServiceClient) UpdateMetadata(ctx context.Context, authHeader bearertoken.Token, spatialVersionRidArg rids.SpatialVersionRid, requestArg api.UpdateSpatialVersionMetadataRequest) (api.SpatialVersion, error) {
+	var returnVal *api.SpatialVersion
+	var requestParams []httpclient.RequestParam
+	requestParams = append(requestParams, httpclient.WithRPCMethodName("UpdateMetadata"))
+	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
+	requestParams = append(requestParams, httpclient.WithPathf("/spatial/v1/spatial-versions/%s", url.PathEscape(fmt.Sprint(spatialVersionRidArg))))
+	requestParams = append(requestParams, httpclient.WithJSONRequest(requestArg))
+	requestParams = append(requestParams, httpclient.WithJSONResponse(&returnVal))
+	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
+	if _, err := c.client.Put(ctx, requestParams...); err != nil {
+		return *new(api.SpatialVersion), werror.WrapWithContextParams(ctx, err, "updateMetadata failed")
+	}
+	if returnVal == nil {
+		return *new(api.SpatialVersion), werror.ErrorWithContextParams(ctx, "updateMetadata response cannot be nil")
+	}
+	return *returnVal, nil
+}
+
+func (c *spatialVersionServiceClient) Archive(ctx context.Context, authHeader bearertoken.Token, spatialVersionRidArg rids.SpatialVersionRid) error {
+	var requestParams []httpclient.RequestParam
+	requestParams = append(requestParams, httpclient.WithRPCMethodName("Archive"))
+	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
+	requestParams = append(requestParams, httpclient.WithPathf("/spatial/v1/spatial-versions/%s/archive", url.PathEscape(fmt.Sprint(spatialVersionRidArg))))
+	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
+	if _, err := c.client.Put(ctx, requestParams...); err != nil {
+		return werror.WrapWithContextParams(ctx, err, "archive failed")
+	}
+	return nil
+}
+
+func (c *spatialVersionServiceClient) Unarchive(ctx context.Context, authHeader bearertoken.Token, spatialVersionRidArg rids.SpatialVersionRid) error {
+	var requestParams []httpclient.RequestParam
+	requestParams = append(requestParams, httpclient.WithRPCMethodName("Unarchive"))
+	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
+	requestParams = append(requestParams, httpclient.WithPathf("/spatial/v1/spatial-versions/%s/unarchive", url.PathEscape(fmt.Sprint(spatialVersionRidArg))))
+	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
+	if _, err := c.client.Put(ctx, requestParams...); err != nil {
+		return werror.WrapWithContextParams(ctx, err, "unarchive failed")
+	}
+	return nil
+}
+
+/*
+Manages the individual versions that hold a spatial's data. A spatial is a
+container; each version covers a time range and owns a Dagger model.
+
+Permissions are always checked against the owning spatial, so reading or
+editing a version requires the same grant as the spatial itself.
+*/
+type SpatialVersionServiceClientWithAuth interface {
+	/*
+	   Creates a version under a spatial and recomputes the spatial's
+	   rollups. Requires datasource:write_data on the spatial: the new
+	   version names a Dagger model, and the version with the latest start
+	   becomes the model the spatial itself reports.
+	*/
+	Create(ctx context.Context, requestArg api.CreateSpatialVersionRequest) (api.SpatialVersion, error)
+	// Returns one version. Requires datasource:read_metadata on its spatial.
+	Get(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid) (api.SpatialVersion, error)
+	/*
+	   Returns the given versions. Versions that do not exist, or whose
+	   spatial the caller cannot read, are omitted rather than failing the
+	   call.
+	*/
+	BatchGet(ctx context.Context, requestArg api.GetSpatialVersionsRequest) (api.GetSpatialVersionsResponse, error)
+	/*
+	   Returns a spatial's versions in time order. Requires
+	   datasource:read_metadata on the spatial.
+	*/
+	List(ctx context.Context, requestArg api.ListSpatialVersionsRequest) (api.ListSpatialVersionsResponse, error)
+	/*
+	   Updates a version's metadata and recomputes the spatial's rollups.
+	   Requires datasource:edit_metadata on the spatial.
+	*/
+	UpdateMetadata(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid, requestArg api.UpdateSpatialVersionMetadataRequest) (api.SpatialVersion, error)
+	/*
+	   Archives a version, excluding it from the spatial's rollups and from
+	   list by default. Can be unarchived. Requires
+	   datasource:edit_metadata on the spatial.
+	*/
+	Archive(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid) error
+	/*
+	   Unarchives a previously archived version. Requires
+	   datasource:edit_metadata on the spatial.
+	*/
+	Unarchive(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid) error
+}
+
+func NewSpatialVersionServiceClientWithAuth(client SpatialVersionServiceClient, authHeader bearertoken.Token) SpatialVersionServiceClientWithAuth {
+	return &spatialVersionServiceClientWithAuth{client: client, authHeader: authHeader}
+}
+
+type spatialVersionServiceClientWithAuth struct {
+	client     SpatialVersionServiceClient
+	authHeader bearertoken.Token
+}
+
+func (c *spatialVersionServiceClientWithAuth) Create(ctx context.Context, requestArg api.CreateSpatialVersionRequest) (api.SpatialVersion, error) {
+	return c.client.Create(ctx, c.authHeader, requestArg)
+}
+
+func (c *spatialVersionServiceClientWithAuth) Get(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid) (api.SpatialVersion, error) {
+	return c.client.Get(ctx, c.authHeader, spatialVersionRidArg)
+}
+
+func (c *spatialVersionServiceClientWithAuth) BatchGet(ctx context.Context, requestArg api.GetSpatialVersionsRequest) (api.GetSpatialVersionsResponse, error) {
+	return c.client.BatchGet(ctx, c.authHeader, requestArg)
+}
+
+func (c *spatialVersionServiceClientWithAuth) List(ctx context.Context, requestArg api.ListSpatialVersionsRequest) (api.ListSpatialVersionsResponse, error) {
+	return c.client.List(ctx, c.authHeader, requestArg)
+}
+
+func (c *spatialVersionServiceClientWithAuth) UpdateMetadata(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid, requestArg api.UpdateSpatialVersionMetadataRequest) (api.SpatialVersion, error) {
+	return c.client.UpdateMetadata(ctx, c.authHeader, spatialVersionRidArg, requestArg)
+}
+
+func (c *spatialVersionServiceClientWithAuth) Archive(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid) error {
+	return c.client.Archive(ctx, c.authHeader, spatialVersionRidArg)
+}
+
+func (c *spatialVersionServiceClientWithAuth) Unarchive(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid) error {
+	return c.client.Unarchive(ctx, c.authHeader, spatialVersionRidArg)
+}
+
+func NewSpatialVersionServiceClientWithTokenProvider(client SpatialVersionServiceClient, tokenProvider httpclient.TokenProvider) SpatialVersionServiceClientWithAuth {
+	return &spatialVersionServiceClientWithTokenProvider{client: client, tokenProvider: tokenProvider}
+}
+
+type spatialVersionServiceClientWithTokenProvider struct {
+	client        SpatialVersionServiceClient
+	tokenProvider httpclient.TokenProvider
+}
+
+func (c *spatialVersionServiceClientWithTokenProvider) Create(ctx context.Context, requestArg api.CreateSpatialVersionRequest) (api.SpatialVersion, error) {
+	token, err := c.tokenProvider(ctx)
+	if err != nil {
+		return *new(api.SpatialVersion), err
+	}
+	return c.client.Create(ctx, bearertoken.Token(token), requestArg)
+}
+
+func (c *spatialVersionServiceClientWithTokenProvider) Get(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid) (api.SpatialVersion, error) {
+	token, err := c.tokenProvider(ctx)
+	if err != nil {
+		return *new(api.SpatialVersion), err
+	}
+	return c.client.Get(ctx, bearertoken.Token(token), spatialVersionRidArg)
+}
+
+func (c *spatialVersionServiceClientWithTokenProvider) BatchGet(ctx context.Context, requestArg api.GetSpatialVersionsRequest) (api.GetSpatialVersionsResponse, error) {
+	token, err := c.tokenProvider(ctx)
+	if err != nil {
+		return *new(api.GetSpatialVersionsResponse), err
+	}
+	return c.client.BatchGet(ctx, bearertoken.Token(token), requestArg)
+}
+
+func (c *spatialVersionServiceClientWithTokenProvider) List(ctx context.Context, requestArg api.ListSpatialVersionsRequest) (api.ListSpatialVersionsResponse, error) {
+	token, err := c.tokenProvider(ctx)
+	if err != nil {
+		return *new(api.ListSpatialVersionsResponse), err
+	}
+	return c.client.List(ctx, bearertoken.Token(token), requestArg)
+}
+
+func (c *spatialVersionServiceClientWithTokenProvider) UpdateMetadata(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid, requestArg api.UpdateSpatialVersionMetadataRequest) (api.SpatialVersion, error) {
+	token, err := c.tokenProvider(ctx)
+	if err != nil {
+		return *new(api.SpatialVersion), err
+	}
+	return c.client.UpdateMetadata(ctx, bearertoken.Token(token), spatialVersionRidArg, requestArg)
+}
+
+func (c *spatialVersionServiceClientWithTokenProvider) Archive(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid) error {
+	token, err := c.tokenProvider(ctx)
+	if err != nil {
+		return err
+	}
+	return c.client.Archive(ctx, bearertoken.Token(token), spatialVersionRidArg)
+}
+
+func (c *spatialVersionServiceClientWithTokenProvider) Unarchive(ctx context.Context, spatialVersionRidArg rids.SpatialVersionRid) error {
+	token, err := c.tokenProvider(ctx)
+	if err != nil {
+		return err
+	}
+	return c.client.Unarchive(ctx, bearertoken.Token(token), spatialVersionRidArg)
 }
