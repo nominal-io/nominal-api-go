@@ -6,6 +6,63 @@ import (
 	"strings"
 )
 
+type NumericTableFileFormat struct {
+	val NumericTableFileFormat_Value
+}
+
+type NumericTableFileFormat_Value string
+
+const (
+	NumericTableFileFormat_CSV     NumericTableFileFormat_Value = "CSV"
+	NumericTableFileFormat_PARQUET NumericTableFileFormat_Value = "PARQUET"
+	NumericTableFileFormat_UNKNOWN NumericTableFileFormat_Value = "UNKNOWN"
+)
+
+// NumericTableFileFormat_Values returns all known variants of NumericTableFileFormat.
+func NumericTableFileFormat_Values() []NumericTableFileFormat_Value {
+	return []NumericTableFileFormat_Value{NumericTableFileFormat_CSV, NumericTableFileFormat_PARQUET}
+}
+
+func New_NumericTableFileFormat(value NumericTableFileFormat_Value) NumericTableFileFormat {
+	return NumericTableFileFormat{val: value}
+}
+
+// IsUnknown returns false for all known variants of NumericTableFileFormat and true otherwise.
+func (e NumericTableFileFormat) IsUnknown() bool {
+	switch e.val {
+	case NumericTableFileFormat_CSV, NumericTableFileFormat_PARQUET:
+		return false
+	}
+	return true
+}
+
+func (e NumericTableFileFormat) Value() NumericTableFileFormat_Value {
+	if e.IsUnknown() {
+		return NumericTableFileFormat_UNKNOWN
+	}
+	return e.val
+}
+
+func (e NumericTableFileFormat) String() string {
+	return string(e.val)
+}
+
+func (e NumericTableFileFormat) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *NumericTableFileFormat) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_NumericTableFileFormat(NumericTableFileFormat_Value(v))
+	case "CSV":
+		*e = New_NumericTableFileFormat(NumericTableFileFormat_CSV)
+	case "PARQUET":
+		*e = New_NumericTableFileFormat(NumericTableFileFormat_PARQUET)
+	}
+	return nil
+}
+
 type RangeSortOrder struct {
 	val RangeSortOrder_Value
 }
@@ -119,6 +176,60 @@ func (e *ResolvedAggregationUdfReturnShape) UnmarshalText(data []byte) error {
 		*e = New_ResolvedAggregationUdfReturnShape(ResolvedAggregationUdfReturnShape_TIMESTAMPED_VALUE)
 	case "TIMESTAMPED_VALUES":
 		*e = New_ResolvedAggregationUdfReturnShape(ResolvedAggregationUdfReturnShape_TIMESTAMPED_VALUES)
+	}
+	return nil
+}
+
+type ResolvedDomainKey struct {
+	val ResolvedDomainKey_Value
+}
+
+type ResolvedDomainKey_Value string
+
+const (
+	ResolvedDomainKey_TIME    ResolvedDomainKey_Value = "TIME"
+	ResolvedDomainKey_UNKNOWN ResolvedDomainKey_Value = "UNKNOWN"
+)
+
+// ResolvedDomainKey_Values returns all known variants of ResolvedDomainKey.
+func ResolvedDomainKey_Values() []ResolvedDomainKey_Value {
+	return []ResolvedDomainKey_Value{ResolvedDomainKey_TIME}
+}
+
+func New_ResolvedDomainKey(value ResolvedDomainKey_Value) ResolvedDomainKey {
+	return ResolvedDomainKey{val: value}
+}
+
+// IsUnknown returns false for all known variants of ResolvedDomainKey and true otherwise.
+func (e ResolvedDomainKey) IsUnknown() bool {
+	switch e.val {
+	case ResolvedDomainKey_TIME:
+		return false
+	}
+	return true
+}
+
+func (e ResolvedDomainKey) Value() ResolvedDomainKey_Value {
+	if e.IsUnknown() {
+		return ResolvedDomainKey_UNKNOWN
+	}
+	return e.val
+}
+
+func (e ResolvedDomainKey) String() string {
+	return string(e.val)
+}
+
+func (e ResolvedDomainKey) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *ResolvedDomainKey) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_ResolvedDomainKey(ResolvedDomainKey_Value(v))
+	case "TIME":
+		*e = New_ResolvedDomainKey(ResolvedDomainKey_TIME)
 	}
 	return nil
 }

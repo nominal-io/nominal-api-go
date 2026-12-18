@@ -17,6 +17,157 @@ import (
 	werror "github.com/palantir/witchcraft-go-error"
 )
 
+type capacityExceeded struct{}
+
+func (o capacityExceeded) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *capacityExceeded) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// NewCapacityExceeded returns new instance of CapacityExceeded error.
+func NewCapacityExceeded() *CapacityExceeded {
+	return &CapacityExceeded{errorInstanceID: uuid.NewUUID(), stack: werror.NewStackTrace(), capacityExceeded: capacityExceeded{}}
+}
+
+// WrapWithCapacityExceeded returns new instance of CapacityExceeded error wrapping an existing error.
+func WrapWithCapacityExceeded(err error) *CapacityExceeded {
+	return &CapacityExceeded{errorInstanceID: uuid.NewUUID(), stack: werror.NewStackTrace(), cause: err, capacityExceeded: capacityExceeded{}}
+}
+
+// CapacityExceeded is an error type.
+/*
+The server is at capacity and cannot start another streaming subscription. This is a throttle:
+retry the subscription after a backoff, when capacity may have freed up or another replica taken load.
+*/
+type CapacityExceeded struct {
+	errorInstanceID uuid.UUID
+	capacityExceeded
+	cause error
+	stack werror.StackTrace
+}
+
+// IsCapacityExceeded returns true if err is an instance of CapacityExceeded.
+func IsCapacityExceeded(err error) bool {
+	if err == nil {
+		return false
+	}
+	_, ok := errors.GetConjureError(err).(*CapacityExceeded)
+	return ok
+}
+
+func (e *CapacityExceeded) Error() string {
+	return fmt.Sprintf("CUSTOM_SERVER PersistentCompute:CapacityExceeded (%s)", e.errorInstanceID)
+}
+
+// Cause returns the underlying cause of the error, or nil if none.
+// Note that cause is not serialized and sent over the wire.
+func (e *CapacityExceeded) Cause() error {
+	return e.cause
+}
+
+// StackTrace returns the StackTrace for the error, or nil if none.
+// Note that stack traces are not serialized and sent over the wire.
+func (e *CapacityExceeded) StackTrace() werror.StackTrace {
+	return e.stack
+}
+
+// Message returns the message body for the error.
+func (e *CapacityExceeded) Message() string {
+	return "CUSTOM_SERVER PersistentCompute:CapacityExceeded"
+}
+
+// Format implements fmt.Formatter, a requirement of werror.Werror.
+func (e *CapacityExceeded) Format(state fmt.State, verb rune) {
+	werror.Format(e, e.safeParams(), state, verb)
+}
+
+// Code returns an enum describing error category.
+func (e *CapacityExceeded) Code() errors.ErrorCode {
+	return errors.CustomServer
+}
+
+// Name returns an error name identifying error type.
+func (e *CapacityExceeded) Name() string {
+	return "PersistentCompute:CapacityExceeded"
+}
+
+// InstanceID returns unique identifier of this particular error instance.
+func (e *CapacityExceeded) InstanceID() uuid.UUID {
+	return e.errorInstanceID
+}
+
+// Parameters returns a set of named parameters detailing this particular error instance.
+func (e *CapacityExceeded) Parameters() map[string]interface{} {
+	return map[string]interface{}{}
+}
+
+// safeParams returns a set of named safe parameters detailing this particular error instance.
+func (e *CapacityExceeded) safeParams() map[string]interface{} {
+	return map[string]interface{}{"errorInstanceId": e.errorInstanceID, "errorName": e.Name()}
+}
+
+// SafeParams returns a set of named safe parameters detailing this particular error instance and
+// any underlying causes.
+func (e *CapacityExceeded) SafeParams() map[string]interface{} {
+	safeParams, _ := werror.ParamsFromError(e.cause)
+	for k, v := range e.safeParams() {
+		if _, exists := safeParams[k]; !exists {
+			safeParams[k] = v
+		}
+	}
+	return safeParams
+}
+
+// unsafeParams returns a set of named unsafe parameters detailing this particular error instance.
+func (e *CapacityExceeded) unsafeParams() map[string]interface{} {
+	return map[string]interface{}{}
+}
+
+// UnsafeParams returns a set of named unsafe parameters detailing this particular error instance and
+// any underlying causes.
+func (e *CapacityExceeded) UnsafeParams() map[string]interface{} {
+	_, unsafeParams := werror.ParamsFromError(e.cause)
+	for k, v := range e.unsafeParams() {
+		if _, exists := unsafeParams[k]; !exists {
+			unsafeParams[k] = v
+		}
+	}
+	return unsafeParams
+}
+
+func (e CapacityExceeded) MarshalJSON() ([]byte, error) {
+	parameters, err := safejson.Marshal(e.capacityExceeded)
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(errors.SerializableError{ErrorCode: errors.CustomServer, ErrorName: "PersistentCompute:CapacityExceeded", ErrorInstanceID: e.errorInstanceID, Parameters: json.RawMessage(parameters)})
+}
+
+func (e *CapacityExceeded) UnmarshalJSON(data []byte) error {
+	var serializableError errors.SerializableError
+	if err := safejson.Unmarshal(data, &serializableError); err != nil {
+		return err
+	}
+	var parameters capacityExceeded
+	if err := safejson.Unmarshal([]byte(serializableError.Parameters), &parameters); err != nil {
+		return err
+	}
+	e.errorInstanceID = serializableError.ErrorInstanceID
+	e.capacityExceeded = parameters
+	return nil
+}
+
 type invalidClientMessage struct{}
 
 func (o invalidClientMessage) MarshalYAML() (interface{}, error) {
@@ -974,6 +1125,157 @@ func (e *PollingOnlyComputation) UnmarshalJSON(data []byte) error {
 	}
 	e.errorInstanceID = serializableError.ErrorInstanceID
 	e.pollingOnlyComputation = parameters
+	return nil
+}
+
+type sessionCapacityExceeded struct{}
+
+func (o sessionCapacityExceeded) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *sessionCapacityExceeded) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// NewSessionCapacityExceeded returns new instance of SessionCapacityExceeded error.
+func NewSessionCapacityExceeded() *SessionCapacityExceeded {
+	return &SessionCapacityExceeded{errorInstanceID: uuid.NewUUID(), stack: werror.NewStackTrace(), sessionCapacityExceeded: sessionCapacityExceeded{}}
+}
+
+// WrapWithSessionCapacityExceeded returns new instance of SessionCapacityExceeded error wrapping an existing error.
+func WrapWithSessionCapacityExceeded(err error) *SessionCapacityExceeded {
+	return &SessionCapacityExceeded{errorInstanceID: uuid.NewUUID(), stack: werror.NewStackTrace(), cause: err, sessionCapacityExceeded: sessionCapacityExceeded{}}
+}
+
+// SessionCapacityExceeded is an error type.
+/*
+This websocket session already holds the maximum number of streaming subscriptions the server allows.
+This is a throttle: retry the subscription after the session releases another subscription.
+*/
+type SessionCapacityExceeded struct {
+	errorInstanceID uuid.UUID
+	sessionCapacityExceeded
+	cause error
+	stack werror.StackTrace
+}
+
+// IsSessionCapacityExceeded returns true if err is an instance of SessionCapacityExceeded.
+func IsSessionCapacityExceeded(err error) bool {
+	if err == nil {
+		return false
+	}
+	_, ok := errors.GetConjureError(err).(*SessionCapacityExceeded)
+	return ok
+}
+
+func (e *SessionCapacityExceeded) Error() string {
+	return fmt.Sprintf("CUSTOM_SERVER PersistentCompute:SessionCapacityExceeded (%s)", e.errorInstanceID)
+}
+
+// Cause returns the underlying cause of the error, or nil if none.
+// Note that cause is not serialized and sent over the wire.
+func (e *SessionCapacityExceeded) Cause() error {
+	return e.cause
+}
+
+// StackTrace returns the StackTrace for the error, or nil if none.
+// Note that stack traces are not serialized and sent over the wire.
+func (e *SessionCapacityExceeded) StackTrace() werror.StackTrace {
+	return e.stack
+}
+
+// Message returns the message body for the error.
+func (e *SessionCapacityExceeded) Message() string {
+	return "CUSTOM_SERVER PersistentCompute:SessionCapacityExceeded"
+}
+
+// Format implements fmt.Formatter, a requirement of werror.Werror.
+func (e *SessionCapacityExceeded) Format(state fmt.State, verb rune) {
+	werror.Format(e, e.safeParams(), state, verb)
+}
+
+// Code returns an enum describing error category.
+func (e *SessionCapacityExceeded) Code() errors.ErrorCode {
+	return errors.CustomServer
+}
+
+// Name returns an error name identifying error type.
+func (e *SessionCapacityExceeded) Name() string {
+	return "PersistentCompute:SessionCapacityExceeded"
+}
+
+// InstanceID returns unique identifier of this particular error instance.
+func (e *SessionCapacityExceeded) InstanceID() uuid.UUID {
+	return e.errorInstanceID
+}
+
+// Parameters returns a set of named parameters detailing this particular error instance.
+func (e *SessionCapacityExceeded) Parameters() map[string]interface{} {
+	return map[string]interface{}{}
+}
+
+// safeParams returns a set of named safe parameters detailing this particular error instance.
+func (e *SessionCapacityExceeded) safeParams() map[string]interface{} {
+	return map[string]interface{}{"errorInstanceId": e.errorInstanceID, "errorName": e.Name()}
+}
+
+// SafeParams returns a set of named safe parameters detailing this particular error instance and
+// any underlying causes.
+func (e *SessionCapacityExceeded) SafeParams() map[string]interface{} {
+	safeParams, _ := werror.ParamsFromError(e.cause)
+	for k, v := range e.safeParams() {
+		if _, exists := safeParams[k]; !exists {
+			safeParams[k] = v
+		}
+	}
+	return safeParams
+}
+
+// unsafeParams returns a set of named unsafe parameters detailing this particular error instance.
+func (e *SessionCapacityExceeded) unsafeParams() map[string]interface{} {
+	return map[string]interface{}{}
+}
+
+// UnsafeParams returns a set of named unsafe parameters detailing this particular error instance and
+// any underlying causes.
+func (e *SessionCapacityExceeded) UnsafeParams() map[string]interface{} {
+	_, unsafeParams := werror.ParamsFromError(e.cause)
+	for k, v := range e.unsafeParams() {
+		if _, exists := unsafeParams[k]; !exists {
+			unsafeParams[k] = v
+		}
+	}
+	return unsafeParams
+}
+
+func (e SessionCapacityExceeded) MarshalJSON() ([]byte, error) {
+	parameters, err := safejson.Marshal(e.sessionCapacityExceeded)
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(errors.SerializableError{ErrorCode: errors.CustomServer, ErrorName: "PersistentCompute:SessionCapacityExceeded", ErrorInstanceID: e.errorInstanceID, Parameters: json.RawMessage(parameters)})
+}
+
+func (e *SessionCapacityExceeded) UnmarshalJSON(data []byte) error {
+	var serializableError errors.SerializableError
+	if err := safejson.Unmarshal(data, &serializableError); err != nil {
+		return err
+	}
+	var parameters sessionCapacityExceeded
+	if err := safejson.Unmarshal([]byte(serializableError.Parameters), &parameters); err != nil {
+		return err
+	}
+	e.errorInstanceID = serializableError.ErrorInstanceID
+	e.sessionCapacityExceeded = parameters
 	return nil
 }
 
@@ -2171,12 +2473,14 @@ func (e *WindowWithLookBackTooLarge) UnmarshalJSON(data []byte) error {
 }
 
 func init() {
+	conjureerrors.RegisterErrorType("PersistentCompute:CapacityExceeded", reflect.TypeOf(CapacityExceeded{}))
 	conjureerrors.RegisterErrorType("PersistentCompute:InvalidClientMessage", reflect.TypeOf(InvalidClientMessage{}))
 	conjureerrors.RegisterErrorType("PersistentCompute:InvalidComputation", reflect.TypeOf(InvalidComputation{}))
 	conjureerrors.RegisterErrorType("PersistentCompute:JobInvalidState", reflect.TypeOf(JobInvalidState{}))
 	conjureerrors.RegisterErrorType("PersistentCompute:NonNominalStorageLocator", reflect.TypeOf(NonNominalStorageLocator{}))
 	conjureerrors.RegisterErrorType("PersistentCompute:PermissionDenied", reflect.TypeOf(PermissionDenied{}))
 	conjureerrors.RegisterErrorType("PersistentCompute:PollingOnlyComputation", reflect.TypeOf(PollingOnlyComputation{}))
+	conjureerrors.RegisterErrorType("PersistentCompute:SessionCapacityExceeded", reflect.TypeOf(SessionCapacityExceeded{}))
 	conjureerrors.RegisterErrorType("PersistentCompute:SubscriptionAuthExpired", reflect.TypeOf(SubscriptionAuthExpired{}))
 	conjureerrors.RegisterErrorType("PersistentCompute:TooManyPoints", reflect.TypeOf(TooManyPoints{}))
 	conjureerrors.RegisterErrorType("PersistentCompute:TooManyPointsForSingleSeries", reflect.TypeOf(TooManyPointsForSingleSeries{}))

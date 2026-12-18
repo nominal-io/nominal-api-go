@@ -13,6 +13,180 @@ import (
 	"github.com/palantir/pkg/safeyaml"
 )
 
+type AssetEntitySetInputDefinition struct {
+	typ    string
+	list   *AssetListEntitySetInputDefinition
+	search *AssetSearchEntitySetInputDefinition
+}
+
+type assetEntitySetInputDefinitionDeserializer struct {
+	Type   string                               `json:"type"`
+	List   *AssetListEntitySetInputDefinition   `json:"list"`
+	Search *AssetSearchEntitySetInputDefinition `json:"search"`
+}
+
+func (u *assetEntitySetInputDefinitionDeserializer) toStruct() AssetEntitySetInputDefinition {
+	return AssetEntitySetInputDefinition{typ: u.Type, list: u.List, search: u.Search}
+}
+
+func (u *AssetEntitySetInputDefinition) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "list":
+		if u.list == nil {
+			return nil, fmt.Errorf("field \"list\" is required")
+		}
+		return struct {
+			Type string                            `json:"type"`
+			List AssetListEntitySetInputDefinition `json:"list"`
+		}{Type: "list", List: *u.list}, nil
+	case "search":
+		if u.search == nil {
+			return nil, fmt.Errorf("field \"search\" is required")
+		}
+		return struct {
+			Type   string                              `json:"type"`
+			Search AssetSearchEntitySetInputDefinition `json:"search"`
+		}{Type: "search", Search: *u.search}, nil
+	}
+}
+
+func (u AssetEntitySetInputDefinition) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *AssetEntitySetInputDefinition) UnmarshalJSON(data []byte) error {
+	var deser assetEntitySetInputDefinitionDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "list":
+		if u.list == nil {
+			return fmt.Errorf("field \"list\" is required")
+		}
+	case "search":
+		if u.search == nil {
+			return fmt.Errorf("field \"search\" is required")
+		}
+	}
+	return nil
+}
+
+func (u AssetEntitySetInputDefinition) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *AssetEntitySetInputDefinition) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *AssetEntitySetInputDefinition) AcceptFuncs(listFunc func(AssetListEntitySetInputDefinition) error, searchFunc func(AssetSearchEntitySetInputDefinition) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in AssetEntitySetInputDefinition type")
+		}
+		return unknownFunc(u.typ)
+	case "list":
+		if u.list == nil {
+			return fmt.Errorf("field \"list\" is required")
+		}
+		return listFunc(*u.list)
+	case "search":
+		if u.search == nil {
+			return fmt.Errorf("field \"search\" is required")
+		}
+		return searchFunc(*u.search)
+	}
+}
+
+func (u *AssetEntitySetInputDefinition) ListNoopSuccess(_ AssetListEntitySetInputDefinition) error {
+	return nil
+}
+
+func (u *AssetEntitySetInputDefinition) SearchNoopSuccess(_ AssetSearchEntitySetInputDefinition) error {
+	return nil
+}
+
+func (u *AssetEntitySetInputDefinition) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *AssetEntitySetInputDefinition) Accept(v AssetEntitySetInputDefinitionVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "list":
+		if u.list == nil {
+			return fmt.Errorf("field \"list\" is required")
+		}
+		return v.VisitList(*u.list)
+	case "search":
+		if u.search == nil {
+			return fmt.Errorf("field \"search\" is required")
+		}
+		return v.VisitSearch(*u.search)
+	}
+}
+
+type AssetEntitySetInputDefinitionVisitor interface {
+	VisitList(v AssetListEntitySetInputDefinition) error
+	VisitSearch(v AssetSearchEntitySetInputDefinition) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *AssetEntitySetInputDefinition) AcceptWithContext(ctx context.Context, v AssetEntitySetInputDefinitionVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "list":
+		if u.list == nil {
+			return fmt.Errorf("field \"list\" is required")
+		}
+		return v.VisitListWithContext(ctx, *u.list)
+	case "search":
+		if u.search == nil {
+			return fmt.Errorf("field \"search\" is required")
+		}
+		return v.VisitSearchWithContext(ctx, *u.search)
+	}
+}
+
+type AssetEntitySetInputDefinitionVisitorWithContext interface {
+	VisitListWithContext(ctx context.Context, v AssetListEntitySetInputDefinition) error
+	VisitSearchWithContext(ctx context.Context, v AssetSearchEntitySetInputDefinition) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewAssetEntitySetInputDefinitionFromList(v AssetListEntitySetInputDefinition) AssetEntitySetInputDefinition {
+	return AssetEntitySetInputDefinition{typ: "list", list: &v}
+}
+
+func NewAssetEntitySetInputDefinitionFromSearch(v AssetSearchEntitySetInputDefinition) AssetEntitySetInputDefinition {
+	return AssetEntitySetInputDefinition{typ: "search", search: &v}
+}
+
 // A filter applied to a data scope input.
 type DataScopeInputFilter struct {
 	typ   string
@@ -197,6 +371,7 @@ type DataScopeInputValue struct {
 	assetQuery  *AssetQueryDataScopeInputValue
 	runQuery    *RunQueryDataScopeInputValue
 	datasetList *DatasetListDataScopeInputValue
+	entitySet   *EntitySetDataScopeInputValue
 }
 
 type dataScopeInputValueDeserializer struct {
@@ -208,10 +383,11 @@ type dataScopeInputValueDeserializer struct {
 	AssetQuery  *AssetQueryDataScopeInputValue  `json:"assetQuery"`
 	RunQuery    *RunQueryDataScopeInputValue    `json:"runQuery"`
 	DatasetList *DatasetListDataScopeInputValue `json:"datasetList"`
+	EntitySet   *EntitySetDataScopeInputValue   `json:"entitySet"`
 }
 
 func (u *dataScopeInputValueDeserializer) toStruct() DataScopeInputValue {
-	return DataScopeInputValue{typ: u.Type, asset: u.Asset, run: u.Run, assetList: u.AssetList, runList: u.RunList, assetQuery: u.AssetQuery, runQuery: u.RunQuery, datasetList: u.DatasetList}
+	return DataScopeInputValue{typ: u.Type, asset: u.Asset, run: u.Run, assetList: u.AssetList, runList: u.RunList, assetQuery: u.AssetQuery, runQuery: u.RunQuery, datasetList: u.DatasetList, entitySet: u.EntitySet}
 }
 
 func (u *DataScopeInputValue) toSerializer() (interface{}, error) {
@@ -274,6 +450,14 @@ func (u *DataScopeInputValue) toSerializer() (interface{}, error) {
 			Type        string                         `json:"type"`
 			DatasetList DatasetListDataScopeInputValue `json:"datasetList"`
 		}{Type: "datasetList", DatasetList: *u.datasetList}, nil
+	case "entitySet":
+		if u.entitySet == nil {
+			return nil, fmt.Errorf("field \"entitySet\" is required")
+		}
+		return struct {
+			Type      string                       `json:"type"`
+			EntitySet EntitySetDataScopeInputValue `json:"entitySet"`
+		}{Type: "entitySet", EntitySet: *u.entitySet}, nil
 	}
 }
 
@@ -320,6 +504,10 @@ func (u *DataScopeInputValue) UnmarshalJSON(data []byte) error {
 		if u.datasetList == nil {
 			return fmt.Errorf("field \"datasetList\" is required")
 		}
+	case "entitySet":
+		if u.entitySet == nil {
+			return fmt.Errorf("field \"entitySet\" is required")
+		}
 	}
 	return nil
 }
@@ -340,7 +528,7 @@ func (u *DataScopeInputValue) UnmarshalYAML(unmarshal func(interface{}) error) e
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *DataScopeInputValue) AcceptFuncs(assetFunc func(AssetDataScopeInputValue) error, runFunc func(RunDataScopeInputValue) error, assetListFunc func(AssetListDataScopeInputValue) error, runListFunc func(RunListDataScopeInputValue) error, assetQueryFunc func(AssetQueryDataScopeInputValue) error, runQueryFunc func(RunQueryDataScopeInputValue) error, datasetListFunc func(DatasetListDataScopeInputValue) error, unknownFunc func(string) error) error {
+func (u *DataScopeInputValue) AcceptFuncs(assetFunc func(AssetDataScopeInputValue) error, runFunc func(RunDataScopeInputValue) error, assetListFunc func(AssetListDataScopeInputValue) error, runListFunc func(RunListDataScopeInputValue) error, assetQueryFunc func(AssetQueryDataScopeInputValue) error, runQueryFunc func(RunQueryDataScopeInputValue) error, datasetListFunc func(DatasetListDataScopeInputValue) error, entitySetFunc func(EntitySetDataScopeInputValue) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -382,6 +570,11 @@ func (u *DataScopeInputValue) AcceptFuncs(assetFunc func(AssetDataScopeInputValu
 			return fmt.Errorf("field \"datasetList\" is required")
 		}
 		return datasetListFunc(*u.datasetList)
+	case "entitySet":
+		if u.entitySet == nil {
+			return fmt.Errorf("field \"entitySet\" is required")
+		}
+		return entitySetFunc(*u.entitySet)
 	}
 }
 
@@ -410,6 +603,10 @@ func (u *DataScopeInputValue) RunQueryNoopSuccess(_ RunQueryDataScopeInputValue)
 }
 
 func (u *DataScopeInputValue) DatasetListNoopSuccess(_ DatasetListDataScopeInputValue) error {
+	return nil
+}
+
+func (u *DataScopeInputValue) EntitySetNoopSuccess(_ EntitySetDataScopeInputValue) error {
 	return nil
 }
 
@@ -459,6 +656,11 @@ func (u *DataScopeInputValue) Accept(v DataScopeInputValueVisitor) error {
 			return fmt.Errorf("field \"datasetList\" is required")
 		}
 		return v.VisitDatasetList(*u.datasetList)
+	case "entitySet":
+		if u.entitySet == nil {
+			return fmt.Errorf("field \"entitySet\" is required")
+		}
+		return v.VisitEntitySet(*u.entitySet)
 	}
 }
 
@@ -470,6 +672,7 @@ type DataScopeInputValueVisitor interface {
 	VisitAssetQuery(v AssetQueryDataScopeInputValue) error
 	VisitRunQuery(v RunQueryDataScopeInputValue) error
 	VisitDatasetList(v DatasetListDataScopeInputValue) error
+	VisitEntitySet(v EntitySetDataScopeInputValue) error
 	VisitUnknown(typeName string) error
 }
 
@@ -515,6 +718,11 @@ func (u *DataScopeInputValue) AcceptWithContext(ctx context.Context, v DataScope
 			return fmt.Errorf("field \"datasetList\" is required")
 		}
 		return v.VisitDatasetListWithContext(ctx, *u.datasetList)
+	case "entitySet":
+		if u.entitySet == nil {
+			return fmt.Errorf("field \"entitySet\" is required")
+		}
+		return v.VisitEntitySetWithContext(ctx, *u.entitySet)
 	}
 }
 
@@ -526,6 +734,7 @@ type DataScopeInputValueVisitorWithContext interface {
 	VisitAssetQueryWithContext(ctx context.Context, v AssetQueryDataScopeInputValue) error
 	VisitRunQueryWithContext(ctx context.Context, v RunQueryDataScopeInputValue) error
 	VisitDatasetListWithContext(ctx context.Context, v DatasetListDataScopeInputValue) error
+	VisitEntitySetWithContext(ctx context.Context, v EntitySetDataScopeInputValue) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -555,6 +764,185 @@ func NewDataScopeInputValueFromRunQuery(v RunQueryDataScopeInputValue) DataScope
 
 func NewDataScopeInputValueFromDatasetList(v DatasetListDataScopeInputValue) DataScopeInputValue {
 	return DataScopeInputValue{typ: "datasetList", datasetList: &v}
+}
+
+func NewDataScopeInputValueFromEntitySet(v EntitySetDataScopeInputValue) DataScopeInputValue {
+	return DataScopeInputValue{typ: "entitySet", entitySet: &v}
+}
+
+// What an entity set data scope input's set is built from.
+type EntitySetInputSource struct {
+	typ   string
+	run   *RunEntitySetInputSource
+	asset *AssetEntitySetInputSource
+}
+
+type entitySetInputSourceDeserializer struct {
+	Type  string                     `json:"type"`
+	Run   *RunEntitySetInputSource   `json:"run"`
+	Asset *AssetEntitySetInputSource `json:"asset"`
+}
+
+func (u *entitySetInputSourceDeserializer) toStruct() EntitySetInputSource {
+	return EntitySetInputSource{typ: u.Type, run: u.Run, asset: u.Asset}
+}
+
+func (u *EntitySetInputSource) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "run":
+		if u.run == nil {
+			return nil, fmt.Errorf("field \"run\" is required")
+		}
+		return struct {
+			Type string                  `json:"type"`
+			Run  RunEntitySetInputSource `json:"run"`
+		}{Type: "run", Run: *u.run}, nil
+	case "asset":
+		if u.asset == nil {
+			return nil, fmt.Errorf("field \"asset\" is required")
+		}
+		return struct {
+			Type  string                    `json:"type"`
+			Asset AssetEntitySetInputSource `json:"asset"`
+		}{Type: "asset", Asset: *u.asset}, nil
+	}
+}
+
+func (u EntitySetInputSource) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *EntitySetInputSource) UnmarshalJSON(data []byte) error {
+	var deser entitySetInputSourceDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "run":
+		if u.run == nil {
+			return fmt.Errorf("field \"run\" is required")
+		}
+	case "asset":
+		if u.asset == nil {
+			return fmt.Errorf("field \"asset\" is required")
+		}
+	}
+	return nil
+}
+
+func (u EntitySetInputSource) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *EntitySetInputSource) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *EntitySetInputSource) AcceptFuncs(runFunc func(RunEntitySetInputSource) error, assetFunc func(AssetEntitySetInputSource) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in EntitySetInputSource type")
+		}
+		return unknownFunc(u.typ)
+	case "run":
+		if u.run == nil {
+			return fmt.Errorf("field \"run\" is required")
+		}
+		return runFunc(*u.run)
+	case "asset":
+		if u.asset == nil {
+			return fmt.Errorf("field \"asset\" is required")
+		}
+		return assetFunc(*u.asset)
+	}
+}
+
+func (u *EntitySetInputSource) RunNoopSuccess(_ RunEntitySetInputSource) error {
+	return nil
+}
+
+func (u *EntitySetInputSource) AssetNoopSuccess(_ AssetEntitySetInputSource) error {
+	return nil
+}
+
+func (u *EntitySetInputSource) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *EntitySetInputSource) Accept(v EntitySetInputSourceVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "run":
+		if u.run == nil {
+			return fmt.Errorf("field \"run\" is required")
+		}
+		return v.VisitRun(*u.run)
+	case "asset":
+		if u.asset == nil {
+			return fmt.Errorf("field \"asset\" is required")
+		}
+		return v.VisitAsset(*u.asset)
+	}
+}
+
+type EntitySetInputSourceVisitor interface {
+	VisitRun(v RunEntitySetInputSource) error
+	VisitAsset(v AssetEntitySetInputSource) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *EntitySetInputSource) AcceptWithContext(ctx context.Context, v EntitySetInputSourceVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "run":
+		if u.run == nil {
+			return fmt.Errorf("field \"run\" is required")
+		}
+		return v.VisitRunWithContext(ctx, *u.run)
+	case "asset":
+		if u.asset == nil {
+			return fmt.Errorf("field \"asset\" is required")
+		}
+		return v.VisitAssetWithContext(ctx, *u.asset)
+	}
+}
+
+type EntitySetInputSourceVisitorWithContext interface {
+	VisitRunWithContext(ctx context.Context, v RunEntitySetInputSource) error
+	VisitAssetWithContext(ctx context.Context, v AssetEntitySetInputSource) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewEntitySetInputSourceFromRun(v RunEntitySetInputSource) EntitySetInputSource {
+	return EntitySetInputSource{typ: "run", run: &v}
+}
+
+func NewEntitySetInputSourceFromAsset(v AssetEntitySetInputSource) EntitySetInputSource {
+	return EntitySetInputSource{typ: "asset", asset: &v}
 }
 
 type InputType struct {
@@ -903,6 +1291,180 @@ func NewOffsetFromRunAlign(v RunAlignment) Offset {
 
 func NewOffsetFromEventAlign(v EventAlignment) Offset {
 	return Offset{typ: "eventAlign", eventAlign: &v}
+}
+
+type RunEntitySetInputDefinition struct {
+	typ    string
+	list   *RunListEntitySetInputDefinition
+	search *RunSearchEntitySetInputDefinition
+}
+
+type runEntitySetInputDefinitionDeserializer struct {
+	Type   string                             `json:"type"`
+	List   *RunListEntitySetInputDefinition   `json:"list"`
+	Search *RunSearchEntitySetInputDefinition `json:"search"`
+}
+
+func (u *runEntitySetInputDefinitionDeserializer) toStruct() RunEntitySetInputDefinition {
+	return RunEntitySetInputDefinition{typ: u.Type, list: u.List, search: u.Search}
+}
+
+func (u *RunEntitySetInputDefinition) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "list":
+		if u.list == nil {
+			return nil, fmt.Errorf("field \"list\" is required")
+		}
+		return struct {
+			Type string                          `json:"type"`
+			List RunListEntitySetInputDefinition `json:"list"`
+		}{Type: "list", List: *u.list}, nil
+	case "search":
+		if u.search == nil {
+			return nil, fmt.Errorf("field \"search\" is required")
+		}
+		return struct {
+			Type   string                            `json:"type"`
+			Search RunSearchEntitySetInputDefinition `json:"search"`
+		}{Type: "search", Search: *u.search}, nil
+	}
+}
+
+func (u RunEntitySetInputDefinition) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *RunEntitySetInputDefinition) UnmarshalJSON(data []byte) error {
+	var deser runEntitySetInputDefinitionDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "list":
+		if u.list == nil {
+			return fmt.Errorf("field \"list\" is required")
+		}
+	case "search":
+		if u.search == nil {
+			return fmt.Errorf("field \"search\" is required")
+		}
+	}
+	return nil
+}
+
+func (u RunEntitySetInputDefinition) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *RunEntitySetInputDefinition) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *RunEntitySetInputDefinition) AcceptFuncs(listFunc func(RunListEntitySetInputDefinition) error, searchFunc func(RunSearchEntitySetInputDefinition) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in RunEntitySetInputDefinition type")
+		}
+		return unknownFunc(u.typ)
+	case "list":
+		if u.list == nil {
+			return fmt.Errorf("field \"list\" is required")
+		}
+		return listFunc(*u.list)
+	case "search":
+		if u.search == nil {
+			return fmt.Errorf("field \"search\" is required")
+		}
+		return searchFunc(*u.search)
+	}
+}
+
+func (u *RunEntitySetInputDefinition) ListNoopSuccess(_ RunListEntitySetInputDefinition) error {
+	return nil
+}
+
+func (u *RunEntitySetInputDefinition) SearchNoopSuccess(_ RunSearchEntitySetInputDefinition) error {
+	return nil
+}
+
+func (u *RunEntitySetInputDefinition) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *RunEntitySetInputDefinition) Accept(v RunEntitySetInputDefinitionVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "list":
+		if u.list == nil {
+			return fmt.Errorf("field \"list\" is required")
+		}
+		return v.VisitList(*u.list)
+	case "search":
+		if u.search == nil {
+			return fmt.Errorf("field \"search\" is required")
+		}
+		return v.VisitSearch(*u.search)
+	}
+}
+
+type RunEntitySetInputDefinitionVisitor interface {
+	VisitList(v RunListEntitySetInputDefinition) error
+	VisitSearch(v RunSearchEntitySetInputDefinition) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *RunEntitySetInputDefinition) AcceptWithContext(ctx context.Context, v RunEntitySetInputDefinitionVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "list":
+		if u.list == nil {
+			return fmt.Errorf("field \"list\" is required")
+		}
+		return v.VisitListWithContext(ctx, *u.list)
+	case "search":
+		if u.search == nil {
+			return fmt.Errorf("field \"search\" is required")
+		}
+		return v.VisitSearchWithContext(ctx, *u.search)
+	}
+}
+
+type RunEntitySetInputDefinitionVisitorWithContext interface {
+	VisitListWithContext(ctx context.Context, v RunListEntitySetInputDefinition) error
+	VisitSearchWithContext(ctx context.Context, v RunSearchEntitySetInputDefinition) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewRunEntitySetInputDefinitionFromList(v RunListEntitySetInputDefinition) RunEntitySetInputDefinition {
+	return RunEntitySetInputDefinition{typ: "list", list: &v}
+}
+
+func NewRunEntitySetInputDefinitionFromSearch(v RunSearchEntitySetInputDefinition) RunEntitySetInputDefinition {
+	return RunEntitySetInputDefinition{typ: "search", search: &v}
 }
 
 type TagString struct {

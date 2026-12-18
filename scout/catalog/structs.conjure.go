@@ -1479,7 +1479,7 @@ func (o *UnitConfig) UnmarshalYAML(unmarshal func(interface{}) error) error {
 }
 
 type UpdateAllowedLateness struct {
-	// The new allowed lateness, at most 5 minutes. Empty clears it.
+	// The new allowed lateness, between 500 ms and 10 seconds inclusive. Empty clears it.
 	AllowedLateness *api4.Duration `json:"allowedLateness,omitempty"`
 }
 

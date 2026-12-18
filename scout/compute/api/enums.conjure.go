@@ -2383,6 +2383,8 @@ Notes:
     is EVENT_LABEL_PREFIX + ":" + labelName (for example "EVENT_LABEL_PREFIX:reviewed").
   - NOMINAL_CHANNEL carries the channel name, so channels can be filtered and grouped
     the same way tags are (see the SelectSeries node).
+  - DATASET_RID is emitted by `Dataset.saved` when `includeRidTag` is set. Its value is the saved RID
+    as given: a catalog dataset, pipeline or connection RID.
 */
 type ReservedTagKey struct {
 	val ReservedTagKey_Value
@@ -2399,12 +2401,13 @@ const (
 	ReservedTagKey_EVENT_LEVEL        ReservedTagKey_Value = "EVENT_LEVEL"
 	ReservedTagKey_EVENT_LABEL_PREFIX ReservedTagKey_Value = "EVENT_LABEL_PREFIX"
 	ReservedTagKey_NOMINAL_CHANNEL    ReservedTagKey_Value = "NOMINAL_CHANNEL"
+	ReservedTagKey_DATASET_RID        ReservedTagKey_Value = "DATASET_RID"
 	ReservedTagKey_UNKNOWN            ReservedTagKey_Value = "UNKNOWN"
 )
 
 // ReservedTagKey_Values returns all known variants of ReservedTagKey.
 func ReservedTagKey_Values() []ReservedTagKey_Value {
-	return []ReservedTagKey_Value{ReservedTagKey_ASSET_RID, ReservedTagKey_DATA_SCOPE, ReservedTagKey_RUN_RID, ReservedTagKey_INTERVAL_INDEX, ReservedTagKey_INTERVAL_START, ReservedTagKey_EVENT_LEVEL, ReservedTagKey_EVENT_LABEL_PREFIX, ReservedTagKey_NOMINAL_CHANNEL}
+	return []ReservedTagKey_Value{ReservedTagKey_ASSET_RID, ReservedTagKey_DATA_SCOPE, ReservedTagKey_RUN_RID, ReservedTagKey_INTERVAL_INDEX, ReservedTagKey_INTERVAL_START, ReservedTagKey_EVENT_LEVEL, ReservedTagKey_EVENT_LABEL_PREFIX, ReservedTagKey_NOMINAL_CHANNEL, ReservedTagKey_DATASET_RID}
 }
 
 func New_ReservedTagKey(value ReservedTagKey_Value) ReservedTagKey {
@@ -2414,7 +2417,7 @@ func New_ReservedTagKey(value ReservedTagKey_Value) ReservedTagKey {
 // IsUnknown returns false for all known variants of ReservedTagKey and true otherwise.
 func (e ReservedTagKey) IsUnknown() bool {
 	switch e.val {
-	case ReservedTagKey_ASSET_RID, ReservedTagKey_DATA_SCOPE, ReservedTagKey_RUN_RID, ReservedTagKey_INTERVAL_INDEX, ReservedTagKey_INTERVAL_START, ReservedTagKey_EVENT_LEVEL, ReservedTagKey_EVENT_LABEL_PREFIX, ReservedTagKey_NOMINAL_CHANNEL:
+	case ReservedTagKey_ASSET_RID, ReservedTagKey_DATA_SCOPE, ReservedTagKey_RUN_RID, ReservedTagKey_INTERVAL_INDEX, ReservedTagKey_INTERVAL_START, ReservedTagKey_EVENT_LEVEL, ReservedTagKey_EVENT_LABEL_PREFIX, ReservedTagKey_NOMINAL_CHANNEL, ReservedTagKey_DATASET_RID:
 		return false
 	}
 	return true
@@ -2455,6 +2458,8 @@ func (e *ReservedTagKey) UnmarshalText(data []byte) error {
 		*e = New_ReservedTagKey(ReservedTagKey_EVENT_LABEL_PREFIX)
 	case "NOMINAL_CHANNEL":
 		*e = New_ReservedTagKey(ReservedTagKey_NOMINAL_CHANNEL)
+	case "DATASET_RID":
+		*e = New_ReservedTagKey(ReservedTagKey_DATASET_RID)
 	}
 	return nil
 }
@@ -2768,6 +2773,126 @@ func (e *SpectrogramReduction) UnmarshalText(data []byte) error {
 		*e = New_SpectrogramReduction(SpectrogramReduction_MAX)
 	case "GEOMETRIC_MEAN":
 		*e = New_SpectrogramReduction(SpectrogramReduction_GEOMETRIC_MEAN)
+	}
+	return nil
+}
+
+// What a table lookup returns for an input outside the range of the table's points.
+type TableLookupExtrapolation struct {
+	val TableLookupExtrapolation_Value
+}
+
+type TableLookupExtrapolation_Value string
+
+const (
+	// The point is dropped.
+	TableLookupExtrapolation_DROP TableLookupExtrapolation_Value = "DROP"
+	// The output at the nearest edge of the table.
+	TableLookupExtrapolation_CLAMP TableLookupExtrapolation_Value = "CLAMP"
+	// Continues the line through the two points at that edge of the table.
+	TableLookupExtrapolation_LINEAR  TableLookupExtrapolation_Value = "LINEAR"
+	TableLookupExtrapolation_UNKNOWN TableLookupExtrapolation_Value = "UNKNOWN"
+)
+
+// TableLookupExtrapolation_Values returns all known variants of TableLookupExtrapolation.
+func TableLookupExtrapolation_Values() []TableLookupExtrapolation_Value {
+	return []TableLookupExtrapolation_Value{TableLookupExtrapolation_DROP, TableLookupExtrapolation_CLAMP, TableLookupExtrapolation_LINEAR}
+}
+
+func New_TableLookupExtrapolation(value TableLookupExtrapolation_Value) TableLookupExtrapolation {
+	return TableLookupExtrapolation{val: value}
+}
+
+// IsUnknown returns false for all known variants of TableLookupExtrapolation and true otherwise.
+func (e TableLookupExtrapolation) IsUnknown() bool {
+	switch e.val {
+	case TableLookupExtrapolation_DROP, TableLookupExtrapolation_CLAMP, TableLookupExtrapolation_LINEAR:
+		return false
+	}
+	return true
+}
+
+func (e TableLookupExtrapolation) Value() TableLookupExtrapolation_Value {
+	if e.IsUnknown() {
+		return TableLookupExtrapolation_UNKNOWN
+	}
+	return e.val
+}
+
+func (e TableLookupExtrapolation) String() string {
+	return string(e.val)
+}
+
+func (e TableLookupExtrapolation) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *TableLookupExtrapolation) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_TableLookupExtrapolation(TableLookupExtrapolation_Value(v))
+	case "DROP":
+		*e = New_TableLookupExtrapolation(TableLookupExtrapolation_DROP)
+	case "CLAMP":
+		*e = New_TableLookupExtrapolation(TableLookupExtrapolation_CLAMP)
+	case "LINEAR":
+		*e = New_TableLookupExtrapolation(TableLookupExtrapolation_LINEAR)
+	}
+	return nil
+}
+
+// How a table lookup computes a value between two of the table's points.
+type TableLookupInterpolation struct {
+	val TableLookupInterpolation_Value
+}
+
+type TableLookupInterpolation_Value string
+
+const (
+	// A straight line between neighboring points along every input, which is bilinear for two inputs.
+	TableLookupInterpolation_LINEAR  TableLookupInterpolation_Value = "LINEAR"
+	TableLookupInterpolation_UNKNOWN TableLookupInterpolation_Value = "UNKNOWN"
+)
+
+// TableLookupInterpolation_Values returns all known variants of TableLookupInterpolation.
+func TableLookupInterpolation_Values() []TableLookupInterpolation_Value {
+	return []TableLookupInterpolation_Value{TableLookupInterpolation_LINEAR}
+}
+
+func New_TableLookupInterpolation(value TableLookupInterpolation_Value) TableLookupInterpolation {
+	return TableLookupInterpolation{val: value}
+}
+
+// IsUnknown returns false for all known variants of TableLookupInterpolation and true otherwise.
+func (e TableLookupInterpolation) IsUnknown() bool {
+	switch e.val {
+	case TableLookupInterpolation_LINEAR:
+		return false
+	}
+	return true
+}
+
+func (e TableLookupInterpolation) Value() TableLookupInterpolation_Value {
+	if e.IsUnknown() {
+		return TableLookupInterpolation_UNKNOWN
+	}
+	return e.val
+}
+
+func (e TableLookupInterpolation) String() string {
+	return string(e.val)
+}
+
+func (e TableLookupInterpolation) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *TableLookupInterpolation) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_TableLookupInterpolation(TableLookupInterpolation_Value(v))
+	case "LINEAR":
+		*e = New_TableLookupInterpolation(TableLookupInterpolation_LINEAR)
 	}
 	return nil
 }
