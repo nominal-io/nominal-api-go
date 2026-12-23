@@ -23,8 +23,9 @@ type WorkspaceServiceClient interface {
 	   Lists the workspaces the caller is a member of. Returns only workspaces in the caller's session organization,
 	   unless filterBySessionOrg is false, and leaves out guest workspaces unless includeGuestWorkspaces is true.
 
-	   A workspace that the caller reaches only through a role binding is not listed. getWorkspace and
-	   getDefaultWorkspace include it.
+	   Also lists the workspaces where a role binding grants the caller workspace:view and, for an org admin, the
+	   org's workspaces created through the API. Those come only from the caller's session organization, even when
+	   filterBySessionOrg is false.
 	*/
 	GetWorkspaces(ctx context.Context, authHeader bearertoken.Token, filterBySessionOrgArg *bool, includeGuestWorkspacesArg *bool) ([]Workspace, error)
 	/*
@@ -40,13 +41,16 @@ type WorkspaceServiceClient interface {
 	   Updates the display name, symbol, or settings of a workspace. Returns the updated workspace.
 
 	   Only the parts you supply change, and a removal request clears the display name or symbol. In settings, a field
-	   you omit keeps its current value, and a field you set replaces it in full. Changing or clearing the display name
-	   needs an organization admin. The caller also needs access to the workspace: membership, or permission to edit
-	   its configuration.
+	   you omit keeps its current value, and a field you set replaces it in full.
+
+	   The caller needs workspace:view, and each field set needs its own action: displayName and symbol need
+	   workspace:edit_metadata, and settings needs workspace:edit_configuration. An empty request needs
+	   workspace:edit_configuration.
 
 	   Errors:
-	   - PERMISSION_DENIED (Authorization:NotAuthorizedAdmin): the request sets the display name and the caller is not an organization admin.
-	   - NOT_FOUND (Security:WorkspaceNotFound): the workspace does not exist, or the caller has no access to edit it.
+	   - INVALID_ARGUMENT: a preferred reference name in settings has an unrecognized data source type.
+	   - NOT_FOUND (Security:WorkspaceNotFound): the workspace does not exist, or the caller cannot view it.
+	   - PERMISSION_DENIED (Authorization:NotAuthorized): the caller can view the workspace but lacks an action a field it sets needs.
 	*/
 	UpdateWorkspace(ctx context.Context, authHeader bearertoken.Token, ridArg rids.WorkspaceRid, requestArg UpdateWorkspaceRequest) (Workspace, error)
 	/*
@@ -152,8 +156,9 @@ type WorkspaceServiceClientWithAuth interface {
 	   Lists the workspaces the caller is a member of. Returns only workspaces in the caller's session organization,
 	   unless filterBySessionOrg is false, and leaves out guest workspaces unless includeGuestWorkspaces is true.
 
-	   A workspace that the caller reaches only through a role binding is not listed. getWorkspace and
-	   getDefaultWorkspace include it.
+	   Also lists the workspaces where a role binding grants the caller workspace:view and, for an org admin, the
+	   org's workspaces created through the API. Those come only from the caller's session organization, even when
+	   filterBySessionOrg is false.
 	*/
 	GetWorkspaces(ctx context.Context, filterBySessionOrgArg *bool, includeGuestWorkspacesArg *bool) ([]Workspace, error)
 	/*
@@ -169,13 +174,16 @@ type WorkspaceServiceClientWithAuth interface {
 	   Updates the display name, symbol, or settings of a workspace. Returns the updated workspace.
 
 	   Only the parts you supply change, and a removal request clears the display name or symbol. In settings, a field
-	   you omit keeps its current value, and a field you set replaces it in full. Changing or clearing the display name
-	   needs an organization admin. The caller also needs access to the workspace: membership, or permission to edit
-	   its configuration.
+	   you omit keeps its current value, and a field you set replaces it in full.
+
+	   The caller needs workspace:view, and each field set needs its own action: displayName and symbol need
+	   workspace:edit_metadata, and settings needs workspace:edit_configuration. An empty request needs
+	   workspace:edit_configuration.
 
 	   Errors:
-	   - PERMISSION_DENIED (Authorization:NotAuthorizedAdmin): the request sets the display name and the caller is not an organization admin.
-	   - NOT_FOUND (Security:WorkspaceNotFound): the workspace does not exist, or the caller has no access to edit it.
+	   - INVALID_ARGUMENT: a preferred reference name in settings has an unrecognized data source type.
+	   - NOT_FOUND (Security:WorkspaceNotFound): the workspace does not exist, or the caller cannot view it.
+	   - PERMISSION_DENIED (Authorization:NotAuthorized): the caller can view the workspace but lacks an action a field it sets needs.
 	*/
 	UpdateWorkspace(ctx context.Context, ridArg rids.WorkspaceRid, requestArg UpdateWorkspaceRequest) (Workspace, error)
 	/*

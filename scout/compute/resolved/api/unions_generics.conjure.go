@@ -1441,10 +1441,15 @@ func (u *MultivariateInputNodeWithT[T]) Accept(ctx context.Context, v Multivaria
 			return result, fmt.Errorf("field \"enum\" is required")
 		}
 		return v.VisitEnum(ctx, *u.enum)
+	case "stats":
+		if u.stats == nil {
+			return result, fmt.Errorf("field \"stats\" is required")
+		}
+		return v.VisitStats(ctx, *u.stats)
 	}
 }
 
-func (u *MultivariateInputNodeWithT[T]) AcceptFuncs(numericFunc func(MultivariateNumericInputNode) (T, error), enumFunc func(MultivariateEnumInputNode) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *MultivariateInputNodeWithT[T]) AcceptFuncs(numericFunc func(MultivariateNumericInputNode) (T, error), enumFunc func(MultivariateEnumInputNode) (T, error), statsFunc func(MultivariateRangeStatisticsInputNode) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -1462,6 +1467,11 @@ func (u *MultivariateInputNodeWithT[T]) AcceptFuncs(numericFunc func(Multivariat
 			return result, fmt.Errorf("field \"enum\" is required")
 		}
 		return enumFunc(*u.enum)
+	case "stats":
+		if u.stats == nil {
+			return result, fmt.Errorf("field \"stats\" is required")
+		}
+		return statsFunc(*u.stats)
 	}
 }
 
@@ -1475,6 +1485,11 @@ func (u *MultivariateInputNodeWithT[T]) EnumNoopSuccess(MultivariateEnumInputNod
 	return result, nil
 }
 
+func (u *MultivariateInputNodeWithT[T]) StatsNoopSuccess(MultivariateRangeStatisticsInputNode) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *MultivariateInputNodeWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -1483,6 +1498,7 @@ func (u *MultivariateInputNodeWithT[T]) ErrorOnUnknown(typeName string) (T, erro
 type MultivariateInputNodeVisitorWithT[T any] interface {
 	VisitNumeric(ctx context.Context, v MultivariateNumericInputNode) (T, error)
 	VisitEnum(ctx context.Context, v MultivariateEnumInputNode) (T, error)
+	VisitStats(ctx context.Context, v MultivariateRangeStatisticsInputNode) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -1867,10 +1883,15 @@ func (u *NumericSeriesNodeWithT[T]) Accept(ctx context.Context, v NumericSeriesN
 			return result, fmt.Errorf("field \"genericTransform\" is required")
 		}
 		return v.VisitGenericTransform(ctx, *u.genericTransform)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return result, fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return v.VisitTableLookup(ctx, *u.tableLookup)
 	}
 }
 
-func (u *NumericSeriesNodeWithT[T]) AcceptFuncs(constantFunc func(ConstantNumericSeriesNode) (T, error), arithmeticFunc func(ArithmeticSeriesNode) (T, error), bitOperationFunc func(BitOperationSeriesNode) (T, error), countDuplicateFunc func(EnumCountDuplicateSeriesNode) (T, error), cumulativeSumFunc func(CumulativeSumSeriesNode) (T, error), derivativeFunc func(DerivativeSeriesNode) (T, error), integralFunc func(IntegralSeriesNode) (T, error), maxFunc func(MaxSeriesNode) (T, error), meanFunc func(MeanSeriesNode) (T, error), minFunc func(MinSeriesNode) (T, error), offsetFunc func(OffsetSeriesNode) (T, error), productFunc func(ProductSeriesNode) (T, error), oldestPointsFunc func(SelectOldestPointsSeriesNode) (T, error), rawFunc func(RawNumericSeriesNode) (T, error), resampleFunc func(NumericResampleSeriesNode) (T, error), nthPointDownsampleFunc func(NumericNthPointDownsampleSeriesNode) (T, error), largestTriangleThreeBucketsFunc func(NumericLargestTriangleThreeBucketsSeriesNode) (T, error), rollingOperationFunc func(RollingOperationSeriesNode) (T, error), rollingPointOperationFunc func(RollingPointOperationSeriesNode) (T, error), aggregateFunc func(AggregateNumericSeriesNode) (T, error), signalFilterFunc func(SignalFilterSeriesNode) (T, error), sumFunc func(SumSeriesNode) (T, error), scaleFunc func(ScaleSeriesNode) (T, error), timeDifferenceFunc func(TimeDifferenceSeriesNode) (T, error), unionFunc func(NumericUnionSeriesNode) (T, error), unitConversionFunc func(UnitConversionSeriesNode) (T, error), unitOverrideFunc func(UnitOverrideSeriesNode) (T, error), valueDifferenceFunc func(ValueDifferenceSeriesNode) (T, error), filterTransformationFunc func(NumericFilterTransformationSeriesNode) (T, error), thresholdFilterFunc func(NumericThresholdFilterSeriesNode) (T, error), dropNanFunc func(NumericNanFilterNode) (T, error), arraySelectFunc func(SelectIndexFromNumericArraySeriesNode) (T, error), absoluteTimestampFunc func(AbsoluteTimestampSeriesNode) (T, error), newestPointsFunc func(SelectNewestPointsSeriesNode) (T, error), rangesNumericAggregationToNumericFunc func(RangesNumericAggregationToNumericSeriesNode) (T, error), rangeDurationFunc func(RangeDurationSeriesNode) (T, error), filterByExpressionFunc func(FilterByExpressionSeriesNode) (T, error), scalarUdfFunc func(ScalarUdfSeriesNode) (T, error), enumToNumericFunc func(EnumToNumericSeriesNode) (T, error), containsFunc func(ContainsSeriesNode) (T, error), refpropFunc func(RefpropSeriesNode) (T, error), extractFromStructFunc func(ExtractNumericFromStructSeriesNode) (T, error), zScoreFunc func(ZscoreSeriesNode) (T, error), phaseUnwrapFunc func(PhaseUnwrapSeriesNode) (T, error), genericTransformFunc func(GenericTransformNode) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *NumericSeriesNodeWithT[T]) AcceptFuncs(constantFunc func(ConstantNumericSeriesNode) (T, error), arithmeticFunc func(ArithmeticSeriesNode) (T, error), bitOperationFunc func(BitOperationSeriesNode) (T, error), countDuplicateFunc func(EnumCountDuplicateSeriesNode) (T, error), cumulativeSumFunc func(CumulativeSumSeriesNode) (T, error), derivativeFunc func(DerivativeSeriesNode) (T, error), integralFunc func(IntegralSeriesNode) (T, error), maxFunc func(MaxSeriesNode) (T, error), meanFunc func(MeanSeriesNode) (T, error), minFunc func(MinSeriesNode) (T, error), offsetFunc func(OffsetSeriesNode) (T, error), productFunc func(ProductSeriesNode) (T, error), oldestPointsFunc func(SelectOldestPointsSeriesNode) (T, error), rawFunc func(RawNumericSeriesNode) (T, error), resampleFunc func(NumericResampleSeriesNode) (T, error), nthPointDownsampleFunc func(NumericNthPointDownsampleSeriesNode) (T, error), largestTriangleThreeBucketsFunc func(NumericLargestTriangleThreeBucketsSeriesNode) (T, error), rollingOperationFunc func(RollingOperationSeriesNode) (T, error), rollingPointOperationFunc func(RollingPointOperationSeriesNode) (T, error), aggregateFunc func(AggregateNumericSeriesNode) (T, error), signalFilterFunc func(SignalFilterSeriesNode) (T, error), sumFunc func(SumSeriesNode) (T, error), scaleFunc func(ScaleSeriesNode) (T, error), timeDifferenceFunc func(TimeDifferenceSeriesNode) (T, error), unionFunc func(NumericUnionSeriesNode) (T, error), unitConversionFunc func(UnitConversionSeriesNode) (T, error), unitOverrideFunc func(UnitOverrideSeriesNode) (T, error), valueDifferenceFunc func(ValueDifferenceSeriesNode) (T, error), filterTransformationFunc func(NumericFilterTransformationSeriesNode) (T, error), thresholdFilterFunc func(NumericThresholdFilterSeriesNode) (T, error), dropNanFunc func(NumericNanFilterNode) (T, error), arraySelectFunc func(SelectIndexFromNumericArraySeriesNode) (T, error), absoluteTimestampFunc func(AbsoluteTimestampSeriesNode) (T, error), newestPointsFunc func(SelectNewestPointsSeriesNode) (T, error), rangesNumericAggregationToNumericFunc func(RangesNumericAggregationToNumericSeriesNode) (T, error), rangeDurationFunc func(RangeDurationSeriesNode) (T, error), filterByExpressionFunc func(FilterByExpressionSeriesNode) (T, error), scalarUdfFunc func(ScalarUdfSeriesNode) (T, error), enumToNumericFunc func(EnumToNumericSeriesNode) (T, error), containsFunc func(ContainsSeriesNode) (T, error), refpropFunc func(RefpropSeriesNode) (T, error), extractFromStructFunc func(ExtractNumericFromStructSeriesNode) (T, error), zScoreFunc func(ZscoreSeriesNode) (T, error), phaseUnwrapFunc func(PhaseUnwrapSeriesNode) (T, error), genericTransformFunc func(GenericTransformNode) (T, error), tableLookupFunc func(TableLookupSeriesNode) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -2103,6 +2124,11 @@ func (u *NumericSeriesNodeWithT[T]) AcceptFuncs(constantFunc func(ConstantNumeri
 			return result, fmt.Errorf("field \"genericTransform\" is required")
 		}
 		return genericTransformFunc(*u.genericTransform)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return result, fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return tableLookupFunc(*u.tableLookup)
 	}
 }
 
@@ -2331,6 +2357,11 @@ func (u *NumericSeriesNodeWithT[T]) GenericTransformNoopSuccess(GenericTransform
 	return result, nil
 }
 
+func (u *NumericSeriesNodeWithT[T]) TableLookupNoopSuccess(TableLookupSeriesNode) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *NumericSeriesNodeWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -2382,6 +2413,56 @@ type NumericSeriesNodeVisitorWithT[T any] interface {
 	VisitZScore(ctx context.Context, v ZscoreSeriesNode) (T, error)
 	VisitPhaseUnwrap(ctx context.Context, v PhaseUnwrapSeriesNode) (T, error)
 	VisitGenericTransform(ctx context.Context, v GenericTransformNode) (T, error)
+	VisitTableLookup(ctx context.Context, v TableLookupSeriesNode) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type NumericTableNodeWithT[T any] NumericTableNode
+
+func (u *NumericTableNodeWithT[T]) Accept(ctx context.Context, v NumericTableNodeVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "file":
+		if u.file == nil {
+			return result, fmt.Errorf("field \"file\" is required")
+		}
+		return v.VisitFile(ctx, *u.file)
+	}
+}
+
+func (u *NumericTableNodeWithT[T]) AcceptFuncs(fileFunc func(NumericTableFile) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "file":
+		if u.file == nil {
+			return result, fmt.Errorf("field \"file\" is required")
+		}
+		return fileFunc(*u.file)
+	}
+}
+
+func (u *NumericTableNodeWithT[T]) FileNoopSuccess(NumericTableFile) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *NumericTableNodeWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type NumericTableNodeVisitorWithT[T any] interface {
+	VisitFile(ctx context.Context, v NumericTableFile) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -3349,6 +3430,71 @@ func (u *ResolvedNumericUnionOperationWithT[T]) ErrorOnUnknown(typeName string) 
 type ResolvedNumericUnionOperationVisitorWithT[T any] interface {
 	VisitAggregation(ctx context.Context, v ResolvedNumericAggregation) (T, error)
 	VisitThrowOnDuplicate(ctx context.Context, v ThrowOnDuplicateOperation) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type ResolvedRangeStatisticWithT[T any] ResolvedRangeStatistic
+
+func (u *ResolvedRangeStatisticWithT[T]) Accept(ctx context.Context, v ResolvedRangeStatisticVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "aggregation":
+		if u.aggregation == nil {
+			return result, fmt.Errorf("field \"aggregation\" is required")
+		}
+		return v.VisitAggregation(ctx, *u.aggregation)
+	case "confidenceInterval":
+		if u.confidenceInterval == nil {
+			return result, fmt.Errorf("field \"confidenceInterval\" is required")
+		}
+		return v.VisitConfidenceInterval(ctx, *u.confidenceInterval)
+	}
+}
+
+func (u *ResolvedRangeStatisticWithT[T]) AcceptFuncs(aggregationFunc func(ResolvedNumericAggregation) (T, error), confidenceIntervalFunc func(ResolvedConfidenceInterval) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "aggregation":
+		if u.aggregation == nil {
+			return result, fmt.Errorf("field \"aggregation\" is required")
+		}
+		return aggregationFunc(*u.aggregation)
+	case "confidenceInterval":
+		if u.confidenceInterval == nil {
+			return result, fmt.Errorf("field \"confidenceInterval\" is required")
+		}
+		return confidenceIntervalFunc(*u.confidenceInterval)
+	}
+}
+
+func (u *ResolvedRangeStatisticWithT[T]) AggregationNoopSuccess(ResolvedNumericAggregation) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ResolvedRangeStatisticWithT[T]) ConfidenceIntervalNoopSuccess(ResolvedConfidenceInterval) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ResolvedRangeStatisticWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type ResolvedRangeStatisticVisitorWithT[T any] interface {
+	VisitAggregation(ctx context.Context, v ResolvedNumericAggregation) (T, error)
+	VisitConfidenceInterval(ctx context.Context, v ResolvedConfidenceInterval) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 

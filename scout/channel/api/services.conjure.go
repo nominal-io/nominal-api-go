@@ -70,11 +70,14 @@ type ChannelSearchServiceClient interface {
 
 	   The caller needs permission to read data on every data source in every scope.
 
+	   A scope that cannot be resolved, such as a run-aligned scope whose anchor finds no range in one of its runs, is
+	   left out and the other scopes still return; the call fails with that error only when no scope can be resolved.
+
 	   Errors:
 	   - NOT_FOUND (Assets:AssetNotFound): an asset in a scope does not exist.
 	   - NOT_FOUND (Scout:RunNotFound): a run in a scope does not exist.
-	   - INVALID_ARGUMENT (Compute:TooManySearchResults): an asset or run search in a scope matches more than one page
-	     of results.
+	   - INVALID_ARGUMENT (Compute:TooManySearchResults): no scope can be resolved, and an asset or run search in a
+	     scope matches more than one page of results.
 	   - NOT_FOUND (DataSource:DataSourcesNotFound): the caller cannot read data on a data source in a scope.
 	*/
 	BatchGetLocatorDelimiters(ctx context.Context, authHeader bearertoken.Token, requestArg BatchGetLocatorDelimitersRequest) (BatchGetLocatorDelimitersResponse, error)
@@ -85,11 +88,14 @@ type ChannelSearchServiceClient interface {
 
 	   The caller needs permission to read data on every data source in every scope.
 
+	   A scope that cannot be resolved, such as a run-aligned scope whose anchor finds no range in one of its runs, is
+	   left out and the other scopes still return; the call fails with that error only when no scope can be resolved.
+
 	   Errors:
 	   - NOT_FOUND (Assets:AssetNotFound): an asset in a scope does not exist.
 	   - NOT_FOUND (Scout:RunNotFound): a run in a scope does not exist.
-	   - INVALID_ARGUMENT (Compute:TooManySearchResults): an asset or run search in a scope matches more than one page
-	     of results.
+	   - INVALID_ARGUMENT (Compute:TooManySearchResults): no scope can be resolved, and an asset or run search in a
+	     scope matches more than one page of results.
 	   - NOT_FOUND (DataSource:DataSourcesNotFound): the caller cannot read data on a data source in a scope.
 	*/
 	BatchSearchChannels(ctx context.Context, authHeader bearertoken.Token, requestArg BatchSearchChannelsRequest) (BatchSearchChannelsResponse, error)
@@ -100,11 +106,14 @@ type ChannelSearchServiceClient interface {
 	   The browse is performed across the union of the scopes, so the 200-channel limit applies to the merged result.
 	   The caller needs permission to read data on every data source in every scope.
 
+	   A scope that cannot be resolved, such as a run-aligned scope whose anchor finds no range in one of its runs, is
+	   left out and the other scopes still return; the call fails with that error only when no scope can be resolved.
+
 	   Errors:
 	   - NOT_FOUND (Assets:AssetNotFound): an asset in a scope does not exist.
 	   - NOT_FOUND (Scout:RunNotFound): a run in a scope does not exist.
-	   - INVALID_ARGUMENT (Compute:TooManySearchResults): an asset or run search in a scope matches more than one page
-	     of results.
+	   - INVALID_ARGUMENT (Compute:TooManySearchResults): no scope can be resolved, and an asset or run search in a
+	     scope matches more than one page of results.
 	   - NOT_FOUND (DataSource:DataSourcesNotFound): the caller cannot read data on a data source in a scope.
 	   - INVALID_ARGUMENT (DataSource:NoPrefixTreeForDataSources): no data source in any scope has an indexed prefix
 	     tree.
@@ -286,11 +295,14 @@ type ChannelSearchServiceClientWithAuth interface {
 
 	   The caller needs permission to read data on every data source in every scope.
 
+	   A scope that cannot be resolved, such as a run-aligned scope whose anchor finds no range in one of its runs, is
+	   left out and the other scopes still return; the call fails with that error only when no scope can be resolved.
+
 	   Errors:
 	   - NOT_FOUND (Assets:AssetNotFound): an asset in a scope does not exist.
 	   - NOT_FOUND (Scout:RunNotFound): a run in a scope does not exist.
-	   - INVALID_ARGUMENT (Compute:TooManySearchResults): an asset or run search in a scope matches more than one page
-	     of results.
+	   - INVALID_ARGUMENT (Compute:TooManySearchResults): no scope can be resolved, and an asset or run search in a
+	     scope matches more than one page of results.
 	   - NOT_FOUND (DataSource:DataSourcesNotFound): the caller cannot read data on a data source in a scope.
 	*/
 	BatchGetLocatorDelimiters(ctx context.Context, requestArg BatchGetLocatorDelimitersRequest) (BatchGetLocatorDelimitersResponse, error)
@@ -301,11 +313,14 @@ type ChannelSearchServiceClientWithAuth interface {
 
 	   The caller needs permission to read data on every data source in every scope.
 
+	   A scope that cannot be resolved, such as a run-aligned scope whose anchor finds no range in one of its runs, is
+	   left out and the other scopes still return; the call fails with that error only when no scope can be resolved.
+
 	   Errors:
 	   - NOT_FOUND (Assets:AssetNotFound): an asset in a scope does not exist.
 	   - NOT_FOUND (Scout:RunNotFound): a run in a scope does not exist.
-	   - INVALID_ARGUMENT (Compute:TooManySearchResults): an asset or run search in a scope matches more than one page
-	     of results.
+	   - INVALID_ARGUMENT (Compute:TooManySearchResults): no scope can be resolved, and an asset or run search in a
+	     scope matches more than one page of results.
 	   - NOT_FOUND (DataSource:DataSourcesNotFound): the caller cannot read data on a data source in a scope.
 	*/
 	BatchSearchChannels(ctx context.Context, requestArg BatchSearchChannelsRequest) (BatchSearchChannelsResponse, error)
@@ -316,11 +331,14 @@ type ChannelSearchServiceClientWithAuth interface {
 	   The browse is performed across the union of the scopes, so the 200-channel limit applies to the merged result.
 	   The caller needs permission to read data on every data source in every scope.
 
+	   A scope that cannot be resolved, such as a run-aligned scope whose anchor finds no range in one of its runs, is
+	   left out and the other scopes still return; the call fails with that error only when no scope can be resolved.
+
 	   Errors:
 	   - NOT_FOUND (Assets:AssetNotFound): an asset in a scope does not exist.
 	   - NOT_FOUND (Scout:RunNotFound): a run in a scope does not exist.
-	   - INVALID_ARGUMENT (Compute:TooManySearchResults): an asset or run search in a scope matches more than one page
-	     of results.
+	   - INVALID_ARGUMENT (Compute:TooManySearchResults): no scope can be resolved, and an asset or run search in a
+	     scope matches more than one page of results.
 	   - NOT_FOUND (DataSource:DataSourcesNotFound): the caller cannot read data on a data source in a scope.
 	   - INVALID_ARGUMENT (DataSource:NoPrefixTreeForDataSources): no data source in any scope has an indexed prefix
 	     tree.

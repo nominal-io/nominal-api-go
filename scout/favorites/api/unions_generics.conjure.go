@@ -64,10 +64,15 @@ func (u *FavoriteResourceWithT[T]) Accept(ctx context.Context, v FavoriteResourc
 			return result, fmt.Errorf("field \"plan\" is required")
 		}
 		return v.VisitPlan(ctx, *u.plan)
+	case "hmi":
+		if u.hmi == nil {
+			return result, fmt.Errorf("field \"hmi\" is required")
+		}
+		return v.VisitHmi(ctx, *u.hmi)
 	}
 }
 
-func (u *FavoriteResourceWithT[T]) AcceptFuncs(assetFunc func(api.AssetRid) (T, error), runFunc func(api1.RunRid) (T, error), notebookFunc func(api.NotebookRid) (T, error), notebookTemplateFunc func(api.TemplateRid) (T, error), checklistFunc func(api.ChecklistRid) (T, error), savedViewFunc func(api.SavedViewRid) (T, error), procedureFunc func(rids.ProcedureRid) (T, error), planFunc func(api2.PlanRid) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *FavoriteResourceWithT[T]) AcceptFuncs(assetFunc func(api.AssetRid) (T, error), runFunc func(api1.RunRid) (T, error), notebookFunc func(api.NotebookRid) (T, error), notebookTemplateFunc func(api.TemplateRid) (T, error), checklistFunc func(api.ChecklistRid) (T, error), savedViewFunc func(api.SavedViewRid) (T, error), procedureFunc func(rids.ProcedureRid) (T, error), planFunc func(api2.PlanRid) (T, error), hmiFunc func(api.HmiRid) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -115,6 +120,11 @@ func (u *FavoriteResourceWithT[T]) AcceptFuncs(assetFunc func(api.AssetRid) (T, 
 			return result, fmt.Errorf("field \"plan\" is required")
 		}
 		return planFunc(*u.plan)
+	case "hmi":
+		if u.hmi == nil {
+			return result, fmt.Errorf("field \"hmi\" is required")
+		}
+		return hmiFunc(*u.hmi)
 	}
 }
 
@@ -158,6 +168,11 @@ func (u *FavoriteResourceWithT[T]) PlanNoopSuccess(api2.PlanRid) (T, error) {
 	return result, nil
 }
 
+func (u *FavoriteResourceWithT[T]) HmiNoopSuccess(api.HmiRid) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *FavoriteResourceWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -172,5 +187,6 @@ type FavoriteResourceVisitorWithT[T any] interface {
 	VisitSavedView(ctx context.Context, v api.SavedViewRid) (T, error)
 	VisitProcedure(ctx context.Context, v rids.ProcedureRid) (T, error)
 	VisitPlan(ctx context.Context, v api2.PlanRid) (T, error)
+	VisitHmi(ctx context.Context, v api.HmiRid) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }

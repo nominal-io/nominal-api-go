@@ -13,10 +13,19 @@ import (
 	"github.com/palantir/pkg/uuid"
 )
 
+/*
+Creates a spatial together with its first version, which is what
+daggerUuid, typeMetadata and the time bounds describe. Add further
+versions with SpatialVersionService#create.
+*/
 // safelogging:@Unsafe
 type CreateSpatialRequest struct {
 	Title string `json:"title"`
-	// UUID of the stored model that holds the point cloud data.
+	/*
+	   UUID of the stored model that backs this point cloud's first
+	   version. Callers must create the model in Dagger before calling
+	   create.
+	*/
 	DaggerUuid   uuid.UUID                              `json:"daggerUuid"`
 	TypeMetadata SpatialTypeMetadata                    `json:"typeMetadata"`
 	Labels       []api.Label                            `json:"labels" safelogging:"@Unsafe"`
@@ -79,6 +88,128 @@ func (o CreateSpatialRequest) MarshalYAML() (interface{}, error) {
 }
 
 func (o *CreateSpatialRequest) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+Creates a version under an existing spatial. The version inherits the
+spatial's workspace, labels and markings; permissions are checked
+against the spatial, so a version is never independently shareable.
+*/
+type CreateSpatialVersionRequest struct {
+	SpatialRid rids.SpatialRid `json:"spatialRid" safelogging:"@Safe"`
+	Title      string          `json:"title"`
+	/*
+	   UUID of the Dagger model that backs this version. Callers must
+	   create the model in Dagger before calling create.
+	*/
+	DaggerUuid   uuid.UUID           `json:"daggerUuid"`
+	TypeMetadata SpatialTypeMetadata `json:"typeMetadata"`
+	Description  *string             `json:"description,omitempty"`
+	// Start of the time range this version covers.
+	StartTimestamp *api.Timestamp `json:"startTimestamp,omitempty"`
+	// End of the time range this version covers, exclusive.
+	EndTimestamp *api.Timestamp `json:"endTimestamp,omitempty"`
+	// Optional reference to the original source data (e.g. an S3 path) for provenance.
+	SourceHandle *api.Handle `json:"sourceHandle,omitempty"`
+}
+
+func (o CreateSpatialVersionRequest) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *CreateSpatialVersionRequest) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// safelogging:@Safe
+type GetSpatialVersionsRequest struct {
+	SpatialVersionRids []rids.SpatialVersionRid `json:"spatialVersionRids" safelogging:"@Safe"`
+}
+
+func (o GetSpatialVersionsRequest) MarshalJSON() ([]byte, error) {
+	if o.SpatialVersionRids == nil {
+		o.SpatialVersionRids = make([]rids.SpatialVersionRid, 0)
+	}
+	type _tmpGetSpatialVersionsRequest GetSpatialVersionsRequest
+	return safejson.Marshal(_tmpGetSpatialVersionsRequest(o))
+}
+
+func (o *GetSpatialVersionsRequest) UnmarshalJSON(data []byte) error {
+	type _tmpGetSpatialVersionsRequest GetSpatialVersionsRequest
+	var rawGetSpatialVersionsRequest _tmpGetSpatialVersionsRequest
+	if err := safejson.Unmarshal(data, &rawGetSpatialVersionsRequest); err != nil {
+		return err
+	}
+	if rawGetSpatialVersionsRequest.SpatialVersionRids == nil {
+		rawGetSpatialVersionsRequest.SpatialVersionRids = make([]rids.SpatialVersionRid, 0)
+	}
+	*o = GetSpatialVersionsRequest(rawGetSpatialVersionsRequest)
+	return nil
+}
+
+func (o GetSpatialVersionsRequest) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *GetSpatialVersionsRequest) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type GetSpatialVersionsResponse struct {
+	Responses []SpatialVersion `json:"responses"`
+}
+
+func (o GetSpatialVersionsResponse) MarshalJSON() ([]byte, error) {
+	if o.Responses == nil {
+		o.Responses = make([]SpatialVersion, 0)
+	}
+	type _tmpGetSpatialVersionsResponse GetSpatialVersionsResponse
+	return safejson.Marshal(_tmpGetSpatialVersionsResponse(o))
+}
+
+func (o *GetSpatialVersionsResponse) UnmarshalJSON(data []byte) error {
+	type _tmpGetSpatialVersionsResponse GetSpatialVersionsResponse
+	var rawGetSpatialVersionsResponse _tmpGetSpatialVersionsResponse
+	if err := safejson.Unmarshal(data, &rawGetSpatialVersionsResponse); err != nil {
+		return err
+	}
+	if rawGetSpatialVersionsResponse.Responses == nil {
+		rawGetSpatialVersionsResponse.Responses = make([]SpatialVersion, 0)
+	}
+	*o = GetSpatialVersionsResponse(rawGetSpatialVersionsResponse)
+	return nil
+}
+
+func (o GetSpatialVersionsResponse) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *GetSpatialVersionsResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -162,6 +293,80 @@ func (o GetSpatialsResponse) MarshalYAML() (interface{}, error) {
 }
 
 func (o *GetSpatialsResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+Deliberately unpaged. Resolving which version covers a given instant
+needs every window at once, so a partial page cannot answer the only
+question this endpoint exists to serve, and paging it would just push
+callers into fetching every page anyway. A spatial is expected to hold
+tens of versions.
+*/
+type ListSpatialVersionsRequest struct {
+	SpatialRid rids.SpatialRid `json:"spatialRid" safelogging:"@Safe"`
+	// Defaults to NOT_ARCHIVED if none are provided.
+	ArchivedStatuses *[]api.ArchivedStatus `json:"archivedStatuses,omitempty"`
+}
+
+func (o ListSpatialVersionsRequest) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ListSpatialVersionsRequest) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type ListSpatialVersionsResponse struct {
+	/*
+	   Versions in time order: by start timestamp ascending, with
+	   versions that have no start timestamp last, then by creation.
+	*/
+	Results []SpatialVersion `json:"results"`
+}
+
+func (o ListSpatialVersionsResponse) MarshalJSON() ([]byte, error) {
+	if o.Results == nil {
+		o.Results = make([]SpatialVersion, 0)
+	}
+	type _tmpListSpatialVersionsResponse ListSpatialVersionsResponse
+	return safejson.Marshal(_tmpListSpatialVersionsResponse(o))
+}
+
+func (o *ListSpatialVersionsResponse) UnmarshalJSON(data []byte) error {
+	type _tmpListSpatialVersionsResponse ListSpatialVersionsResponse
+	var rawListSpatialVersionsResponse _tmpListSpatialVersionsResponse
+	if err := safejson.Unmarshal(data, &rawListSpatialVersionsResponse); err != nil {
+		return err
+	}
+	if rawListSpatialVersionsResponse.Results == nil {
+		rawListSpatialVersionsResponse.Results = make([]SpatialVersion, 0)
+	}
+	*o = ListSpatialVersionsResponse(rawListSpatialVersionsResponse)
+	return nil
+}
+
+func (o ListSpatialVersionsResponse) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ListSpatialVersionsResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -290,7 +495,20 @@ func (o *SortOptions) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
-// A point cloud (a spatial asset in the API), the 3D spatial data that a Geo 3D panel draws.
+/*
+A point cloud (a spatial asset in the API), the 3D spatial data that a
+Geo 3D panel draws.
+
+A point cloud is a container: its data lives in one or more
+SpatialVersions, each covering a time range and owning its own Dagger
+model. Mirrors Video, whose frames live in VideoFiles.
+
+The container stores no data of its own, so daggerUuid, typeMetadata,
+startTimestamp and endTimestamp are all maintained rollups over its
+non-archived versions. The time bounds are the envelope; the two
+scalars come from the newest version, so a client that knows nothing
+about versions still renders the most recent state.
+*/
 // safelogging:@Unsafe
 type Spatial struct {
 	// Unique resource identifier for this point cloud.
@@ -311,19 +529,38 @@ type Spatial struct {
 	UpdatedAt datetime.DateTime `json:"updatedAt"`
 	// Whether this point cloud has been archived.
 	IsArchived bool `json:"isArchived"`
-	// UUID of the stored model that holds this point cloud's data. The caller supplies it when creating the point cloud.
+	/*
+	   The stored model holding the newest non-archived version's data.
+
+	   A rollup, not a field of the container: use SpatialVersionService
+	   to address a particular version. Retained and always populated so
+	   that clients predating versions keep rendering the most recent
+	   state rather than failing on a missing required field.
+	*/
 	DaggerUuid uuid.UUID `json:"daggerUuid"`
 	/*
-	   Type-specific metadata (e.g. sensor metadata for point clouds). The variant of this
-	   union also serves as the type discriminator — there is no separate spatialType field.
+	   Type-specific metadata, e.g. sensor metadata for point clouds.
+	   Rolled up from the newest non-archived version, which is where
+	   per-scan metadata actually belongs.
 	*/
 	TypeMetadata SpatialTypeMetadata `json:"typeMetadata"`
-	// Start of the time range that this point cloud covers.
+	/*
+	   Start of the time range that this point cloud covers: the earliest
+	   start across its non-archived versions.
+	*/
 	StartTimestamp *api.Timestamp `json:"startTimestamp,omitempty"`
-	// End of the time range that this point cloud covers.
+	/*
+	   End of the time range that this point cloud covers: the latest end
+	   across its non-archived versions.
+	*/
 	EndTimestamp *api.Timestamp `json:"endTimestamp,omitempty"`
 	// Optional reference to the original source data (e.g., S3 path) for provenance tracking.
 	SourceHandle *api.Handle `json:"sourceHandle,omitempty"`
+	/*
+	   Aggregate over this spatial's non-archived versions, computed on
+	   read. Absent only when every version is archived.
+	*/
+	VersionsMetadata *SpatialVersionsMetadata `json:"versionsMetadata,omitempty"`
 }
 
 func (o Spatial) MarshalJSON() ([]byte, error) {
@@ -370,19 +607,129 @@ func (o *Spatial) UnmarshalYAML(unmarshal func(interface{}) error) error {
 }
 
 /*
+One time-bounded state of a spatial: a single scan, import or capture.
+
+Mirrors VideoFile. A version owns the Dagger model holding its data
+and cannot be bound to an asset or run on its own — bind the spatial
+it belongs to, and the version covering the playhead is what renders.
+*/
+type SpatialVersion struct {
+	Rid rids.SpatialVersionRid `json:"rid" safelogging:"@Safe"`
+	// The spatial this version belongs to.
+	SpatialRid rids.SpatialRid        `json:"spatialRid" safelogging:"@Safe"`
+	Title      string                 `json:"title"`
+	CreatedBy  rid.ResourceIdentifier `json:"createdBy"`
+	CreatedAt  datetime.DateTime      `json:"createdAt"`
+	UpdatedAt  datetime.DateTime      `json:"updatedAt"`
+	/*
+	   Archived versions are excluded from the spatial's rollups and from
+	   list by default, but are not deleted.
+	*/
+	IsArchived bool `json:"isArchived"`
+	/*
+	   The Dagger model containing this version's data. Supplied by the
+	   caller at create time, as for a spatial.
+	*/
+	DaggerUuid uuid.UUID `json:"daggerUuid"`
+	/*
+	   Type-specific metadata for this version, e.g. which sensor
+	   captured this scan. Per-version rather than per-spatial because
+	   re-scanning with a different sensor is the reason versions exist.
+	*/
+	TypeMetadata SpatialTypeMetadata `json:"typeMetadata"`
+	Description  *string             `json:"description,omitempty"`
+	// Start of the time range this version covers.
+	StartTimestamp *api.Timestamp `json:"startTimestamp,omitempty"`
+	/*
+	   End of the time range this version covers, exclusive. A version
+	   covers [startTimestamp, endTimestamp), so a version starting
+	   exactly where another ends introduces no overlap.
+	*/
+	EndTimestamp *api.Timestamp `json:"endTimestamp,omitempty"`
+	// Optional reference to the original source data (e.g. an S3 path) for provenance.
+	SourceHandle *api.Handle `json:"sourceHandle,omitempty"`
+}
+
+func (o SpatialVersion) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *SpatialVersion) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Aggregate over a spatial's non-archived versions.
+type SpatialVersionsMetadata struct {
+	/*
+	   Count of non-archived versions. One for a spatial that has never
+	   been re-scanned, which is every spatial created before versions
+	   were modelled.
+	*/
+	NumVersions int `json:"numVersions"`
+	/*
+	   Count of versions that start on ground an earlier version
+	   already covers. Advisory only: overlaps are legal, because
+	   re-scanning a period with a different sensor is expected. At a
+	   timestamp covered by several versions the most recent one wins.
+	*/
+	NumOverlaps int `json:"numOverlaps"`
+}
+
+func (o SpatialVersionsMetadata) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *SpatialVersionsMetadata) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
 Fields left out keep their current value. A provided labels or properties value replaces the existing one
 as a whole.
 */
 // safelogging:@Unsafe
 type UpdateSpatialMetadataRequest struct {
-	Title          *string                                 `json:"title,omitempty"`
-	Description    *string                                 `json:"description,omitempty"`
-	Labels         *[]api.Label                            `json:"labels,omitempty" safelogging:"@Unsafe"`
-	Properties     *map[api.PropertyName]api.PropertyValue `json:"properties,omitempty"`
-	TypeMetadata   *SpatialTypeMetadata                    `json:"typeMetadata,omitempty"`
-	StartTimestamp *api.Timestamp                          `json:"startTimestamp,omitempty"`
-	EndTimestamp   *api.Timestamp                          `json:"endTimestamp,omitempty"`
-	SourceHandle   *api.Handle                             `json:"sourceHandle,omitempty"`
+	// The container's own title.
+	Title *string `json:"title,omitempty"`
+	// The container's own description.
+	Description *string                                 `json:"description,omitempty"`
+	Labels      *[]api.Label                            `json:"labels,omitempty" safelogging:"@Unsafe"`
+	Properties  *map[api.PropertyName]api.PropertyValue `json:"properties,omitempty"`
+	/*
+	   Describes the data, so it is applied to the spatial's sole version
+	   rather than the container. Throws AmbiguousSpatialVersion if the
+	   spatial holds more than one; use
+	   SpatialVersionService#updateMetadata to name which.
+	*/
+	TypeMetadata *SpatialTypeMetadata `json:"typeMetadata,omitempty"`
+	/*
+	   Applied to the spatial's sole version, as typeMetadata is. The
+	   container's own bounds are a rollup and cannot be set directly.
+	*/
+	StartTimestamp *api.Timestamp `json:"startTimestamp,omitempty"`
+	/*
+	   Applied to the spatial's sole version, as typeMetadata is. The
+	   container's own bounds are a rollup and cannot be set directly.
+	*/
+	EndTimestamp *api.Timestamp `json:"endTimestamp,omitempty"`
+	// Applied to the spatial's sole version, as typeMetadata is.
+	SourceHandle *api.Handle `json:"sourceHandle,omitempty"`
 }
 
 func (o UpdateSpatialMetadataRequest) MarshalYAML() (interface{}, error) {
@@ -394,6 +741,31 @@ func (o UpdateSpatialMetadataRequest) MarshalYAML() (interface{}, error) {
 }
 
 func (o *UpdateSpatialMetadataRequest) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type UpdateSpatialVersionMetadataRequest struct {
+	Title          *string              `json:"title,omitempty"`
+	Description    *string              `json:"description,omitempty"`
+	TypeMetadata   *SpatialTypeMetadata `json:"typeMetadata,omitempty"`
+	StartTimestamp *api.Timestamp       `json:"startTimestamp,omitempty"`
+	EndTimestamp   *api.Timestamp       `json:"endTimestamp,omitempty"`
+	SourceHandle   *api.Handle          `json:"sourceHandle,omitempty"`
+}
+
+func (o UpdateSpatialVersionMetadataRequest) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *UpdateSpatialVersionMetadataRequest) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
