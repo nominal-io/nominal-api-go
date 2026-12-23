@@ -69,10 +69,15 @@ func (u *LocatorTemplateWithT[T]) Accept(ctx context.Context, v LocatorTemplateV
 			return result, fmt.Errorf("field \"spatial\" is required")
 		}
 		return v.VisitSpatial(ctx, *u.spatial)
+	case "image":
+		if u.image == nil {
+			return result, fmt.Errorf("field \"image\" is required")
+		}
+		return v.VisitImage(ctx, *u.image)
 	}
 }
 
-func (u *LocatorTemplateWithT[T]) AcceptFuncs(timescaleDbFunc func(TimescaleDbLocatorTemplate) (T, error), influxFunc func(Influx2LocatorTemplate) (T, error), influx1Func func(Influx1LocatorTemplate) (T, error), nominalFunc func(NominalLocatorTemplate) (T, error), timestreamFunc func(TimestreamLocatorTemplate) (T, error), visualCrossingFunc func(VisualCrossingLocatorTemplate) (T, error), bigQueryFunc func(BigQueryLocatorTemplate) (T, error), apiFunc func(ApiLocatorTemplate) (T, error), videoFunc func(VideoLocatorTemplate) (T, error), spatialFunc func(SpatialLocatorTemplate) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *LocatorTemplateWithT[T]) AcceptFuncs(timescaleDbFunc func(TimescaleDbLocatorTemplate) (T, error), influxFunc func(Influx2LocatorTemplate) (T, error), influx1Func func(Influx1LocatorTemplate) (T, error), nominalFunc func(NominalLocatorTemplate) (T, error), timestreamFunc func(TimestreamLocatorTemplate) (T, error), visualCrossingFunc func(VisualCrossingLocatorTemplate) (T, error), bigQueryFunc func(BigQueryLocatorTemplate) (T, error), apiFunc func(ApiLocatorTemplate) (T, error), videoFunc func(VideoLocatorTemplate) (T, error), spatialFunc func(SpatialLocatorTemplate) (T, error), imageFunc func(ImageLocatorTemplate) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -130,6 +135,11 @@ func (u *LocatorTemplateWithT[T]) AcceptFuncs(timescaleDbFunc func(TimescaleDbLo
 			return result, fmt.Errorf("field \"spatial\" is required")
 		}
 		return spatialFunc(*u.spatial)
+	case "image":
+		if u.image == nil {
+			return result, fmt.Errorf("field \"image\" is required")
+		}
+		return imageFunc(*u.image)
 	}
 }
 
@@ -183,6 +193,11 @@ func (u *LocatorTemplateWithT[T]) SpatialNoopSuccess(SpatialLocatorTemplate) (T,
 	return result, nil
 }
 
+func (u *LocatorTemplateWithT[T]) ImageNoopSuccess(ImageLocatorTemplate) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *LocatorTemplateWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -199,5 +214,6 @@ type LocatorTemplateVisitorWithT[T any] interface {
 	VisitApi(ctx context.Context, v ApiLocatorTemplate) (T, error)
 	VisitVideo(ctx context.Context, v VideoLocatorTemplate) (T, error)
 	VisitSpatial(ctx context.Context, v SpatialLocatorTemplate) (T, error)
+	VisitImage(ctx context.Context, v ImageLocatorTemplate) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }

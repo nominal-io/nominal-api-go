@@ -20,7 +20,8 @@ type ChannelVariable struct {
 	/*
 	   How long live streaming waits for late or out-of-order points in this variable's series.
 	   If not present, each series inherits its dataset's allowed lateness.
-	   Must be at most 5 minutes, half the longest streaming window.
+	   Must be between 500 ms and 200 seconds inclusive.
+	   A live subscription clamps it to a third of its window.
 	*/
 	AllowedLateness *api.Duration `json:"allowedLateness,omitempty"`
 }

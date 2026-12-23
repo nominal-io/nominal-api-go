@@ -1223,1646 +1223,6 @@ func NewChannelSeriesFromRun(v RunChannel) ChannelSeries {
 	return ChannelSeries{typ: "run", run: &v}
 }
 
-type ComputeNodeResponse struct {
-	typ                       string
-	range_                    *[]Range
-	rangesSummary             *RangesSummary
-	rangeValue                **Range
-	numeric                   *NumericPlot
-	bucketedNumeric           *BucketedNumericPlot
-	numericPoint              **NumericPoint
-	singlePoint               **SinglePoint
-	arrowNumeric              *ArrowPlot
-	arrowBucketedNumeric      *ArrowPlot
-	enum                      *EnumPlot
-	enumPoint                 **EnumPoint
-	bucketedEnum              *BucketedEnumPlot
-	arrowEnum                 *ArrowPlot
-	arrowBucketedEnum         *ArrowPlot
-	pagedLog                  *PagedLogPlot
-	logPoint                  **LogPoint
-	arrowLog                  *ArrowPlot
-	cartesian                 *CartesianPlot
-	bucketedCartesian         *BucketedCartesianPlot
-	bucketedCartesian3d       *BucketedCartesian3dPlot
-	frequencyDomain           *FrequencyDomainPlot
-	frequencyDomainV2         *FrequencyDomainPlotV2
-	spectrogram               *SpectrogramPlot
-	bucketedFrequencyDomain   *BucketedFrequencyDomainPlot
-	numericHistogram          *NumericHistogramPlot
-	enumHistogram             *EnumHistogramPlot
-	curveFit                  *CurveFitResult
-	curveFitV2                *CurveFitResultV2
-	grouped                   *GroupedComputeNodeResponses
-	array                     *ArrowArrayPlot
-	bucketedStruct            *ArrowPlot
-	arrowStruct               *ArrowPlot
-	fullResolution            *ArrowPlot
-	arrowBucketedMultivariate *ArrowPlot
-	multivariate              *BucketedMultivariatePlot
-}
-
-type computeNodeResponseDeserializer struct {
-	Type                      string                       `json:"type"`
-	Range                     *[]Range                     `json:"range"`
-	RangesSummary             *RangesSummary               `json:"rangesSummary"`
-	RangeValue                **Range                      `json:"rangeValue"`
-	Numeric                   *NumericPlot                 `json:"numeric"`
-	BucketedNumeric           *BucketedNumericPlot         `json:"bucketedNumeric"`
-	NumericPoint              **NumericPoint               `json:"numericPoint"`
-	SinglePoint               **SinglePoint                `json:"singlePoint"`
-	ArrowNumeric              *ArrowPlot                   `json:"arrowNumeric"`
-	ArrowBucketedNumeric      *ArrowPlot                   `json:"arrowBucketedNumeric"`
-	Enum                      *EnumPlot                    `json:"enum"`
-	EnumPoint                 **EnumPoint                  `json:"enumPoint"`
-	BucketedEnum              *BucketedEnumPlot            `json:"bucketedEnum"`
-	ArrowEnum                 *ArrowPlot                   `json:"arrowEnum"`
-	ArrowBucketedEnum         *ArrowPlot                   `json:"arrowBucketedEnum"`
-	PagedLog                  *PagedLogPlot                `json:"pagedLog"`
-	LogPoint                  **LogPoint                   `json:"logPoint"`
-	ArrowLog                  *ArrowPlot                   `json:"arrowLog"`
-	Cartesian                 *CartesianPlot               `json:"cartesian"`
-	BucketedCartesian         *BucketedCartesianPlot       `json:"bucketedCartesian"`
-	BucketedCartesian3d       *BucketedCartesian3dPlot     `json:"bucketedCartesian3d"`
-	FrequencyDomain           *FrequencyDomainPlot         `json:"frequencyDomain"`
-	FrequencyDomainV2         *FrequencyDomainPlotV2       `json:"frequencyDomainV2"`
-	Spectrogram               *SpectrogramPlot             `json:"spectrogram"`
-	BucketedFrequencyDomain   *BucketedFrequencyDomainPlot `json:"bucketedFrequencyDomain"`
-	NumericHistogram          *NumericHistogramPlot        `json:"numericHistogram"`
-	EnumHistogram             *EnumHistogramPlot           `json:"enumHistogram"`
-	CurveFit                  *CurveFitResult              `json:"curveFit"`
-	CurveFitV2                *CurveFitResultV2            `json:"curveFitV2"`
-	Grouped                   *GroupedComputeNodeResponses `json:"grouped"`
-	Array                     *ArrowArrayPlot              `json:"array"`
-	BucketedStruct            *ArrowPlot                   `json:"bucketedStruct"`
-	ArrowStruct               *ArrowPlot                   `json:"arrowStruct"`
-	FullResolution            *ArrowPlot                   `json:"fullResolution"`
-	ArrowBucketedMultivariate *ArrowPlot                   `json:"arrowBucketedMultivariate"`
-	Multivariate              *BucketedMultivariatePlot    `json:"multivariate"`
-}
-
-func (u *computeNodeResponseDeserializer) toStruct() ComputeNodeResponse {
-	return ComputeNodeResponse{typ: u.Type, range_: u.Range, rangesSummary: u.RangesSummary, rangeValue: u.RangeValue, numeric: u.Numeric, bucketedNumeric: u.BucketedNumeric, numericPoint: u.NumericPoint, singlePoint: u.SinglePoint, arrowNumeric: u.ArrowNumeric, arrowBucketedNumeric: u.ArrowBucketedNumeric, enum: u.Enum, enumPoint: u.EnumPoint, bucketedEnum: u.BucketedEnum, arrowEnum: u.ArrowEnum, arrowBucketedEnum: u.ArrowBucketedEnum, pagedLog: u.PagedLog, logPoint: u.LogPoint, arrowLog: u.ArrowLog, cartesian: u.Cartesian, bucketedCartesian: u.BucketedCartesian, bucketedCartesian3d: u.BucketedCartesian3d, frequencyDomain: u.FrequencyDomain, frequencyDomainV2: u.FrequencyDomainV2, spectrogram: u.Spectrogram, bucketedFrequencyDomain: u.BucketedFrequencyDomain, numericHistogram: u.NumericHistogram, enumHistogram: u.EnumHistogram, curveFit: u.CurveFit, curveFitV2: u.CurveFitV2, grouped: u.Grouped, array: u.Array, bucketedStruct: u.BucketedStruct, arrowStruct: u.ArrowStruct, fullResolution: u.FullResolution, arrowBucketedMultivariate: u.ArrowBucketedMultivariate, multivariate: u.Multivariate}
-}
-
-func (u *ComputeNodeResponse) toSerializer() (interface{}, error) {
-	switch u.typ {
-	default:
-		return nil, fmt.Errorf("unknown type %q", u.typ)
-	case "range":
-		if u.range_ == nil {
-			return nil, fmt.Errorf("field \"range\" is required")
-		}
-		return struct {
-			Type  string  `json:"type"`
-			Range []Range `json:"range"`
-		}{Type: "range", Range: *u.range_}, nil
-	case "rangesSummary":
-		if u.rangesSummary == nil {
-			return nil, fmt.Errorf("field \"rangesSummary\" is required")
-		}
-		return struct {
-			Type          string        `json:"type"`
-			RangesSummary RangesSummary `json:"rangesSummary"`
-		}{Type: "rangesSummary", RangesSummary: *u.rangesSummary}, nil
-	case "rangeValue":
-		var rangeValue *Range
-		if u.rangeValue != nil {
-			rangeValue = *u.rangeValue
-		}
-		return struct {
-			Type       string `json:"type"`
-			RangeValue *Range `json:"rangeValue"`
-		}{Type: "rangeValue", RangeValue: rangeValue}, nil
-	case "numeric":
-		if u.numeric == nil {
-			return nil, fmt.Errorf("field \"numeric\" is required")
-		}
-		return struct {
-			Type    string      `json:"type"`
-			Numeric NumericPlot `json:"numeric"`
-		}{Type: "numeric", Numeric: *u.numeric}, nil
-	case "bucketedNumeric":
-		if u.bucketedNumeric == nil {
-			return nil, fmt.Errorf("field \"bucketedNumeric\" is required")
-		}
-		return struct {
-			Type            string              `json:"type"`
-			BucketedNumeric BucketedNumericPlot `json:"bucketedNumeric"`
-		}{Type: "bucketedNumeric", BucketedNumeric: *u.bucketedNumeric}, nil
-	case "numericPoint":
-		var numericPoint *NumericPoint
-		if u.numericPoint != nil {
-			numericPoint = *u.numericPoint
-		}
-		return struct {
-			Type         string        `json:"type"`
-			NumericPoint *NumericPoint `json:"numericPoint"`
-		}{Type: "numericPoint", NumericPoint: numericPoint}, nil
-	case "singlePoint":
-		var singlePoint *SinglePoint
-		if u.singlePoint != nil {
-			singlePoint = *u.singlePoint
-		}
-		return struct {
-			Type        string       `json:"type"`
-			SinglePoint *SinglePoint `json:"singlePoint"`
-		}{Type: "singlePoint", SinglePoint: singlePoint}, nil
-	case "arrowNumeric":
-		if u.arrowNumeric == nil {
-			return nil, fmt.Errorf("field \"arrowNumeric\" is required")
-		}
-		return struct {
-			Type         string    `json:"type"`
-			ArrowNumeric ArrowPlot `json:"arrowNumeric"`
-		}{Type: "arrowNumeric", ArrowNumeric: *u.arrowNumeric}, nil
-	case "arrowBucketedNumeric":
-		if u.arrowBucketedNumeric == nil {
-			return nil, fmt.Errorf("field \"arrowBucketedNumeric\" is required")
-		}
-		return struct {
-			Type                 string    `json:"type"`
-			ArrowBucketedNumeric ArrowPlot `json:"arrowBucketedNumeric"`
-		}{Type: "arrowBucketedNumeric", ArrowBucketedNumeric: *u.arrowBucketedNumeric}, nil
-	case "enum":
-		if u.enum == nil {
-			return nil, fmt.Errorf("field \"enum\" is required")
-		}
-		return struct {
-			Type string   `json:"type"`
-			Enum EnumPlot `json:"enum"`
-		}{Type: "enum", Enum: *u.enum}, nil
-	case "enumPoint":
-		var enumPoint *EnumPoint
-		if u.enumPoint != nil {
-			enumPoint = *u.enumPoint
-		}
-		return struct {
-			Type      string     `json:"type"`
-			EnumPoint *EnumPoint `json:"enumPoint"`
-		}{Type: "enumPoint", EnumPoint: enumPoint}, nil
-	case "bucketedEnum":
-		if u.bucketedEnum == nil {
-			return nil, fmt.Errorf("field \"bucketedEnum\" is required")
-		}
-		return struct {
-			Type         string           `json:"type"`
-			BucketedEnum BucketedEnumPlot `json:"bucketedEnum"`
-		}{Type: "bucketedEnum", BucketedEnum: *u.bucketedEnum}, nil
-	case "arrowEnum":
-		if u.arrowEnum == nil {
-			return nil, fmt.Errorf("field \"arrowEnum\" is required")
-		}
-		return struct {
-			Type      string    `json:"type"`
-			ArrowEnum ArrowPlot `json:"arrowEnum"`
-		}{Type: "arrowEnum", ArrowEnum: *u.arrowEnum}, nil
-	case "arrowBucketedEnum":
-		if u.arrowBucketedEnum == nil {
-			return nil, fmt.Errorf("field \"arrowBucketedEnum\" is required")
-		}
-		return struct {
-			Type              string    `json:"type"`
-			ArrowBucketedEnum ArrowPlot `json:"arrowBucketedEnum"`
-		}{Type: "arrowBucketedEnum", ArrowBucketedEnum: *u.arrowBucketedEnum}, nil
-	case "pagedLog":
-		if u.pagedLog == nil {
-			return nil, fmt.Errorf("field \"pagedLog\" is required")
-		}
-		return struct {
-			Type     string       `json:"type"`
-			PagedLog PagedLogPlot `json:"pagedLog"`
-		}{Type: "pagedLog", PagedLog: *u.pagedLog}, nil
-	case "logPoint":
-		var logPoint *LogPoint
-		if u.logPoint != nil {
-			logPoint = *u.logPoint
-		}
-		return struct {
-			Type     string    `json:"type"`
-			LogPoint *LogPoint `json:"logPoint"`
-		}{Type: "logPoint", LogPoint: logPoint}, nil
-	case "arrowLog":
-		if u.arrowLog == nil {
-			return nil, fmt.Errorf("field \"arrowLog\" is required")
-		}
-		return struct {
-			Type     string    `json:"type"`
-			ArrowLog ArrowPlot `json:"arrowLog"`
-		}{Type: "arrowLog", ArrowLog: *u.arrowLog}, nil
-	case "cartesian":
-		if u.cartesian == nil {
-			return nil, fmt.Errorf("field \"cartesian\" is required")
-		}
-		return struct {
-			Type      string        `json:"type"`
-			Cartesian CartesianPlot `json:"cartesian"`
-		}{Type: "cartesian", Cartesian: *u.cartesian}, nil
-	case "bucketedCartesian":
-		if u.bucketedCartesian == nil {
-			return nil, fmt.Errorf("field \"bucketedCartesian\" is required")
-		}
-		return struct {
-			Type              string                `json:"type"`
-			BucketedCartesian BucketedCartesianPlot `json:"bucketedCartesian"`
-		}{Type: "bucketedCartesian", BucketedCartesian: *u.bucketedCartesian}, nil
-	case "bucketedCartesian3d":
-		if u.bucketedCartesian3d == nil {
-			return nil, fmt.Errorf("field \"bucketedCartesian3d\" is required")
-		}
-		return struct {
-			Type                string                  `json:"type"`
-			BucketedCartesian3d BucketedCartesian3dPlot `json:"bucketedCartesian3d"`
-		}{Type: "bucketedCartesian3d", BucketedCartesian3d: *u.bucketedCartesian3d}, nil
-	case "frequencyDomain":
-		if u.frequencyDomain == nil {
-			return nil, fmt.Errorf("field \"frequencyDomain\" is required")
-		}
-		return struct {
-			Type            string              `json:"type"`
-			FrequencyDomain FrequencyDomainPlot `json:"frequencyDomain"`
-		}{Type: "frequencyDomain", FrequencyDomain: *u.frequencyDomain}, nil
-	case "frequencyDomainV2":
-		if u.frequencyDomainV2 == nil {
-			return nil, fmt.Errorf("field \"frequencyDomainV2\" is required")
-		}
-		return struct {
-			Type              string                `json:"type"`
-			FrequencyDomainV2 FrequencyDomainPlotV2 `json:"frequencyDomainV2"`
-		}{Type: "frequencyDomainV2", FrequencyDomainV2: *u.frequencyDomainV2}, nil
-	case "spectrogram":
-		if u.spectrogram == nil {
-			return nil, fmt.Errorf("field \"spectrogram\" is required")
-		}
-		return struct {
-			Type        string          `json:"type"`
-			Spectrogram SpectrogramPlot `json:"spectrogram"`
-		}{Type: "spectrogram", Spectrogram: *u.spectrogram}, nil
-	case "bucketedFrequencyDomain":
-		if u.bucketedFrequencyDomain == nil {
-			return nil, fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
-		}
-		return struct {
-			Type                    string                      `json:"type"`
-			BucketedFrequencyDomain BucketedFrequencyDomainPlot `json:"bucketedFrequencyDomain"`
-		}{Type: "bucketedFrequencyDomain", BucketedFrequencyDomain: *u.bucketedFrequencyDomain}, nil
-	case "numericHistogram":
-		if u.numericHistogram == nil {
-			return nil, fmt.Errorf("field \"numericHistogram\" is required")
-		}
-		return struct {
-			Type             string               `json:"type"`
-			NumericHistogram NumericHistogramPlot `json:"numericHistogram"`
-		}{Type: "numericHistogram", NumericHistogram: *u.numericHistogram}, nil
-	case "enumHistogram":
-		if u.enumHistogram == nil {
-			return nil, fmt.Errorf("field \"enumHistogram\" is required")
-		}
-		return struct {
-			Type          string            `json:"type"`
-			EnumHistogram EnumHistogramPlot `json:"enumHistogram"`
-		}{Type: "enumHistogram", EnumHistogram: *u.enumHistogram}, nil
-	case "curveFit":
-		if u.curveFit == nil {
-			return nil, fmt.Errorf("field \"curveFit\" is required")
-		}
-		return struct {
-			Type     string         `json:"type"`
-			CurveFit CurveFitResult `json:"curveFit"`
-		}{Type: "curveFit", CurveFit: *u.curveFit}, nil
-	case "curveFitV2":
-		if u.curveFitV2 == nil {
-			return nil, fmt.Errorf("field \"curveFitV2\" is required")
-		}
-		return struct {
-			Type       string           `json:"type"`
-			CurveFitV2 CurveFitResultV2 `json:"curveFitV2"`
-		}{Type: "curveFitV2", CurveFitV2: *u.curveFitV2}, nil
-	case "grouped":
-		if u.grouped == nil {
-			return nil, fmt.Errorf("field \"grouped\" is required")
-		}
-		return struct {
-			Type    string                      `json:"type"`
-			Grouped GroupedComputeNodeResponses `json:"grouped"`
-		}{Type: "grouped", Grouped: *u.grouped}, nil
-	case "array":
-		if u.array == nil {
-			return nil, fmt.Errorf("field \"array\" is required")
-		}
-		return struct {
-			Type  string         `json:"type"`
-			Array ArrowArrayPlot `json:"array"`
-		}{Type: "array", Array: *u.array}, nil
-	case "bucketedStruct":
-		if u.bucketedStruct == nil {
-			return nil, fmt.Errorf("field \"bucketedStruct\" is required")
-		}
-		return struct {
-			Type           string    `json:"type"`
-			BucketedStruct ArrowPlot `json:"bucketedStruct"`
-		}{Type: "bucketedStruct", BucketedStruct: *u.bucketedStruct}, nil
-	case "arrowStruct":
-		if u.arrowStruct == nil {
-			return nil, fmt.Errorf("field \"arrowStruct\" is required")
-		}
-		return struct {
-			Type        string    `json:"type"`
-			ArrowStruct ArrowPlot `json:"arrowStruct"`
-		}{Type: "arrowStruct", ArrowStruct: *u.arrowStruct}, nil
-	case "fullResolution":
-		if u.fullResolution == nil {
-			return nil, fmt.Errorf("field \"fullResolution\" is required")
-		}
-		return struct {
-			Type           string    `json:"type"`
-			FullResolution ArrowPlot `json:"fullResolution"`
-		}{Type: "fullResolution", FullResolution: *u.fullResolution}, nil
-	case "arrowBucketedMultivariate":
-		if u.arrowBucketedMultivariate == nil {
-			return nil, fmt.Errorf("field \"arrowBucketedMultivariate\" is required")
-		}
-		return struct {
-			Type                      string    `json:"type"`
-			ArrowBucketedMultivariate ArrowPlot `json:"arrowBucketedMultivariate"`
-		}{Type: "arrowBucketedMultivariate", ArrowBucketedMultivariate: *u.arrowBucketedMultivariate}, nil
-	case "multivariate":
-		if u.multivariate == nil {
-			return nil, fmt.Errorf("field \"multivariate\" is required")
-		}
-		return struct {
-			Type         string                   `json:"type"`
-			Multivariate BucketedMultivariatePlot `json:"multivariate"`
-		}{Type: "multivariate", Multivariate: *u.multivariate}, nil
-	}
-}
-
-func (u ComputeNodeResponse) MarshalJSON() ([]byte, error) {
-	ser, err := u.toSerializer()
-	if err != nil {
-		return nil, err
-	}
-	return safejson.Marshal(ser)
-}
-
-func (u *ComputeNodeResponse) UnmarshalJSON(data []byte) error {
-	var deser computeNodeResponseDeserializer
-	if err := safejson.Unmarshal(data, &deser); err != nil {
-		return err
-	}
-	*u = deser.toStruct()
-	switch u.typ {
-	case "range":
-		if u.range_ == nil {
-			return fmt.Errorf("field \"range\" is required")
-		}
-	case "rangesSummary":
-		if u.rangesSummary == nil {
-			return fmt.Errorf("field \"rangesSummary\" is required")
-		}
-	case "rangeValue":
-	case "numeric":
-		if u.numeric == nil {
-			return fmt.Errorf("field \"numeric\" is required")
-		}
-	case "bucketedNumeric":
-		if u.bucketedNumeric == nil {
-			return fmt.Errorf("field \"bucketedNumeric\" is required")
-		}
-	case "numericPoint":
-	case "singlePoint":
-	case "arrowNumeric":
-		if u.arrowNumeric == nil {
-			return fmt.Errorf("field \"arrowNumeric\" is required")
-		}
-	case "arrowBucketedNumeric":
-		if u.arrowBucketedNumeric == nil {
-			return fmt.Errorf("field \"arrowBucketedNumeric\" is required")
-		}
-	case "enum":
-		if u.enum == nil {
-			return fmt.Errorf("field \"enum\" is required")
-		}
-	case "enumPoint":
-	case "bucketedEnum":
-		if u.bucketedEnum == nil {
-			return fmt.Errorf("field \"bucketedEnum\" is required")
-		}
-	case "arrowEnum":
-		if u.arrowEnum == nil {
-			return fmt.Errorf("field \"arrowEnum\" is required")
-		}
-	case "arrowBucketedEnum":
-		if u.arrowBucketedEnum == nil {
-			return fmt.Errorf("field \"arrowBucketedEnum\" is required")
-		}
-	case "pagedLog":
-		if u.pagedLog == nil {
-			return fmt.Errorf("field \"pagedLog\" is required")
-		}
-	case "logPoint":
-	case "arrowLog":
-		if u.arrowLog == nil {
-			return fmt.Errorf("field \"arrowLog\" is required")
-		}
-	case "cartesian":
-		if u.cartesian == nil {
-			return fmt.Errorf("field \"cartesian\" is required")
-		}
-	case "bucketedCartesian":
-		if u.bucketedCartesian == nil {
-			return fmt.Errorf("field \"bucketedCartesian\" is required")
-		}
-	case "bucketedCartesian3d":
-		if u.bucketedCartesian3d == nil {
-			return fmt.Errorf("field \"bucketedCartesian3d\" is required")
-		}
-	case "frequencyDomain":
-		if u.frequencyDomain == nil {
-			return fmt.Errorf("field \"frequencyDomain\" is required")
-		}
-	case "frequencyDomainV2":
-		if u.frequencyDomainV2 == nil {
-			return fmt.Errorf("field \"frequencyDomainV2\" is required")
-		}
-	case "spectrogram":
-		if u.spectrogram == nil {
-			return fmt.Errorf("field \"spectrogram\" is required")
-		}
-	case "bucketedFrequencyDomain":
-		if u.bucketedFrequencyDomain == nil {
-			return fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
-		}
-	case "numericHistogram":
-		if u.numericHistogram == nil {
-			return fmt.Errorf("field \"numericHistogram\" is required")
-		}
-	case "enumHistogram":
-		if u.enumHistogram == nil {
-			return fmt.Errorf("field \"enumHistogram\" is required")
-		}
-	case "curveFit":
-		if u.curveFit == nil {
-			return fmt.Errorf("field \"curveFit\" is required")
-		}
-	case "curveFitV2":
-		if u.curveFitV2 == nil {
-			return fmt.Errorf("field \"curveFitV2\" is required")
-		}
-	case "grouped":
-		if u.grouped == nil {
-			return fmt.Errorf("field \"grouped\" is required")
-		}
-	case "array":
-		if u.array == nil {
-			return fmt.Errorf("field \"array\" is required")
-		}
-	case "bucketedStruct":
-		if u.bucketedStruct == nil {
-			return fmt.Errorf("field \"bucketedStruct\" is required")
-		}
-	case "arrowStruct":
-		if u.arrowStruct == nil {
-			return fmt.Errorf("field \"arrowStruct\" is required")
-		}
-	case "fullResolution":
-		if u.fullResolution == nil {
-			return fmt.Errorf("field \"fullResolution\" is required")
-		}
-	case "arrowBucketedMultivariate":
-		if u.arrowBucketedMultivariate == nil {
-			return fmt.Errorf("field \"arrowBucketedMultivariate\" is required")
-		}
-	case "multivariate":
-		if u.multivariate == nil {
-			return fmt.Errorf("field \"multivariate\" is required")
-		}
-	}
-	return nil
-}
-
-func (u ComputeNodeResponse) MarshalYAML() (interface{}, error) {
-	jsonBytes, err := safejson.Marshal(u)
-	if err != nil {
-		return nil, err
-	}
-	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
-}
-
-func (u *ComputeNodeResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
-	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
-	if err != nil {
-		return err
-	}
-	return safejson.Unmarshal(jsonBytes, *&u)
-}
-
-func (u *ComputeNodeResponse) AcceptFuncs(range_Func func([]Range) error, rangesSummaryFunc func(RangesSummary) error, rangeValueFunc func(*Range) error, numericFunc func(NumericPlot) error, bucketedNumericFunc func(BucketedNumericPlot) error, numericPointFunc func(*NumericPoint) error, singlePointFunc func(*SinglePoint) error, arrowNumericFunc func(ArrowPlot) error, arrowBucketedNumericFunc func(ArrowPlot) error, enumFunc func(EnumPlot) error, enumPointFunc func(*EnumPoint) error, bucketedEnumFunc func(BucketedEnumPlot) error, arrowEnumFunc func(ArrowPlot) error, arrowBucketedEnumFunc func(ArrowPlot) error, pagedLogFunc func(PagedLogPlot) error, logPointFunc func(*LogPoint) error, arrowLogFunc func(ArrowPlot) error, cartesianFunc func(CartesianPlot) error, bucketedCartesianFunc func(BucketedCartesianPlot) error, bucketedCartesian3dFunc func(BucketedCartesian3dPlot) error, frequencyDomainFunc func(FrequencyDomainPlot) error, frequencyDomainV2Func func(FrequencyDomainPlotV2) error, spectrogramFunc func(SpectrogramPlot) error, bucketedFrequencyDomainFunc func(BucketedFrequencyDomainPlot) error, numericHistogramFunc func(NumericHistogramPlot) error, enumHistogramFunc func(EnumHistogramPlot) error, curveFitFunc func(CurveFitResult) error, curveFitV2Func func(CurveFitResultV2) error, groupedFunc func(GroupedComputeNodeResponses) error, arrayFunc func(ArrowArrayPlot) error, bucketedStructFunc func(ArrowPlot) error, arrowStructFunc func(ArrowPlot) error, fullResolutionFunc func(ArrowPlot) error, arrowBucketedMultivariateFunc func(ArrowPlot) error, multivariateFunc func(BucketedMultivariatePlot) error, unknownFunc func(string) error) error {
-	switch u.typ {
-	default:
-		if u.typ == "" {
-			return fmt.Errorf("invalid value in ComputeNodeResponse type")
-		}
-		return unknownFunc(u.typ)
-	case "range":
-		if u.range_ == nil {
-			return fmt.Errorf("field \"range\" is required")
-		}
-		return range_Func(*u.range_)
-	case "rangesSummary":
-		if u.rangesSummary == nil {
-			return fmt.Errorf("field \"rangesSummary\" is required")
-		}
-		return rangesSummaryFunc(*u.rangesSummary)
-	case "rangeValue":
-		var rangeValue *Range
-		if u.rangeValue != nil {
-			rangeValue = *u.rangeValue
-		}
-		return rangeValueFunc(rangeValue)
-	case "numeric":
-		if u.numeric == nil {
-			return fmt.Errorf("field \"numeric\" is required")
-		}
-		return numericFunc(*u.numeric)
-	case "bucketedNumeric":
-		if u.bucketedNumeric == nil {
-			return fmt.Errorf("field \"bucketedNumeric\" is required")
-		}
-		return bucketedNumericFunc(*u.bucketedNumeric)
-	case "numericPoint":
-		var numericPoint *NumericPoint
-		if u.numericPoint != nil {
-			numericPoint = *u.numericPoint
-		}
-		return numericPointFunc(numericPoint)
-	case "singlePoint":
-		var singlePoint *SinglePoint
-		if u.singlePoint != nil {
-			singlePoint = *u.singlePoint
-		}
-		return singlePointFunc(singlePoint)
-	case "arrowNumeric":
-		if u.arrowNumeric == nil {
-			return fmt.Errorf("field \"arrowNumeric\" is required")
-		}
-		return arrowNumericFunc(*u.arrowNumeric)
-	case "arrowBucketedNumeric":
-		if u.arrowBucketedNumeric == nil {
-			return fmt.Errorf("field \"arrowBucketedNumeric\" is required")
-		}
-		return arrowBucketedNumericFunc(*u.arrowBucketedNumeric)
-	case "enum":
-		if u.enum == nil {
-			return fmt.Errorf("field \"enum\" is required")
-		}
-		return enumFunc(*u.enum)
-	case "enumPoint":
-		var enumPoint *EnumPoint
-		if u.enumPoint != nil {
-			enumPoint = *u.enumPoint
-		}
-		return enumPointFunc(enumPoint)
-	case "bucketedEnum":
-		if u.bucketedEnum == nil {
-			return fmt.Errorf("field \"bucketedEnum\" is required")
-		}
-		return bucketedEnumFunc(*u.bucketedEnum)
-	case "arrowEnum":
-		if u.arrowEnum == nil {
-			return fmt.Errorf("field \"arrowEnum\" is required")
-		}
-		return arrowEnumFunc(*u.arrowEnum)
-	case "arrowBucketedEnum":
-		if u.arrowBucketedEnum == nil {
-			return fmt.Errorf("field \"arrowBucketedEnum\" is required")
-		}
-		return arrowBucketedEnumFunc(*u.arrowBucketedEnum)
-	case "pagedLog":
-		if u.pagedLog == nil {
-			return fmt.Errorf("field \"pagedLog\" is required")
-		}
-		return pagedLogFunc(*u.pagedLog)
-	case "logPoint":
-		var logPoint *LogPoint
-		if u.logPoint != nil {
-			logPoint = *u.logPoint
-		}
-		return logPointFunc(logPoint)
-	case "arrowLog":
-		if u.arrowLog == nil {
-			return fmt.Errorf("field \"arrowLog\" is required")
-		}
-		return arrowLogFunc(*u.arrowLog)
-	case "cartesian":
-		if u.cartesian == nil {
-			return fmt.Errorf("field \"cartesian\" is required")
-		}
-		return cartesianFunc(*u.cartesian)
-	case "bucketedCartesian":
-		if u.bucketedCartesian == nil {
-			return fmt.Errorf("field \"bucketedCartesian\" is required")
-		}
-		return bucketedCartesianFunc(*u.bucketedCartesian)
-	case "bucketedCartesian3d":
-		if u.bucketedCartesian3d == nil {
-			return fmt.Errorf("field \"bucketedCartesian3d\" is required")
-		}
-		return bucketedCartesian3dFunc(*u.bucketedCartesian3d)
-	case "frequencyDomain":
-		if u.frequencyDomain == nil {
-			return fmt.Errorf("field \"frequencyDomain\" is required")
-		}
-		return frequencyDomainFunc(*u.frequencyDomain)
-	case "frequencyDomainV2":
-		if u.frequencyDomainV2 == nil {
-			return fmt.Errorf("field \"frequencyDomainV2\" is required")
-		}
-		return frequencyDomainV2Func(*u.frequencyDomainV2)
-	case "spectrogram":
-		if u.spectrogram == nil {
-			return fmt.Errorf("field \"spectrogram\" is required")
-		}
-		return spectrogramFunc(*u.spectrogram)
-	case "bucketedFrequencyDomain":
-		if u.bucketedFrequencyDomain == nil {
-			return fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
-		}
-		return bucketedFrequencyDomainFunc(*u.bucketedFrequencyDomain)
-	case "numericHistogram":
-		if u.numericHistogram == nil {
-			return fmt.Errorf("field \"numericHistogram\" is required")
-		}
-		return numericHistogramFunc(*u.numericHistogram)
-	case "enumHistogram":
-		if u.enumHistogram == nil {
-			return fmt.Errorf("field \"enumHistogram\" is required")
-		}
-		return enumHistogramFunc(*u.enumHistogram)
-	case "curveFit":
-		if u.curveFit == nil {
-			return fmt.Errorf("field \"curveFit\" is required")
-		}
-		return curveFitFunc(*u.curveFit)
-	case "curveFitV2":
-		if u.curveFitV2 == nil {
-			return fmt.Errorf("field \"curveFitV2\" is required")
-		}
-		return curveFitV2Func(*u.curveFitV2)
-	case "grouped":
-		if u.grouped == nil {
-			return fmt.Errorf("field \"grouped\" is required")
-		}
-		return groupedFunc(*u.grouped)
-	case "array":
-		if u.array == nil {
-			return fmt.Errorf("field \"array\" is required")
-		}
-		return arrayFunc(*u.array)
-	case "bucketedStruct":
-		if u.bucketedStruct == nil {
-			return fmt.Errorf("field \"bucketedStruct\" is required")
-		}
-		return bucketedStructFunc(*u.bucketedStruct)
-	case "arrowStruct":
-		if u.arrowStruct == nil {
-			return fmt.Errorf("field \"arrowStruct\" is required")
-		}
-		return arrowStructFunc(*u.arrowStruct)
-	case "fullResolution":
-		if u.fullResolution == nil {
-			return fmt.Errorf("field \"fullResolution\" is required")
-		}
-		return fullResolutionFunc(*u.fullResolution)
-	case "arrowBucketedMultivariate":
-		if u.arrowBucketedMultivariate == nil {
-			return fmt.Errorf("field \"arrowBucketedMultivariate\" is required")
-		}
-		return arrowBucketedMultivariateFunc(*u.arrowBucketedMultivariate)
-	case "multivariate":
-		if u.multivariate == nil {
-			return fmt.Errorf("field \"multivariate\" is required")
-		}
-		return multivariateFunc(*u.multivariate)
-	}
-}
-
-func (u *ComputeNodeResponse) RangeNoopSuccess(_ []Range) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) RangesSummaryNoopSuccess(_ RangesSummary) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) RangeValueNoopSuccess(_ *Range) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) NumericNoopSuccess(_ NumericPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) BucketedNumericNoopSuccess(_ BucketedNumericPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) NumericPointNoopSuccess(_ *NumericPoint) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) SinglePointNoopSuccess(_ *SinglePoint) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) ArrowNumericNoopSuccess(_ ArrowPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) ArrowBucketedNumericNoopSuccess(_ ArrowPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) EnumNoopSuccess(_ EnumPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) EnumPointNoopSuccess(_ *EnumPoint) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) BucketedEnumNoopSuccess(_ BucketedEnumPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) ArrowEnumNoopSuccess(_ ArrowPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) ArrowBucketedEnumNoopSuccess(_ ArrowPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) PagedLogNoopSuccess(_ PagedLogPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) LogPointNoopSuccess(_ *LogPoint) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) ArrowLogNoopSuccess(_ ArrowPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) CartesianNoopSuccess(_ CartesianPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) BucketedCartesianNoopSuccess(_ BucketedCartesianPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) BucketedCartesian3dNoopSuccess(_ BucketedCartesian3dPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) FrequencyDomainNoopSuccess(_ FrequencyDomainPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) FrequencyDomainV2NoopSuccess(_ FrequencyDomainPlotV2) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) SpectrogramNoopSuccess(_ SpectrogramPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) BucketedFrequencyDomainNoopSuccess(_ BucketedFrequencyDomainPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) NumericHistogramNoopSuccess(_ NumericHistogramPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) EnumHistogramNoopSuccess(_ EnumHistogramPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) CurveFitNoopSuccess(_ CurveFitResult) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) CurveFitV2NoopSuccess(_ CurveFitResultV2) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) GroupedNoopSuccess(_ GroupedComputeNodeResponses) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) ArrayNoopSuccess(_ ArrowArrayPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) BucketedStructNoopSuccess(_ ArrowPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) ArrowStructNoopSuccess(_ ArrowPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) FullResolutionNoopSuccess(_ ArrowPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) ArrowBucketedMultivariateNoopSuccess(_ ArrowPlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) MultivariateNoopSuccess(_ BucketedMultivariatePlot) error {
-	return nil
-}
-
-func (u *ComputeNodeResponse) ErrorOnUnknown(typeName string) error {
-	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
-}
-
-func (u *ComputeNodeResponse) Accept(v ComputeNodeResponseVisitor) error {
-	switch u.typ {
-	default:
-		if u.typ == "" {
-			return fmt.Errorf("invalid value in union type")
-		}
-		return v.VisitUnknown(u.typ)
-	case "range":
-		if u.range_ == nil {
-			return fmt.Errorf("field \"range\" is required")
-		}
-		return v.VisitRange(*u.range_)
-	case "rangesSummary":
-		if u.rangesSummary == nil {
-			return fmt.Errorf("field \"rangesSummary\" is required")
-		}
-		return v.VisitRangesSummary(*u.rangesSummary)
-	case "rangeValue":
-		var rangeValue *Range
-		if u.rangeValue != nil {
-			rangeValue = *u.rangeValue
-		}
-		return v.VisitRangeValue(rangeValue)
-	case "numeric":
-		if u.numeric == nil {
-			return fmt.Errorf("field \"numeric\" is required")
-		}
-		return v.VisitNumeric(*u.numeric)
-	case "bucketedNumeric":
-		if u.bucketedNumeric == nil {
-			return fmt.Errorf("field \"bucketedNumeric\" is required")
-		}
-		return v.VisitBucketedNumeric(*u.bucketedNumeric)
-	case "numericPoint":
-		var numericPoint *NumericPoint
-		if u.numericPoint != nil {
-			numericPoint = *u.numericPoint
-		}
-		return v.VisitNumericPoint(numericPoint)
-	case "singlePoint":
-		var singlePoint *SinglePoint
-		if u.singlePoint != nil {
-			singlePoint = *u.singlePoint
-		}
-		return v.VisitSinglePoint(singlePoint)
-	case "arrowNumeric":
-		if u.arrowNumeric == nil {
-			return fmt.Errorf("field \"arrowNumeric\" is required")
-		}
-		return v.VisitArrowNumeric(*u.arrowNumeric)
-	case "arrowBucketedNumeric":
-		if u.arrowBucketedNumeric == nil {
-			return fmt.Errorf("field \"arrowBucketedNumeric\" is required")
-		}
-		return v.VisitArrowBucketedNumeric(*u.arrowBucketedNumeric)
-	case "enum":
-		if u.enum == nil {
-			return fmt.Errorf("field \"enum\" is required")
-		}
-		return v.VisitEnum(*u.enum)
-	case "enumPoint":
-		var enumPoint *EnumPoint
-		if u.enumPoint != nil {
-			enumPoint = *u.enumPoint
-		}
-		return v.VisitEnumPoint(enumPoint)
-	case "bucketedEnum":
-		if u.bucketedEnum == nil {
-			return fmt.Errorf("field \"bucketedEnum\" is required")
-		}
-		return v.VisitBucketedEnum(*u.bucketedEnum)
-	case "arrowEnum":
-		if u.arrowEnum == nil {
-			return fmt.Errorf("field \"arrowEnum\" is required")
-		}
-		return v.VisitArrowEnum(*u.arrowEnum)
-	case "arrowBucketedEnum":
-		if u.arrowBucketedEnum == nil {
-			return fmt.Errorf("field \"arrowBucketedEnum\" is required")
-		}
-		return v.VisitArrowBucketedEnum(*u.arrowBucketedEnum)
-	case "pagedLog":
-		if u.pagedLog == nil {
-			return fmt.Errorf("field \"pagedLog\" is required")
-		}
-		return v.VisitPagedLog(*u.pagedLog)
-	case "logPoint":
-		var logPoint *LogPoint
-		if u.logPoint != nil {
-			logPoint = *u.logPoint
-		}
-		return v.VisitLogPoint(logPoint)
-	case "arrowLog":
-		if u.arrowLog == nil {
-			return fmt.Errorf("field \"arrowLog\" is required")
-		}
-		return v.VisitArrowLog(*u.arrowLog)
-	case "cartesian":
-		if u.cartesian == nil {
-			return fmt.Errorf("field \"cartesian\" is required")
-		}
-		return v.VisitCartesian(*u.cartesian)
-	case "bucketedCartesian":
-		if u.bucketedCartesian == nil {
-			return fmt.Errorf("field \"bucketedCartesian\" is required")
-		}
-		return v.VisitBucketedCartesian(*u.bucketedCartesian)
-	case "bucketedCartesian3d":
-		if u.bucketedCartesian3d == nil {
-			return fmt.Errorf("field \"bucketedCartesian3d\" is required")
-		}
-		return v.VisitBucketedCartesian3d(*u.bucketedCartesian3d)
-	case "frequencyDomain":
-		if u.frequencyDomain == nil {
-			return fmt.Errorf("field \"frequencyDomain\" is required")
-		}
-		return v.VisitFrequencyDomain(*u.frequencyDomain)
-	case "frequencyDomainV2":
-		if u.frequencyDomainV2 == nil {
-			return fmt.Errorf("field \"frequencyDomainV2\" is required")
-		}
-		return v.VisitFrequencyDomainV2(*u.frequencyDomainV2)
-	case "spectrogram":
-		if u.spectrogram == nil {
-			return fmt.Errorf("field \"spectrogram\" is required")
-		}
-		return v.VisitSpectrogram(*u.spectrogram)
-	case "bucketedFrequencyDomain":
-		if u.bucketedFrequencyDomain == nil {
-			return fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
-		}
-		return v.VisitBucketedFrequencyDomain(*u.bucketedFrequencyDomain)
-	case "numericHistogram":
-		if u.numericHistogram == nil {
-			return fmt.Errorf("field \"numericHistogram\" is required")
-		}
-		return v.VisitNumericHistogram(*u.numericHistogram)
-	case "enumHistogram":
-		if u.enumHistogram == nil {
-			return fmt.Errorf("field \"enumHistogram\" is required")
-		}
-		return v.VisitEnumHistogram(*u.enumHistogram)
-	case "curveFit":
-		if u.curveFit == nil {
-			return fmt.Errorf("field \"curveFit\" is required")
-		}
-		return v.VisitCurveFit(*u.curveFit)
-	case "curveFitV2":
-		if u.curveFitV2 == nil {
-			return fmt.Errorf("field \"curveFitV2\" is required")
-		}
-		return v.VisitCurveFitV2(*u.curveFitV2)
-	case "grouped":
-		if u.grouped == nil {
-			return fmt.Errorf("field \"grouped\" is required")
-		}
-		return v.VisitGrouped(*u.grouped)
-	case "array":
-		if u.array == nil {
-			return fmt.Errorf("field \"array\" is required")
-		}
-		return v.VisitArray(*u.array)
-	case "bucketedStruct":
-		if u.bucketedStruct == nil {
-			return fmt.Errorf("field \"bucketedStruct\" is required")
-		}
-		return v.VisitBucketedStruct(*u.bucketedStruct)
-	case "arrowStruct":
-		if u.arrowStruct == nil {
-			return fmt.Errorf("field \"arrowStruct\" is required")
-		}
-		return v.VisitArrowStruct(*u.arrowStruct)
-	case "fullResolution":
-		if u.fullResolution == nil {
-			return fmt.Errorf("field \"fullResolution\" is required")
-		}
-		return v.VisitFullResolution(*u.fullResolution)
-	case "arrowBucketedMultivariate":
-		if u.arrowBucketedMultivariate == nil {
-			return fmt.Errorf("field \"arrowBucketedMultivariate\" is required")
-		}
-		return v.VisitArrowBucketedMultivariate(*u.arrowBucketedMultivariate)
-	case "multivariate":
-		if u.multivariate == nil {
-			return fmt.Errorf("field \"multivariate\" is required")
-		}
-		return v.VisitMultivariate(*u.multivariate)
-	}
-}
-
-type ComputeNodeResponseVisitor interface {
-	VisitRange(v []Range) error
-	VisitRangesSummary(v RangesSummary) error
-	VisitRangeValue(v *Range) error
-	VisitNumeric(v NumericPlot) error
-	VisitBucketedNumeric(v BucketedNumericPlot) error
-	VisitNumericPoint(v *NumericPoint) error
-	VisitSinglePoint(v *SinglePoint) error
-	VisitArrowNumeric(v ArrowPlot) error
-	VisitArrowBucketedNumeric(v ArrowPlot) error
-	VisitEnum(v EnumPlot) error
-	VisitEnumPoint(v *EnumPoint) error
-	VisitBucketedEnum(v BucketedEnumPlot) error
-	VisitArrowEnum(v ArrowPlot) error
-	VisitArrowBucketedEnum(v ArrowPlot) error
-	VisitPagedLog(v PagedLogPlot) error
-	VisitLogPoint(v *LogPoint) error
-	VisitArrowLog(v ArrowPlot) error
-	VisitCartesian(v CartesianPlot) error
-	VisitBucketedCartesian(v BucketedCartesianPlot) error
-	VisitBucketedCartesian3d(v BucketedCartesian3dPlot) error
-	VisitFrequencyDomain(v FrequencyDomainPlot) error
-	VisitFrequencyDomainV2(v FrequencyDomainPlotV2) error
-	VisitSpectrogram(v SpectrogramPlot) error
-	VisitBucketedFrequencyDomain(v BucketedFrequencyDomainPlot) error
-	VisitNumericHistogram(v NumericHistogramPlot) error
-	VisitEnumHistogram(v EnumHistogramPlot) error
-	VisitCurveFit(v CurveFitResult) error
-	VisitCurveFitV2(v CurveFitResultV2) error
-	VisitGrouped(v GroupedComputeNodeResponses) error
-	VisitArray(v ArrowArrayPlot) error
-	VisitBucketedStruct(v ArrowPlot) error
-	VisitArrowStruct(v ArrowPlot) error
-	VisitFullResolution(v ArrowPlot) error
-	VisitArrowBucketedMultivariate(v ArrowPlot) error
-	VisitMultivariate(v BucketedMultivariatePlot) error
-	VisitUnknown(typeName string) error
-}
-
-func (u *ComputeNodeResponse) AcceptWithContext(ctx context.Context, v ComputeNodeResponseVisitorWithContext) error {
-	switch u.typ {
-	default:
-		if u.typ == "" {
-			return fmt.Errorf("invalid value in union type")
-		}
-		return v.VisitUnknownWithContext(ctx, u.typ)
-	case "range":
-		if u.range_ == nil {
-			return fmt.Errorf("field \"range\" is required")
-		}
-		return v.VisitRangeWithContext(ctx, *u.range_)
-	case "rangesSummary":
-		if u.rangesSummary == nil {
-			return fmt.Errorf("field \"rangesSummary\" is required")
-		}
-		return v.VisitRangesSummaryWithContext(ctx, *u.rangesSummary)
-	case "rangeValue":
-		var rangeValue *Range
-		if u.rangeValue != nil {
-			rangeValue = *u.rangeValue
-		}
-		return v.VisitRangeValueWithContext(ctx, rangeValue)
-	case "numeric":
-		if u.numeric == nil {
-			return fmt.Errorf("field \"numeric\" is required")
-		}
-		return v.VisitNumericWithContext(ctx, *u.numeric)
-	case "bucketedNumeric":
-		if u.bucketedNumeric == nil {
-			return fmt.Errorf("field \"bucketedNumeric\" is required")
-		}
-		return v.VisitBucketedNumericWithContext(ctx, *u.bucketedNumeric)
-	case "numericPoint":
-		var numericPoint *NumericPoint
-		if u.numericPoint != nil {
-			numericPoint = *u.numericPoint
-		}
-		return v.VisitNumericPointWithContext(ctx, numericPoint)
-	case "singlePoint":
-		var singlePoint *SinglePoint
-		if u.singlePoint != nil {
-			singlePoint = *u.singlePoint
-		}
-		return v.VisitSinglePointWithContext(ctx, singlePoint)
-	case "arrowNumeric":
-		if u.arrowNumeric == nil {
-			return fmt.Errorf("field \"arrowNumeric\" is required")
-		}
-		return v.VisitArrowNumericWithContext(ctx, *u.arrowNumeric)
-	case "arrowBucketedNumeric":
-		if u.arrowBucketedNumeric == nil {
-			return fmt.Errorf("field \"arrowBucketedNumeric\" is required")
-		}
-		return v.VisitArrowBucketedNumericWithContext(ctx, *u.arrowBucketedNumeric)
-	case "enum":
-		if u.enum == nil {
-			return fmt.Errorf("field \"enum\" is required")
-		}
-		return v.VisitEnumWithContext(ctx, *u.enum)
-	case "enumPoint":
-		var enumPoint *EnumPoint
-		if u.enumPoint != nil {
-			enumPoint = *u.enumPoint
-		}
-		return v.VisitEnumPointWithContext(ctx, enumPoint)
-	case "bucketedEnum":
-		if u.bucketedEnum == nil {
-			return fmt.Errorf("field \"bucketedEnum\" is required")
-		}
-		return v.VisitBucketedEnumWithContext(ctx, *u.bucketedEnum)
-	case "arrowEnum":
-		if u.arrowEnum == nil {
-			return fmt.Errorf("field \"arrowEnum\" is required")
-		}
-		return v.VisitArrowEnumWithContext(ctx, *u.arrowEnum)
-	case "arrowBucketedEnum":
-		if u.arrowBucketedEnum == nil {
-			return fmt.Errorf("field \"arrowBucketedEnum\" is required")
-		}
-		return v.VisitArrowBucketedEnumWithContext(ctx, *u.arrowBucketedEnum)
-	case "pagedLog":
-		if u.pagedLog == nil {
-			return fmt.Errorf("field \"pagedLog\" is required")
-		}
-		return v.VisitPagedLogWithContext(ctx, *u.pagedLog)
-	case "logPoint":
-		var logPoint *LogPoint
-		if u.logPoint != nil {
-			logPoint = *u.logPoint
-		}
-		return v.VisitLogPointWithContext(ctx, logPoint)
-	case "arrowLog":
-		if u.arrowLog == nil {
-			return fmt.Errorf("field \"arrowLog\" is required")
-		}
-		return v.VisitArrowLogWithContext(ctx, *u.arrowLog)
-	case "cartesian":
-		if u.cartesian == nil {
-			return fmt.Errorf("field \"cartesian\" is required")
-		}
-		return v.VisitCartesianWithContext(ctx, *u.cartesian)
-	case "bucketedCartesian":
-		if u.bucketedCartesian == nil {
-			return fmt.Errorf("field \"bucketedCartesian\" is required")
-		}
-		return v.VisitBucketedCartesianWithContext(ctx, *u.bucketedCartesian)
-	case "bucketedCartesian3d":
-		if u.bucketedCartesian3d == nil {
-			return fmt.Errorf("field \"bucketedCartesian3d\" is required")
-		}
-		return v.VisitBucketedCartesian3dWithContext(ctx, *u.bucketedCartesian3d)
-	case "frequencyDomain":
-		if u.frequencyDomain == nil {
-			return fmt.Errorf("field \"frequencyDomain\" is required")
-		}
-		return v.VisitFrequencyDomainWithContext(ctx, *u.frequencyDomain)
-	case "frequencyDomainV2":
-		if u.frequencyDomainV2 == nil {
-			return fmt.Errorf("field \"frequencyDomainV2\" is required")
-		}
-		return v.VisitFrequencyDomainV2WithContext(ctx, *u.frequencyDomainV2)
-	case "spectrogram":
-		if u.spectrogram == nil {
-			return fmt.Errorf("field \"spectrogram\" is required")
-		}
-		return v.VisitSpectrogramWithContext(ctx, *u.spectrogram)
-	case "bucketedFrequencyDomain":
-		if u.bucketedFrequencyDomain == nil {
-			return fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
-		}
-		return v.VisitBucketedFrequencyDomainWithContext(ctx, *u.bucketedFrequencyDomain)
-	case "numericHistogram":
-		if u.numericHistogram == nil {
-			return fmt.Errorf("field \"numericHistogram\" is required")
-		}
-		return v.VisitNumericHistogramWithContext(ctx, *u.numericHistogram)
-	case "enumHistogram":
-		if u.enumHistogram == nil {
-			return fmt.Errorf("field \"enumHistogram\" is required")
-		}
-		return v.VisitEnumHistogramWithContext(ctx, *u.enumHistogram)
-	case "curveFit":
-		if u.curveFit == nil {
-			return fmt.Errorf("field \"curveFit\" is required")
-		}
-		return v.VisitCurveFitWithContext(ctx, *u.curveFit)
-	case "curveFitV2":
-		if u.curveFitV2 == nil {
-			return fmt.Errorf("field \"curveFitV2\" is required")
-		}
-		return v.VisitCurveFitV2WithContext(ctx, *u.curveFitV2)
-	case "grouped":
-		if u.grouped == nil {
-			return fmt.Errorf("field \"grouped\" is required")
-		}
-		return v.VisitGroupedWithContext(ctx, *u.grouped)
-	case "array":
-		if u.array == nil {
-			return fmt.Errorf("field \"array\" is required")
-		}
-		return v.VisitArrayWithContext(ctx, *u.array)
-	case "bucketedStruct":
-		if u.bucketedStruct == nil {
-			return fmt.Errorf("field \"bucketedStruct\" is required")
-		}
-		return v.VisitBucketedStructWithContext(ctx, *u.bucketedStruct)
-	case "arrowStruct":
-		if u.arrowStruct == nil {
-			return fmt.Errorf("field \"arrowStruct\" is required")
-		}
-		return v.VisitArrowStructWithContext(ctx, *u.arrowStruct)
-	case "fullResolution":
-		if u.fullResolution == nil {
-			return fmt.Errorf("field \"fullResolution\" is required")
-		}
-		return v.VisitFullResolutionWithContext(ctx, *u.fullResolution)
-	case "arrowBucketedMultivariate":
-		if u.arrowBucketedMultivariate == nil {
-			return fmt.Errorf("field \"arrowBucketedMultivariate\" is required")
-		}
-		return v.VisitArrowBucketedMultivariateWithContext(ctx, *u.arrowBucketedMultivariate)
-	case "multivariate":
-		if u.multivariate == nil {
-			return fmt.Errorf("field \"multivariate\" is required")
-		}
-		return v.VisitMultivariateWithContext(ctx, *u.multivariate)
-	}
-}
-
-type ComputeNodeResponseVisitorWithContext interface {
-	VisitRangeWithContext(ctx context.Context, v []Range) error
-	VisitRangesSummaryWithContext(ctx context.Context, v RangesSummary) error
-	VisitRangeValueWithContext(ctx context.Context, v *Range) error
-	VisitNumericWithContext(ctx context.Context, v NumericPlot) error
-	VisitBucketedNumericWithContext(ctx context.Context, v BucketedNumericPlot) error
-	VisitNumericPointWithContext(ctx context.Context, v *NumericPoint) error
-	VisitSinglePointWithContext(ctx context.Context, v *SinglePoint) error
-	VisitArrowNumericWithContext(ctx context.Context, v ArrowPlot) error
-	VisitArrowBucketedNumericWithContext(ctx context.Context, v ArrowPlot) error
-	VisitEnumWithContext(ctx context.Context, v EnumPlot) error
-	VisitEnumPointWithContext(ctx context.Context, v *EnumPoint) error
-	VisitBucketedEnumWithContext(ctx context.Context, v BucketedEnumPlot) error
-	VisitArrowEnumWithContext(ctx context.Context, v ArrowPlot) error
-	VisitArrowBucketedEnumWithContext(ctx context.Context, v ArrowPlot) error
-	VisitPagedLogWithContext(ctx context.Context, v PagedLogPlot) error
-	VisitLogPointWithContext(ctx context.Context, v *LogPoint) error
-	VisitArrowLogWithContext(ctx context.Context, v ArrowPlot) error
-	VisitCartesianWithContext(ctx context.Context, v CartesianPlot) error
-	VisitBucketedCartesianWithContext(ctx context.Context, v BucketedCartesianPlot) error
-	VisitBucketedCartesian3dWithContext(ctx context.Context, v BucketedCartesian3dPlot) error
-	VisitFrequencyDomainWithContext(ctx context.Context, v FrequencyDomainPlot) error
-	VisitFrequencyDomainV2WithContext(ctx context.Context, v FrequencyDomainPlotV2) error
-	VisitSpectrogramWithContext(ctx context.Context, v SpectrogramPlot) error
-	VisitBucketedFrequencyDomainWithContext(ctx context.Context, v BucketedFrequencyDomainPlot) error
-	VisitNumericHistogramWithContext(ctx context.Context, v NumericHistogramPlot) error
-	VisitEnumHistogramWithContext(ctx context.Context, v EnumHistogramPlot) error
-	VisitCurveFitWithContext(ctx context.Context, v CurveFitResult) error
-	VisitCurveFitV2WithContext(ctx context.Context, v CurveFitResultV2) error
-	VisitGroupedWithContext(ctx context.Context, v GroupedComputeNodeResponses) error
-	VisitArrayWithContext(ctx context.Context, v ArrowArrayPlot) error
-	VisitBucketedStructWithContext(ctx context.Context, v ArrowPlot) error
-	VisitArrowStructWithContext(ctx context.Context, v ArrowPlot) error
-	VisitFullResolutionWithContext(ctx context.Context, v ArrowPlot) error
-	VisitArrowBucketedMultivariateWithContext(ctx context.Context, v ArrowPlot) error
-	VisitMultivariateWithContext(ctx context.Context, v BucketedMultivariatePlot) error
-	VisitUnknownWithContext(ctx context.Context, typeName string) error
-}
-
-func NewComputeNodeResponseFromRange(v []Range) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "range", range_: &v}
-}
-
-func NewComputeNodeResponseFromRangesSummary(v RangesSummary) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "rangesSummary", rangesSummary: &v}
-}
-
-func NewComputeNodeResponseFromRangeValue(v *Range) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "rangeValue", rangeValue: &v}
-}
-
-func NewComputeNodeResponseFromNumeric(v NumericPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "numeric", numeric: &v}
-}
-
-func NewComputeNodeResponseFromBucketedNumeric(v BucketedNumericPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "bucketedNumeric", bucketedNumeric: &v}
-}
-
-func NewComputeNodeResponseFromNumericPoint(v *NumericPoint) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "numericPoint", numericPoint: &v}
-}
-
-func NewComputeNodeResponseFromSinglePoint(v *SinglePoint) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "singlePoint", singlePoint: &v}
-}
-
-func NewComputeNodeResponseFromArrowNumeric(v ArrowPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "arrowNumeric", arrowNumeric: &v}
-}
-
-func NewComputeNodeResponseFromArrowBucketedNumeric(v ArrowPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "arrowBucketedNumeric", arrowBucketedNumeric: &v}
-}
-
-func NewComputeNodeResponseFromEnum(v EnumPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "enum", enum: &v}
-}
-
-func NewComputeNodeResponseFromEnumPoint(v *EnumPoint) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "enumPoint", enumPoint: &v}
-}
-
-func NewComputeNodeResponseFromBucketedEnum(v BucketedEnumPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "bucketedEnum", bucketedEnum: &v}
-}
-
-func NewComputeNodeResponseFromArrowEnum(v ArrowPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "arrowEnum", arrowEnum: &v}
-}
-
-func NewComputeNodeResponseFromArrowBucketedEnum(v ArrowPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "arrowBucketedEnum", arrowBucketedEnum: &v}
-}
-
-func NewComputeNodeResponseFromPagedLog(v PagedLogPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "pagedLog", pagedLog: &v}
-}
-
-func NewComputeNodeResponseFromLogPoint(v *LogPoint) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "logPoint", logPoint: &v}
-}
-
-func NewComputeNodeResponseFromArrowLog(v ArrowPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "arrowLog", arrowLog: &v}
-}
-
-func NewComputeNodeResponseFromCartesian(v CartesianPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "cartesian", cartesian: &v}
-}
-
-func NewComputeNodeResponseFromBucketedCartesian(v BucketedCartesianPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "bucketedCartesian", bucketedCartesian: &v}
-}
-
-func NewComputeNodeResponseFromBucketedCartesian3d(v BucketedCartesian3dPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "bucketedCartesian3d", bucketedCartesian3d: &v}
-}
-
-func NewComputeNodeResponseFromFrequencyDomain(v FrequencyDomainPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "frequencyDomain", frequencyDomain: &v}
-}
-
-func NewComputeNodeResponseFromFrequencyDomainV2(v FrequencyDomainPlotV2) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "frequencyDomainV2", frequencyDomainV2: &v}
-}
-
-func NewComputeNodeResponseFromSpectrogram(v SpectrogramPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "spectrogram", spectrogram: &v}
-}
-
-func NewComputeNodeResponseFromBucketedFrequencyDomain(v BucketedFrequencyDomainPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "bucketedFrequencyDomain", bucketedFrequencyDomain: &v}
-}
-
-func NewComputeNodeResponseFromNumericHistogram(v NumericHistogramPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "numericHistogram", numericHistogram: &v}
-}
-
-func NewComputeNodeResponseFromEnumHistogram(v EnumHistogramPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "enumHistogram", enumHistogram: &v}
-}
-
-func NewComputeNodeResponseFromCurveFit(v CurveFitResult) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "curveFit", curveFit: &v}
-}
-
-func NewComputeNodeResponseFromCurveFitV2(v CurveFitResultV2) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "curveFitV2", curveFitV2: &v}
-}
-
-func NewComputeNodeResponseFromGrouped(v GroupedComputeNodeResponses) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "grouped", grouped: &v}
-}
-
-func NewComputeNodeResponseFromArray(v ArrowArrayPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "array", array: &v}
-}
-
-func NewComputeNodeResponseFromBucketedStruct(v ArrowPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "bucketedStruct", bucketedStruct: &v}
-}
-
-func NewComputeNodeResponseFromArrowStruct(v ArrowPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "arrowStruct", arrowStruct: &v}
-}
-
-func NewComputeNodeResponseFromFullResolution(v ArrowPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "fullResolution", fullResolution: &v}
-}
-
-func NewComputeNodeResponseFromArrowBucketedMultivariate(v ArrowPlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "arrowBucketedMultivariate", arrowBucketedMultivariate: &v}
-}
-
-func NewComputeNodeResponseFromMultivariate(v BucketedMultivariatePlot) ComputeNodeResponse {
-	return ComputeNodeResponse{typ: "multivariate", multivariate: &v}
-}
-
-type ComputeNodeResult struct {
-	typ     string
-	success *ComputeNodeResponse
-	error   *ErrorResult
-}
-
-type computeNodeResultDeserializer struct {
-	Type    string               `json:"type"`
-	Success *ComputeNodeResponse `json:"success"`
-	Error   *ErrorResult         `json:"error"`
-}
-
-func (u *computeNodeResultDeserializer) toStruct() ComputeNodeResult {
-	return ComputeNodeResult{typ: u.Type, success: u.Success, error: u.Error}
-}
-
-func (u *ComputeNodeResult) toSerializer() (interface{}, error) {
-	switch u.typ {
-	default:
-		return nil, fmt.Errorf("unknown type %q", u.typ)
-	case "success":
-		if u.success == nil {
-			return nil, fmt.Errorf("field \"success\" is required")
-		}
-		return struct {
-			Type    string              `json:"type"`
-			Success ComputeNodeResponse `json:"success"`
-		}{Type: "success", Success: *u.success}, nil
-	case "error":
-		if u.error == nil {
-			return nil, fmt.Errorf("field \"error\" is required")
-		}
-		return struct {
-			Type  string      `json:"type"`
-			Error ErrorResult `json:"error"`
-		}{Type: "error", Error: *u.error}, nil
-	}
-}
-
-func (u ComputeNodeResult) MarshalJSON() ([]byte, error) {
-	ser, err := u.toSerializer()
-	if err != nil {
-		return nil, err
-	}
-	return safejson.Marshal(ser)
-}
-
-func (u *ComputeNodeResult) UnmarshalJSON(data []byte) error {
-	var deser computeNodeResultDeserializer
-	if err := safejson.Unmarshal(data, &deser); err != nil {
-		return err
-	}
-	*u = deser.toStruct()
-	switch u.typ {
-	case "success":
-		if u.success == nil {
-			return fmt.Errorf("field \"success\" is required")
-		}
-	case "error":
-		if u.error == nil {
-			return fmt.Errorf("field \"error\" is required")
-		}
-	}
-	return nil
-}
-
-func (u ComputeNodeResult) MarshalYAML() (interface{}, error) {
-	jsonBytes, err := safejson.Marshal(u)
-	if err != nil {
-		return nil, err
-	}
-	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
-}
-
-func (u *ComputeNodeResult) UnmarshalYAML(unmarshal func(interface{}) error) error {
-	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
-	if err != nil {
-		return err
-	}
-	return safejson.Unmarshal(jsonBytes, *&u)
-}
-
-func (u *ComputeNodeResult) AcceptFuncs(successFunc func(ComputeNodeResponse) error, errorFunc func(ErrorResult) error, unknownFunc func(string) error) error {
-	switch u.typ {
-	default:
-		if u.typ == "" {
-			return fmt.Errorf("invalid value in ComputeNodeResult type")
-		}
-		return unknownFunc(u.typ)
-	case "success":
-		if u.success == nil {
-			return fmt.Errorf("field \"success\" is required")
-		}
-		return successFunc(*u.success)
-	case "error":
-		if u.error == nil {
-			return fmt.Errorf("field \"error\" is required")
-		}
-		return errorFunc(*u.error)
-	}
-}
-
-func (u *ComputeNodeResult) SuccessNoopSuccess(_ ComputeNodeResponse) error {
-	return nil
-}
-
-func (u *ComputeNodeResult) ErrorNoopSuccess(_ ErrorResult) error {
-	return nil
-}
-
-func (u *ComputeNodeResult) ErrorOnUnknown(typeName string) error {
-	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
-}
-
-func (u *ComputeNodeResult) Accept(v ComputeNodeResultVisitor) error {
-	switch u.typ {
-	default:
-		if u.typ == "" {
-			return fmt.Errorf("invalid value in union type")
-		}
-		return v.VisitUnknown(u.typ)
-	case "success":
-		if u.success == nil {
-			return fmt.Errorf("field \"success\" is required")
-		}
-		return v.VisitSuccess(*u.success)
-	case "error":
-		if u.error == nil {
-			return fmt.Errorf("field \"error\" is required")
-		}
-		return v.VisitError(*u.error)
-	}
-}
-
-type ComputeNodeResultVisitor interface {
-	VisitSuccess(v ComputeNodeResponse) error
-	VisitError(v ErrorResult) error
-	VisitUnknown(typeName string) error
-}
-
-func (u *ComputeNodeResult) AcceptWithContext(ctx context.Context, v ComputeNodeResultVisitorWithContext) error {
-	switch u.typ {
-	default:
-		if u.typ == "" {
-			return fmt.Errorf("invalid value in union type")
-		}
-		return v.VisitUnknownWithContext(ctx, u.typ)
-	case "success":
-		if u.success == nil {
-			return fmt.Errorf("field \"success\" is required")
-		}
-		return v.VisitSuccessWithContext(ctx, *u.success)
-	case "error":
-		if u.error == nil {
-			return fmt.Errorf("field \"error\" is required")
-		}
-		return v.VisitErrorWithContext(ctx, *u.error)
-	}
-}
-
-type ComputeNodeResultVisitorWithContext interface {
-	VisitSuccessWithContext(ctx context.Context, v ComputeNodeResponse) error
-	VisitErrorWithContext(ctx context.Context, v ErrorResult) error
-	VisitUnknownWithContext(ctx context.Context, typeName string) error
-}
-
-func NewComputeNodeResultFromSuccess(v ComputeNodeResponse) ComputeNodeResult {
-	return ComputeNodeResult{typ: "success", success: &v}
-}
-
-func NewComputeNodeResultFromError(v ErrorResult) ComputeNodeResult {
-	return ComputeNodeResult{typ: "error", error: &v}
-}
-
 type ComputeUnitResult struct {
 	typ          string
 	single       *UnitResult
@@ -6619,16 +4979,18 @@ type GroupByTimestamp struct {
 	typ     string
 	current *api.Empty
 	every   *Duration
+	window  *api.Empty
 }
 
 type groupByTimestampDeserializer struct {
 	Type    string     `json:"type"`
 	Current *api.Empty `json:"current"`
 	Every   *Duration  `json:"every"`
+	Window  *api.Empty `json:"window"`
 }
 
 func (u *groupByTimestampDeserializer) toStruct() GroupByTimestamp {
-	return GroupByTimestamp{typ: u.Type, current: u.Current, every: u.Every}
+	return GroupByTimestamp{typ: u.Type, current: u.Current, every: u.Every, window: u.Window}
 }
 
 func (u *GroupByTimestamp) toSerializer() (interface{}, error) {
@@ -6651,6 +5013,14 @@ func (u *GroupByTimestamp) toSerializer() (interface{}, error) {
 			Type  string   `json:"type"`
 			Every Duration `json:"every"`
 		}{Type: "every", Every: *u.every}, nil
+	case "window":
+		if u.window == nil {
+			return nil, fmt.Errorf("field \"window\" is required")
+		}
+		return struct {
+			Type   string    `json:"type"`
+			Window api.Empty `json:"window"`
+		}{Type: "window", Window: *u.window}, nil
 	}
 }
 
@@ -6677,6 +5047,10 @@ func (u *GroupByTimestamp) UnmarshalJSON(data []byte) error {
 		if u.every == nil {
 			return fmt.Errorf("field \"every\" is required")
 		}
+	case "window":
+		if u.window == nil {
+			return fmt.Errorf("field \"window\" is required")
+		}
 	}
 	return nil
 }
@@ -6697,7 +5071,7 @@ func (u *GroupByTimestamp) UnmarshalYAML(unmarshal func(interface{}) error) erro
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *GroupByTimestamp) AcceptFuncs(currentFunc func(api.Empty) error, everyFunc func(Duration) error, unknownFunc func(string) error) error {
+func (u *GroupByTimestamp) AcceptFuncs(currentFunc func(api.Empty) error, everyFunc func(Duration) error, windowFunc func(api.Empty) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -6714,6 +5088,11 @@ func (u *GroupByTimestamp) AcceptFuncs(currentFunc func(api.Empty) error, everyF
 			return fmt.Errorf("field \"every\" is required")
 		}
 		return everyFunc(*u.every)
+	case "window":
+		if u.window == nil {
+			return fmt.Errorf("field \"window\" is required")
+		}
+		return windowFunc(*u.window)
 	}
 }
 
@@ -6722,6 +5101,10 @@ func (u *GroupByTimestamp) CurrentNoopSuccess(_ api.Empty) error {
 }
 
 func (u *GroupByTimestamp) EveryNoopSuccess(_ Duration) error {
+	return nil
+}
+
+func (u *GroupByTimestamp) WindowNoopSuccess(_ api.Empty) error {
 	return nil
 }
 
@@ -6746,12 +5129,18 @@ func (u *GroupByTimestamp) Accept(v GroupByTimestampVisitor) error {
 			return fmt.Errorf("field \"every\" is required")
 		}
 		return v.VisitEvery(*u.every)
+	case "window":
+		if u.window == nil {
+			return fmt.Errorf("field \"window\" is required")
+		}
+		return v.VisitWindow(*u.window)
 	}
 }
 
 type GroupByTimestampVisitor interface {
 	VisitCurrent(v api.Empty) error
 	VisitEvery(v Duration) error
+	VisitWindow(v api.Empty) error
 	VisitUnknown(typeName string) error
 }
 
@@ -6772,12 +5161,18 @@ func (u *GroupByTimestamp) AcceptWithContext(ctx context.Context, v GroupByTimes
 			return fmt.Errorf("field \"every\" is required")
 		}
 		return v.VisitEveryWithContext(ctx, *u.every)
+	case "window":
+		if u.window == nil {
+			return fmt.Errorf("field \"window\" is required")
+		}
+		return v.VisitWindowWithContext(ctx, *u.window)
 	}
 }
 
 type GroupByTimestampVisitorWithContext interface {
 	VisitCurrentWithContext(ctx context.Context, v api.Empty) error
 	VisitEveryWithContext(ctx context.Context, v Duration) error
+	VisitWindowWithContext(ctx context.Context, v api.Empty) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -6787,6 +5182,10 @@ func NewGroupByTimestampFromCurrent(v api.Empty) GroupByTimestamp {
 
 func NewGroupByTimestampFromEvery(v Duration) GroupByTimestamp {
 	return GroupByTimestamp{typ: "every", every: &v}
+}
+
+func NewGroupByTimestampFromWindow(v api.Empty) GroupByTimestamp {
+	return GroupByTimestamp{typ: "window", window: &v}
 }
 
 type Grouping struct {
@@ -8751,6 +7150,142 @@ func NewNumericResampleInterpolationConfigurationFromConstantResampleInterpolati
 	return NumericResampleInterpolationConfiguration{typ: "constantResampleInterpolationConfiguration", constantResampleInterpolationConfiguration: &v}
 }
 
+// A table whose columns hold numbers, such as the points of a lookup table.
+type NumericTable struct {
+	typ       string
+	driveFile *DriveFileTable
+}
+
+type numericTableDeserializer struct {
+	Type      string          `json:"type"`
+	DriveFile *DriveFileTable `json:"driveFile"`
+}
+
+func (u *numericTableDeserializer) toStruct() NumericTable {
+	return NumericTable{typ: u.Type, driveFile: u.DriveFile}
+}
+
+func (u *NumericTable) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "driveFile":
+		if u.driveFile == nil {
+			return nil, fmt.Errorf("field \"driveFile\" is required")
+		}
+		return struct {
+			Type      string         `json:"type"`
+			DriveFile DriveFileTable `json:"driveFile"`
+		}{Type: "driveFile", DriveFile: *u.driveFile}, nil
+	}
+}
+
+func (u NumericTable) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *NumericTable) UnmarshalJSON(data []byte) error {
+	var deser numericTableDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "driveFile":
+		if u.driveFile == nil {
+			return fmt.Errorf("field \"driveFile\" is required")
+		}
+	}
+	return nil
+}
+
+func (u NumericTable) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *NumericTable) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *NumericTable) AcceptFuncs(driveFileFunc func(DriveFileTable) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in NumericTable type")
+		}
+		return unknownFunc(u.typ)
+	case "driveFile":
+		if u.driveFile == nil {
+			return fmt.Errorf("field \"driveFile\" is required")
+		}
+		return driveFileFunc(*u.driveFile)
+	}
+}
+
+func (u *NumericTable) DriveFileNoopSuccess(_ DriveFileTable) error {
+	return nil
+}
+
+func (u *NumericTable) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *NumericTable) Accept(v NumericTableVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "driveFile":
+		if u.driveFile == nil {
+			return fmt.Errorf("field \"driveFile\" is required")
+		}
+		return v.VisitDriveFile(*u.driveFile)
+	}
+}
+
+type NumericTableVisitor interface {
+	VisitDriveFile(v DriveFileTable) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *NumericTable) AcceptWithContext(ctx context.Context, v NumericTableVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "driveFile":
+		if u.driveFile == nil {
+			return fmt.Errorf("field \"driveFile\" is required")
+		}
+		return v.VisitDriveFileWithContext(ctx, *u.driveFile)
+	}
+}
+
+type NumericTableVisitorWithContext interface {
+	VisitDriveFileWithContext(ctx context.Context, v DriveFileTable) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewNumericTableFromDriveFile(v DriveFileTable) NumericTable {
+	return NumericTable{typ: "driveFile", driveFile: &v}
+}
+
 type OutputRangeStart struct {
 	typ                         string
 	firstPointMatchingCondition *FirstPointMatchingCondition
@@ -9601,6 +8136,186 @@ func NewRangeAggregationOperationFromCount(v Count) RangeAggregationOperation {
 
 func NewRangeAggregationOperationFromAll(v api.Empty) RangeAggregationOperation {
 	return RangeAggregationOperation{typ: "all", all: &v}
+}
+
+/*
+Each aggregation uses the same operators as aggregateUnderRanges. UDFs are unsupported.
+A confidence interval component uses margin = zScore * population standard deviation /
+sqrt(count - 1). Bounds are average minus or plus the margin. All components are NaN
+for a single sample.
+*/
+type RangeStatistic struct {
+	typ                string
+	aggregation        *NumericAggregationOperator
+	confidenceInterval *ConfidenceInterval
+}
+
+type rangeStatisticDeserializer struct {
+	Type               string                      `json:"type"`
+	Aggregation        *NumericAggregationOperator `json:"aggregation"`
+	ConfidenceInterval *ConfidenceInterval         `json:"confidenceInterval"`
+}
+
+func (u *rangeStatisticDeserializer) toStruct() RangeStatistic {
+	return RangeStatistic{typ: u.Type, aggregation: u.Aggregation, confidenceInterval: u.ConfidenceInterval}
+}
+
+func (u *RangeStatistic) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "aggregation":
+		if u.aggregation == nil {
+			return nil, fmt.Errorf("field \"aggregation\" is required")
+		}
+		return struct {
+			Type        string                     `json:"type"`
+			Aggregation NumericAggregationOperator `json:"aggregation"`
+		}{Type: "aggregation", Aggregation: *u.aggregation}, nil
+	case "confidenceInterval":
+		if u.confidenceInterval == nil {
+			return nil, fmt.Errorf("field \"confidenceInterval\" is required")
+		}
+		return struct {
+			Type               string             `json:"type"`
+			ConfidenceInterval ConfidenceInterval `json:"confidenceInterval"`
+		}{Type: "confidenceInterval", ConfidenceInterval: *u.confidenceInterval}, nil
+	}
+}
+
+func (u RangeStatistic) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *RangeStatistic) UnmarshalJSON(data []byte) error {
+	var deser rangeStatisticDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "aggregation":
+		if u.aggregation == nil {
+			return fmt.Errorf("field \"aggregation\" is required")
+		}
+	case "confidenceInterval":
+		if u.confidenceInterval == nil {
+			return fmt.Errorf("field \"confidenceInterval\" is required")
+		}
+	}
+	return nil
+}
+
+func (u RangeStatistic) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *RangeStatistic) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *RangeStatistic) AcceptFuncs(aggregationFunc func(NumericAggregationOperator) error, confidenceIntervalFunc func(ConfidenceInterval) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in RangeStatistic type")
+		}
+		return unknownFunc(u.typ)
+	case "aggregation":
+		if u.aggregation == nil {
+			return fmt.Errorf("field \"aggregation\" is required")
+		}
+		return aggregationFunc(*u.aggregation)
+	case "confidenceInterval":
+		if u.confidenceInterval == nil {
+			return fmt.Errorf("field \"confidenceInterval\" is required")
+		}
+		return confidenceIntervalFunc(*u.confidenceInterval)
+	}
+}
+
+func (u *RangeStatistic) AggregationNoopSuccess(_ NumericAggregationOperator) error {
+	return nil
+}
+
+func (u *RangeStatistic) ConfidenceIntervalNoopSuccess(_ ConfidenceInterval) error {
+	return nil
+}
+
+func (u *RangeStatistic) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *RangeStatistic) Accept(v RangeStatisticVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "aggregation":
+		if u.aggregation == nil {
+			return fmt.Errorf("field \"aggregation\" is required")
+		}
+		return v.VisitAggregation(*u.aggregation)
+	case "confidenceInterval":
+		if u.confidenceInterval == nil {
+			return fmt.Errorf("field \"confidenceInterval\" is required")
+		}
+		return v.VisitConfidenceInterval(*u.confidenceInterval)
+	}
+}
+
+type RangeStatisticVisitor interface {
+	VisitAggregation(v NumericAggregationOperator) error
+	VisitConfidenceInterval(v ConfidenceInterval) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *RangeStatistic) AcceptWithContext(ctx context.Context, v RangeStatisticVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "aggregation":
+		if u.aggregation == nil {
+			return fmt.Errorf("field \"aggregation\" is required")
+		}
+		return v.VisitAggregationWithContext(ctx, *u.aggregation)
+	case "confidenceInterval":
+		if u.confidenceInterval == nil {
+			return fmt.Errorf("field \"confidenceInterval\" is required")
+		}
+		return v.VisitConfidenceIntervalWithContext(ctx, *u.confidenceInterval)
+	}
+}
+
+type RangeStatisticVisitorWithContext interface {
+	VisitAggregationWithContext(ctx context.Context, v NumericAggregationOperator) error
+	VisitConfidenceIntervalWithContext(ctx context.Context, v ConfidenceInterval) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewRangeStatisticFromAggregation(v NumericAggregationOperator) RangeStatistic {
+	return RangeStatistic{typ: "aggregation", aggregation: &v}
+}
+
+func NewRangeStatisticFromConfidenceInterval(v ConfidenceInterval) RangeStatistic {
+	return RangeStatistic{typ: "confidenceInterval", confidenceInterval: &v}
 }
 
 // A dimension contributing a tag key-value pair per range interval.
@@ -12446,6 +11161,181 @@ func NewThresholdRangesComparisonFromEq(v ThresholdRangesEqualityComparison) Thr
 
 func NewThresholdRangesComparisonFromNe(v ThresholdRangesEqualityComparison) ThresholdRangesComparison {
 	return ThresholdRangesComparison{typ: "ne", ne: &v}
+}
+
+// A series in the TIME_FREQUENCY domain: each point has a timestamp, a frequency, in Hz and a value.
+type TimeFrequencySeries struct {
+	typ    string
+	raw    *Reference
+	filter *TimeFrequencyFilterSeries
+}
+
+type timeFrequencySeriesDeserializer struct {
+	Type   string                     `json:"type"`
+	Raw    *Reference                 `json:"raw"`
+	Filter *TimeFrequencyFilterSeries `json:"filter"`
+}
+
+func (u *timeFrequencySeriesDeserializer) toStruct() TimeFrequencySeries {
+	return TimeFrequencySeries{typ: u.Type, raw: u.Raw, filter: u.Filter}
+}
+
+func (u *TimeFrequencySeries) toSerializer() (interface{}, error) {
+	switch u.typ {
+	default:
+		return nil, fmt.Errorf("unknown type %q", u.typ)
+	case "raw":
+		if u.raw == nil {
+			return nil, fmt.Errorf("field \"raw\" is required")
+		}
+		return struct {
+			Type string    `json:"type"`
+			Raw  Reference `json:"raw"`
+		}{Type: "raw", Raw: *u.raw}, nil
+	case "filter":
+		if u.filter == nil {
+			return nil, fmt.Errorf("field \"filter\" is required")
+		}
+		return struct {
+			Type   string                    `json:"type"`
+			Filter TimeFrequencyFilterSeries `json:"filter"`
+		}{Type: "filter", Filter: *u.filter}, nil
+	}
+}
+
+func (u TimeFrequencySeries) MarshalJSON() ([]byte, error) {
+	ser, err := u.toSerializer()
+	if err != nil {
+		return nil, err
+	}
+	return safejson.Marshal(ser)
+}
+
+func (u *TimeFrequencySeries) UnmarshalJSON(data []byte) error {
+	var deser timeFrequencySeriesDeserializer
+	if err := safejson.Unmarshal(data, &deser); err != nil {
+		return err
+	}
+	*u = deser.toStruct()
+	switch u.typ {
+	case "raw":
+		if u.raw == nil {
+			return fmt.Errorf("field \"raw\" is required")
+		}
+	case "filter":
+		if u.filter == nil {
+			return fmt.Errorf("field \"filter\" is required")
+		}
+	}
+	return nil
+}
+
+func (u TimeFrequencySeries) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(u)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (u *TimeFrequencySeries) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&u)
+}
+
+func (u *TimeFrequencySeries) AcceptFuncs(rawFunc func(Reference) error, filterFunc func(TimeFrequencyFilterSeries) error, unknownFunc func(string) error) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in TimeFrequencySeries type")
+		}
+		return unknownFunc(u.typ)
+	case "raw":
+		if u.raw == nil {
+			return fmt.Errorf("field \"raw\" is required")
+		}
+		return rawFunc(*u.raw)
+	case "filter":
+		if u.filter == nil {
+			return fmt.Errorf("field \"filter\" is required")
+		}
+		return filterFunc(*u.filter)
+	}
+}
+
+func (u *TimeFrequencySeries) RawNoopSuccess(_ Reference) error {
+	return nil
+}
+
+func (u *TimeFrequencySeries) FilterNoopSuccess(_ TimeFrequencyFilterSeries) error {
+	return nil
+}
+
+func (u *TimeFrequencySeries) ErrorOnUnknown(typeName string) error {
+	return fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+func (u *TimeFrequencySeries) Accept(v TimeFrequencySeriesVisitor) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(u.typ)
+	case "raw":
+		if u.raw == nil {
+			return fmt.Errorf("field \"raw\" is required")
+		}
+		return v.VisitRaw(*u.raw)
+	case "filter":
+		if u.filter == nil {
+			return fmt.Errorf("field \"filter\" is required")
+		}
+		return v.VisitFilter(*u.filter)
+	}
+}
+
+type TimeFrequencySeriesVisitor interface {
+	VisitRaw(v Reference) error
+	VisitFilter(v TimeFrequencyFilterSeries) error
+	VisitUnknown(typeName string) error
+}
+
+func (u *TimeFrequencySeries) AcceptWithContext(ctx context.Context, v TimeFrequencySeriesVisitorWithContext) error {
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknownWithContext(ctx, u.typ)
+	case "raw":
+		if u.raw == nil {
+			return fmt.Errorf("field \"raw\" is required")
+		}
+		return v.VisitRawWithContext(ctx, *u.raw)
+	case "filter":
+		if u.filter == nil {
+			return fmt.Errorf("field \"filter\" is required")
+		}
+		return v.VisitFilterWithContext(ctx, *u.filter)
+	}
+}
+
+type TimeFrequencySeriesVisitorWithContext interface {
+	VisitRawWithContext(ctx context.Context, v Reference) error
+	VisitFilterWithContext(ctx context.Context, v TimeFrequencyFilterSeries) error
+	VisitUnknownWithContext(ctx context.Context, typeName string) error
+}
+
+func NewTimeFrequencySeriesFromRaw(v Reference) TimeFrequencySeries {
+	return TimeFrequencySeries{typ: "raw", raw: &v}
+}
+
+func NewTimeFrequencySeriesFromFilter(v TimeFrequencyFilterSeries) TimeFrequencySeries {
+	return TimeFrequencySeries{typ: "filter", filter: &v}
 }
 
 // A timestamp constant that can be a literal value or a named variable reference.

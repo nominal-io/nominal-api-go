@@ -9,6 +9,7 @@ import (
 	"fmt"
 
 	"github.com/nominal-io/nominal-api-go/scout/compute/api"
+	"github.com/nominal-io/nominal-api-go/scout/compute/api1"
 )
 
 type ClientMessageWithT[T any] ClientMessage
@@ -231,7 +232,7 @@ func (u *ComputeNodeAppendResponseWithT[T]) Accept(ctx context.Context, v Comput
 	}
 }
 
-func (u *ComputeNodeAppendResponseWithT[T]) AcceptFuncs(range_Func func([]api.Range) (T, error), enumPointFunc func(*api.EnumPoint) (T, error), numericPointFunc func(*api.NumericPoint) (T, error), singlePointFunc func(*api.SinglePoint) (T, error), logPointFunc func(*api.LogPoint) (T, error), rangeValueFunc func(*api.Range) (T, error), numericFunc func(api.NumericPlot) (T, error), enumFunc func(api.EnumPlot) (T, error), logFunc func(api.LogPlot) (T, error), bucketedNumericFunc func(api.BucketedNumericPlot) (T, error), bucketedEnumFunc func(api.BucketedEnumPlot) (T, error), multivariateFunc func(api.BucketedMultivariatePlot) (T, error), arrowNumericFunc func(api.ArrowPlot) (T, error), arrowEnumFunc func(api.ArrowPlot) (T, error), arrowBucketedNumericFunc func(api.ArrowPlot) (T, error), arrowBucketedEnumFunc func(api.ArrowPlot) (T, error), arrowBucketedMultivariateFunc func(api.ArrowPlot) (T, error), arrowBucketedStructFunc func(api.ArrowPlot) (T, error), arrowStructFunc func(api.ArrowPlot) (T, error), arrowLogFunc func(api.ArrowPlot) (T, error), groupedFunc func(GroupedComputeNodeAppendResponses) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *ComputeNodeAppendResponseWithT[T]) AcceptFuncs(range_Func func([]api.Range) (T, error), enumPointFunc func(*api.EnumPoint) (T, error), numericPointFunc func(*api.NumericPoint) (T, error), singlePointFunc func(*api.SinglePoint) (T, error), logPointFunc func(*api.LogPoint) (T, error), rangeValueFunc func(*api.Range) (T, error), numericFunc func(api.NumericPlot) (T, error), enumFunc func(api.EnumPlot) (T, error), logFunc func(api.LogPlot) (T, error), bucketedNumericFunc func(api.BucketedNumericPlot) (T, error), bucketedEnumFunc func(api.BucketedEnumPlot) (T, error), multivariateFunc func(api.BucketedMultivariatePlot) (T, error), arrowNumericFunc func(api1.ArrowPlot) (T, error), arrowEnumFunc func(api1.ArrowPlot) (T, error), arrowBucketedNumericFunc func(api1.ArrowPlot) (T, error), arrowBucketedEnumFunc func(api1.ArrowPlot) (T, error), arrowBucketedMultivariateFunc func(api1.ArrowPlot) (T, error), arrowBucketedStructFunc func(api1.ArrowPlot) (T, error), arrowStructFunc func(api1.ArrowPlot) (T, error), arrowLogFunc func(api1.ArrowPlot) (T, error), groupedFunc func(GroupedComputeNodeAppendResponses) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -412,42 +413,42 @@ func (u *ComputeNodeAppendResponseWithT[T]) MultivariateNoopSuccess(api.Bucketed
 	return result, nil
 }
 
-func (u *ComputeNodeAppendResponseWithT[T]) ArrowNumericNoopSuccess(api.ArrowPlot) (T, error) {
+func (u *ComputeNodeAppendResponseWithT[T]) ArrowNumericNoopSuccess(api1.ArrowPlot) (T, error) {
 	var result T
 	return result, nil
 }
 
-func (u *ComputeNodeAppendResponseWithT[T]) ArrowEnumNoopSuccess(api.ArrowPlot) (T, error) {
+func (u *ComputeNodeAppendResponseWithT[T]) ArrowEnumNoopSuccess(api1.ArrowPlot) (T, error) {
 	var result T
 	return result, nil
 }
 
-func (u *ComputeNodeAppendResponseWithT[T]) ArrowBucketedNumericNoopSuccess(api.ArrowPlot) (T, error) {
+func (u *ComputeNodeAppendResponseWithT[T]) ArrowBucketedNumericNoopSuccess(api1.ArrowPlot) (T, error) {
 	var result T
 	return result, nil
 }
 
-func (u *ComputeNodeAppendResponseWithT[T]) ArrowBucketedEnumNoopSuccess(api.ArrowPlot) (T, error) {
+func (u *ComputeNodeAppendResponseWithT[T]) ArrowBucketedEnumNoopSuccess(api1.ArrowPlot) (T, error) {
 	var result T
 	return result, nil
 }
 
-func (u *ComputeNodeAppendResponseWithT[T]) ArrowBucketedMultivariateNoopSuccess(api.ArrowPlot) (T, error) {
+func (u *ComputeNodeAppendResponseWithT[T]) ArrowBucketedMultivariateNoopSuccess(api1.ArrowPlot) (T, error) {
 	var result T
 	return result, nil
 }
 
-func (u *ComputeNodeAppendResponseWithT[T]) ArrowBucketedStructNoopSuccess(api.ArrowPlot) (T, error) {
+func (u *ComputeNodeAppendResponseWithT[T]) ArrowBucketedStructNoopSuccess(api1.ArrowPlot) (T, error) {
 	var result T
 	return result, nil
 }
 
-func (u *ComputeNodeAppendResponseWithT[T]) ArrowStructNoopSuccess(api.ArrowPlot) (T, error) {
+func (u *ComputeNodeAppendResponseWithT[T]) ArrowStructNoopSuccess(api1.ArrowPlot) (T, error) {
 	var result T
 	return result, nil
 }
 
-func (u *ComputeNodeAppendResponseWithT[T]) ArrowLogNoopSuccess(api.ArrowPlot) (T, error) {
+func (u *ComputeNodeAppendResponseWithT[T]) ArrowLogNoopSuccess(api1.ArrowPlot) (T, error) {
 	var result T
 	return result, nil
 }
@@ -475,14 +476,14 @@ type ComputeNodeAppendResponseVisitorWithT[T any] interface {
 	VisitBucketedNumeric(ctx context.Context, v api.BucketedNumericPlot) (T, error)
 	VisitBucketedEnum(ctx context.Context, v api.BucketedEnumPlot) (T, error)
 	VisitMultivariate(ctx context.Context, v api.BucketedMultivariatePlot) (T, error)
-	VisitArrowNumeric(ctx context.Context, v api.ArrowPlot) (T, error)
-	VisitArrowEnum(ctx context.Context, v api.ArrowPlot) (T, error)
-	VisitArrowBucketedNumeric(ctx context.Context, v api.ArrowPlot) (T, error)
-	VisitArrowBucketedEnum(ctx context.Context, v api.ArrowPlot) (T, error)
-	VisitArrowBucketedMultivariate(ctx context.Context, v api.ArrowPlot) (T, error)
-	VisitArrowBucketedStruct(ctx context.Context, v api.ArrowPlot) (T, error)
-	VisitArrowStruct(ctx context.Context, v api.ArrowPlot) (T, error)
-	VisitArrowLog(ctx context.Context, v api.ArrowPlot) (T, error)
+	VisitArrowNumeric(ctx context.Context, v api1.ArrowPlot) (T, error)
+	VisitArrowEnum(ctx context.Context, v api1.ArrowPlot) (T, error)
+	VisitArrowBucketedNumeric(ctx context.Context, v api1.ArrowPlot) (T, error)
+	VisitArrowBucketedEnum(ctx context.Context, v api1.ArrowPlot) (T, error)
+	VisitArrowBucketedMultivariate(ctx context.Context, v api1.ArrowPlot) (T, error)
+	VisitArrowBucketedStruct(ctx context.Context, v api1.ArrowPlot) (T, error)
+	VisitArrowStruct(ctx context.Context, v api1.ArrowPlot) (T, error)
+	VisitArrowLog(ctx context.Context, v api1.ArrowPlot) (T, error)
 	VisitGrouped(ctx context.Context, v GroupedComputeNodeAppendResponses) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }

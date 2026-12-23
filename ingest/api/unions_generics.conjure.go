@@ -405,6 +405,119 @@ type DeprecatedNewDataSourceVisitorWithT[T any] interface {
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
+type FileExtractionParameterTypeWithT[T any] FileExtractionParameterType
+
+func (u *FileExtractionParameterTypeWithT[T]) Accept(ctx context.Context, v FileExtractionParameterTypeVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "string":
+		if u.string == nil {
+			return result, fmt.Errorf("field \"string\" is required")
+		}
+		return v.VisitString(ctx, *u.string)
+	case "boolean":
+		if u.boolean == nil {
+			return result, fmt.Errorf("field \"boolean\" is required")
+		}
+		return v.VisitBoolean(ctx, *u.boolean)
+	case "integer":
+		if u.integer == nil {
+			return result, fmt.Errorf("field \"integer\" is required")
+		}
+		return v.VisitInteger(ctx, *u.integer)
+	case "double":
+		if u.double == nil {
+			return result, fmt.Errorf("field \"double\" is required")
+		}
+		return v.VisitDouble(ctx, *u.double)
+	case "enum":
+		if u.enum == nil {
+			return result, fmt.Errorf("field \"enum\" is required")
+		}
+		return v.VisitEnum(ctx, *u.enum)
+	}
+}
+
+func (u *FileExtractionParameterTypeWithT[T]) AcceptFuncs(stringFunc func(StringParameterType) (T, error), booleanFunc func(BooleanParameterType) (T, error), integerFunc func(IntegerParameterType) (T, error), doubleFunc func(DoubleParameterType) (T, error), enumFunc func(EnumParameterType) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "string":
+		if u.string == nil {
+			return result, fmt.Errorf("field \"string\" is required")
+		}
+		return stringFunc(*u.string)
+	case "boolean":
+		if u.boolean == nil {
+			return result, fmt.Errorf("field \"boolean\" is required")
+		}
+		return booleanFunc(*u.boolean)
+	case "integer":
+		if u.integer == nil {
+			return result, fmt.Errorf("field \"integer\" is required")
+		}
+		return integerFunc(*u.integer)
+	case "double":
+		if u.double == nil {
+			return result, fmt.Errorf("field \"double\" is required")
+		}
+		return doubleFunc(*u.double)
+	case "enum":
+		if u.enum == nil {
+			return result, fmt.Errorf("field \"enum\" is required")
+		}
+		return enumFunc(*u.enum)
+	}
+}
+
+func (u *FileExtractionParameterTypeWithT[T]) StringNoopSuccess(StringParameterType) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *FileExtractionParameterTypeWithT[T]) BooleanNoopSuccess(BooleanParameterType) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *FileExtractionParameterTypeWithT[T]) IntegerNoopSuccess(IntegerParameterType) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *FileExtractionParameterTypeWithT[T]) DoubleNoopSuccess(DoubleParameterType) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *FileExtractionParameterTypeWithT[T]) EnumNoopSuccess(EnumParameterType) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *FileExtractionParameterTypeWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type FileExtractionParameterTypeVisitorWithT[T any] interface {
+	VisitString(ctx context.Context, v StringParameterType) (T, error)
+	VisitBoolean(ctx context.Context, v BooleanParameterType) (T, error)
+	VisitInteger(ctx context.Context, v IntegerParameterType) (T, error)
+	VisitDouble(ctx context.Context, v DoubleParameterType) (T, error)
+	VisitEnum(ctx context.Context, v EnumParameterType) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
 type FileFilterWithT[T any] FileFilter
 
 func (u *FileFilterWithT[T]) Accept(ctx context.Context, v FileFilterVisitorWithT[T]) (T, error) {
@@ -790,10 +903,15 @@ func (u *IngestJobSearchFilterWithT[T]) Accept(ctx context.Context, v IngestJobS
 			return result, fmt.Errorf("field \"triggeringIngestRuleRids\" is required")
 		}
 		return v.VisitTriggeringIngestRuleRids(ctx, *u.triggeringIngestRuleRids)
+	case "fileRevisionRids":
+		if u.fileRevisionRids == nil {
+			return result, fmt.Errorf("field \"fileRevisionRids\" is required")
+		}
+		return v.VisitFileRevisionRids(ctx, *u.fileRevisionRids)
 	}
 }
 
-func (u *IngestJobSearchFilterWithT[T]) AcceptFuncs(datasetRidsFunc func([]rids.DatasetRid) (T, error), createdByRidsFunc func([]api.UserRid) (T, error), statusesFunc func([]IngestJobStatus) (T, error), searchTextFunc func(string) (T, error), startTimeRangeFunc func(IngestJobStartTimeRange) (T, error), andFunc func([]IngestJobSearchFilter) (T, error), orFunc func([]IngestJobSearchFilter) (T, error), notFunc func(IngestJobSearchFilter) (T, error), workspaceFunc func(rids.WorkspaceRid) (T, error), triggeringIngestRuleRidsFunc func([]rids.DriveIngestRuleRid) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *IngestJobSearchFilterWithT[T]) AcceptFuncs(datasetRidsFunc func([]rids.DatasetRid) (T, error), createdByRidsFunc func([]api.UserRid) (T, error), statusesFunc func([]IngestJobStatus) (T, error), searchTextFunc func(string) (T, error), startTimeRangeFunc func(IngestJobStartTimeRange) (T, error), andFunc func([]IngestJobSearchFilter) (T, error), orFunc func([]IngestJobSearchFilter) (T, error), notFunc func(IngestJobSearchFilter) (T, error), workspaceFunc func(rids.WorkspaceRid) (T, error), triggeringIngestRuleRidsFunc func([]rids.DriveIngestRuleRid) (T, error), fileRevisionRidsFunc func([]rids.DriveFileRevisionRid) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -851,6 +969,11 @@ func (u *IngestJobSearchFilterWithT[T]) AcceptFuncs(datasetRidsFunc func([]rids.
 			return result, fmt.Errorf("field \"triggeringIngestRuleRids\" is required")
 		}
 		return triggeringIngestRuleRidsFunc(*u.triggeringIngestRuleRids)
+	case "fileRevisionRids":
+		if u.fileRevisionRids == nil {
+			return result, fmt.Errorf("field \"fileRevisionRids\" is required")
+		}
+		return fileRevisionRidsFunc(*u.fileRevisionRids)
 	}
 }
 
@@ -904,6 +1027,11 @@ func (u *IngestJobSearchFilterWithT[T]) TriggeringIngestRuleRidsNoopSuccess([]ri
 	return result, nil
 }
 
+func (u *IngestJobSearchFilterWithT[T]) FileRevisionRidsNoopSuccess([]rids.DriveFileRevisionRid) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *IngestJobSearchFilterWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -920,6 +1048,7 @@ type IngestJobSearchFilterVisitorWithT[T any] interface {
 	VisitNot(ctx context.Context, v IngestJobSearchFilter) (T, error)
 	VisitWorkspace(ctx context.Context, v rids.WorkspaceRid) (T, error)
 	VisitTriggeringIngestRuleRids(ctx context.Context, v []rids.DriveIngestRuleRid) (T, error)
+	VisitFileRevisionRids(ctx context.Context, v []rids.DriveFileRevisionRid) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
