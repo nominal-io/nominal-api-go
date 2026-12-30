@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/nominal-io/nominal-api-go/scout/compute/api"
+	"github.com/nominal-io/nominal-api-go/scout/compute/api1"
 	"github.com/palantir/pkg/safejson"
 	"github.com/palantir/pkg/safeyaml"
 )
@@ -285,14 +286,14 @@ type ComputeNodeAppendResponse struct {
 	bucketedNumeric           *api.BucketedNumericPlot
 	bucketedEnum              *api.BucketedEnumPlot
 	multivariate              *api.BucketedMultivariatePlot
-	arrowNumeric              *api.ArrowPlot
-	arrowEnum                 *api.ArrowPlot
-	arrowBucketedNumeric      *api.ArrowPlot
-	arrowBucketedEnum         *api.ArrowPlot
-	arrowBucketedMultivariate *api.ArrowPlot
-	arrowBucketedStruct       *api.ArrowPlot
-	arrowStruct               *api.ArrowPlot
-	arrowLog                  *api.ArrowPlot
+	arrowNumeric              *api1.ArrowPlot
+	arrowEnum                 *api1.ArrowPlot
+	arrowBucketedNumeric      *api1.ArrowPlot
+	arrowBucketedEnum         *api1.ArrowPlot
+	arrowBucketedMultivariate *api1.ArrowPlot
+	arrowBucketedStruct       *api1.ArrowPlot
+	arrowStruct               *api1.ArrowPlot
+	arrowLog                  *api1.ArrowPlot
 	grouped                   *GroupedComputeNodeAppendResponses
 }
 
@@ -310,14 +311,14 @@ type computeNodeAppendResponseDeserializer struct {
 	BucketedNumeric           *api.BucketedNumericPlot           `json:"bucketedNumeric"`
 	BucketedEnum              *api.BucketedEnumPlot              `json:"bucketedEnum"`
 	Multivariate              *api.BucketedMultivariatePlot      `json:"multivariate"`
-	ArrowNumeric              *api.ArrowPlot                     `json:"arrowNumeric"`
-	ArrowEnum                 *api.ArrowPlot                     `json:"arrowEnum"`
-	ArrowBucketedNumeric      *api.ArrowPlot                     `json:"arrowBucketedNumeric"`
-	ArrowBucketedEnum         *api.ArrowPlot                     `json:"arrowBucketedEnum"`
-	ArrowBucketedMultivariate *api.ArrowPlot                     `json:"arrowBucketedMultivariate"`
-	ArrowBucketedStruct       *api.ArrowPlot                     `json:"arrowBucketedStruct"`
-	ArrowStruct               *api.ArrowPlot                     `json:"arrowStruct"`
-	ArrowLog                  *api.ArrowPlot                     `json:"arrowLog"`
+	ArrowNumeric              *api1.ArrowPlot                    `json:"arrowNumeric"`
+	ArrowEnum                 *api1.ArrowPlot                    `json:"arrowEnum"`
+	ArrowBucketedNumeric      *api1.ArrowPlot                    `json:"arrowBucketedNumeric"`
+	ArrowBucketedEnum         *api1.ArrowPlot                    `json:"arrowBucketedEnum"`
+	ArrowBucketedMultivariate *api1.ArrowPlot                    `json:"arrowBucketedMultivariate"`
+	ArrowBucketedStruct       *api1.ArrowPlot                    `json:"arrowBucketedStruct"`
+	ArrowStruct               *api1.ArrowPlot                    `json:"arrowStruct"`
+	ArrowLog                  *api1.ArrowPlot                    `json:"arrowLog"`
 	Grouped                   *GroupedComputeNodeAppendResponses `json:"grouped"`
 }
 
@@ -435,64 +436,64 @@ func (u *ComputeNodeAppendResponse) toSerializer() (interface{}, error) {
 			return nil, fmt.Errorf("field \"arrowNumeric\" is required")
 		}
 		return struct {
-			Type         string        `json:"type"`
-			ArrowNumeric api.ArrowPlot `json:"arrowNumeric"`
+			Type         string         `json:"type"`
+			ArrowNumeric api1.ArrowPlot `json:"arrowNumeric"`
 		}{Type: "arrowNumeric", ArrowNumeric: *u.arrowNumeric}, nil
 	case "arrowEnum":
 		if u.arrowEnum == nil {
 			return nil, fmt.Errorf("field \"arrowEnum\" is required")
 		}
 		return struct {
-			Type      string        `json:"type"`
-			ArrowEnum api.ArrowPlot `json:"arrowEnum"`
+			Type      string         `json:"type"`
+			ArrowEnum api1.ArrowPlot `json:"arrowEnum"`
 		}{Type: "arrowEnum", ArrowEnum: *u.arrowEnum}, nil
 	case "arrowBucketedNumeric":
 		if u.arrowBucketedNumeric == nil {
 			return nil, fmt.Errorf("field \"arrowBucketedNumeric\" is required")
 		}
 		return struct {
-			Type                 string        `json:"type"`
-			ArrowBucketedNumeric api.ArrowPlot `json:"arrowBucketedNumeric"`
+			Type                 string         `json:"type"`
+			ArrowBucketedNumeric api1.ArrowPlot `json:"arrowBucketedNumeric"`
 		}{Type: "arrowBucketedNumeric", ArrowBucketedNumeric: *u.arrowBucketedNumeric}, nil
 	case "arrowBucketedEnum":
 		if u.arrowBucketedEnum == nil {
 			return nil, fmt.Errorf("field \"arrowBucketedEnum\" is required")
 		}
 		return struct {
-			Type              string        `json:"type"`
-			ArrowBucketedEnum api.ArrowPlot `json:"arrowBucketedEnum"`
+			Type              string         `json:"type"`
+			ArrowBucketedEnum api1.ArrowPlot `json:"arrowBucketedEnum"`
 		}{Type: "arrowBucketedEnum", ArrowBucketedEnum: *u.arrowBucketedEnum}, nil
 	case "arrowBucketedMultivariate":
 		if u.arrowBucketedMultivariate == nil {
 			return nil, fmt.Errorf("field \"arrowBucketedMultivariate\" is required")
 		}
 		return struct {
-			Type                      string        `json:"type"`
-			ArrowBucketedMultivariate api.ArrowPlot `json:"arrowBucketedMultivariate"`
+			Type                      string         `json:"type"`
+			ArrowBucketedMultivariate api1.ArrowPlot `json:"arrowBucketedMultivariate"`
 		}{Type: "arrowBucketedMultivariate", ArrowBucketedMultivariate: *u.arrowBucketedMultivariate}, nil
 	case "arrowBucketedStruct":
 		if u.arrowBucketedStruct == nil {
 			return nil, fmt.Errorf("field \"arrowBucketedStruct\" is required")
 		}
 		return struct {
-			Type                string        `json:"type"`
-			ArrowBucketedStruct api.ArrowPlot `json:"arrowBucketedStruct"`
+			Type                string         `json:"type"`
+			ArrowBucketedStruct api1.ArrowPlot `json:"arrowBucketedStruct"`
 		}{Type: "arrowBucketedStruct", ArrowBucketedStruct: *u.arrowBucketedStruct}, nil
 	case "arrowStruct":
 		if u.arrowStruct == nil {
 			return nil, fmt.Errorf("field \"arrowStruct\" is required")
 		}
 		return struct {
-			Type        string        `json:"type"`
-			ArrowStruct api.ArrowPlot `json:"arrowStruct"`
+			Type        string         `json:"type"`
+			ArrowStruct api1.ArrowPlot `json:"arrowStruct"`
 		}{Type: "arrowStruct", ArrowStruct: *u.arrowStruct}, nil
 	case "arrowLog":
 		if u.arrowLog == nil {
 			return nil, fmt.Errorf("field \"arrowLog\" is required")
 		}
 		return struct {
-			Type     string        `json:"type"`
-			ArrowLog api.ArrowPlot `json:"arrowLog"`
+			Type     string         `json:"type"`
+			ArrowLog api1.ArrowPlot `json:"arrowLog"`
 		}{Type: "arrowLog", ArrowLog: *u.arrowLog}, nil
 	case "grouped":
 		if u.grouped == nil {
@@ -609,7 +610,7 @@ func (u *ComputeNodeAppendResponse) UnmarshalYAML(unmarshal func(interface{}) er
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *ComputeNodeAppendResponse) AcceptFuncs(range_Func func([]api.Range) error, enumPointFunc func(*api.EnumPoint) error, numericPointFunc func(*api.NumericPoint) error, singlePointFunc func(*api.SinglePoint) error, logPointFunc func(*api.LogPoint) error, rangeValueFunc func(*api.Range) error, numericFunc func(api.NumericPlot) error, enumFunc func(api.EnumPlot) error, logFunc func(api.LogPlot) error, bucketedNumericFunc func(api.BucketedNumericPlot) error, bucketedEnumFunc func(api.BucketedEnumPlot) error, multivariateFunc func(api.BucketedMultivariatePlot) error, arrowNumericFunc func(api.ArrowPlot) error, arrowEnumFunc func(api.ArrowPlot) error, arrowBucketedNumericFunc func(api.ArrowPlot) error, arrowBucketedEnumFunc func(api.ArrowPlot) error, arrowBucketedMultivariateFunc func(api.ArrowPlot) error, arrowBucketedStructFunc func(api.ArrowPlot) error, arrowStructFunc func(api.ArrowPlot) error, arrowLogFunc func(api.ArrowPlot) error, groupedFunc func(GroupedComputeNodeAppendResponses) error, unknownFunc func(string) error) error {
+func (u *ComputeNodeAppendResponse) AcceptFuncs(range_Func func([]api.Range) error, enumPointFunc func(*api.EnumPoint) error, numericPointFunc func(*api.NumericPoint) error, singlePointFunc func(*api.SinglePoint) error, logPointFunc func(*api.LogPoint) error, rangeValueFunc func(*api.Range) error, numericFunc func(api.NumericPlot) error, enumFunc func(api.EnumPlot) error, logFunc func(api.LogPlot) error, bucketedNumericFunc func(api.BucketedNumericPlot) error, bucketedEnumFunc func(api.BucketedEnumPlot) error, multivariateFunc func(api.BucketedMultivariatePlot) error, arrowNumericFunc func(api1.ArrowPlot) error, arrowEnumFunc func(api1.ArrowPlot) error, arrowBucketedNumericFunc func(api1.ArrowPlot) error, arrowBucketedEnumFunc func(api1.ArrowPlot) error, arrowBucketedMultivariateFunc func(api1.ArrowPlot) error, arrowBucketedStructFunc func(api1.ArrowPlot) error, arrowStructFunc func(api1.ArrowPlot) error, arrowLogFunc func(api1.ArrowPlot) error, groupedFunc func(GroupedComputeNodeAppendResponses) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -777,35 +778,35 @@ func (u *ComputeNodeAppendResponse) MultivariateNoopSuccess(_ api.BucketedMultiv
 	return nil
 }
 
-func (u *ComputeNodeAppendResponse) ArrowNumericNoopSuccess(_ api.ArrowPlot) error {
+func (u *ComputeNodeAppendResponse) ArrowNumericNoopSuccess(_ api1.ArrowPlot) error {
 	return nil
 }
 
-func (u *ComputeNodeAppendResponse) ArrowEnumNoopSuccess(_ api.ArrowPlot) error {
+func (u *ComputeNodeAppendResponse) ArrowEnumNoopSuccess(_ api1.ArrowPlot) error {
 	return nil
 }
 
-func (u *ComputeNodeAppendResponse) ArrowBucketedNumericNoopSuccess(_ api.ArrowPlot) error {
+func (u *ComputeNodeAppendResponse) ArrowBucketedNumericNoopSuccess(_ api1.ArrowPlot) error {
 	return nil
 }
 
-func (u *ComputeNodeAppendResponse) ArrowBucketedEnumNoopSuccess(_ api.ArrowPlot) error {
+func (u *ComputeNodeAppendResponse) ArrowBucketedEnumNoopSuccess(_ api1.ArrowPlot) error {
 	return nil
 }
 
-func (u *ComputeNodeAppendResponse) ArrowBucketedMultivariateNoopSuccess(_ api.ArrowPlot) error {
+func (u *ComputeNodeAppendResponse) ArrowBucketedMultivariateNoopSuccess(_ api1.ArrowPlot) error {
 	return nil
 }
 
-func (u *ComputeNodeAppendResponse) ArrowBucketedStructNoopSuccess(_ api.ArrowPlot) error {
+func (u *ComputeNodeAppendResponse) ArrowBucketedStructNoopSuccess(_ api1.ArrowPlot) error {
 	return nil
 }
 
-func (u *ComputeNodeAppendResponse) ArrowStructNoopSuccess(_ api.ArrowPlot) error {
+func (u *ComputeNodeAppendResponse) ArrowStructNoopSuccess(_ api1.ArrowPlot) error {
 	return nil
 }
 
-func (u *ComputeNodeAppendResponse) ArrowLogNoopSuccess(_ api.ArrowPlot) error {
+func (u *ComputeNodeAppendResponse) ArrowLogNoopSuccess(_ api1.ArrowPlot) error {
 	return nil
 }
 
@@ -950,14 +951,14 @@ type ComputeNodeAppendResponseVisitor interface {
 	VisitBucketedNumeric(v api.BucketedNumericPlot) error
 	VisitBucketedEnum(v api.BucketedEnumPlot) error
 	VisitMultivariate(v api.BucketedMultivariatePlot) error
-	VisitArrowNumeric(v api.ArrowPlot) error
-	VisitArrowEnum(v api.ArrowPlot) error
-	VisitArrowBucketedNumeric(v api.ArrowPlot) error
-	VisitArrowBucketedEnum(v api.ArrowPlot) error
-	VisitArrowBucketedMultivariate(v api.ArrowPlot) error
-	VisitArrowBucketedStruct(v api.ArrowPlot) error
-	VisitArrowStruct(v api.ArrowPlot) error
-	VisitArrowLog(v api.ArrowPlot) error
+	VisitArrowNumeric(v api1.ArrowPlot) error
+	VisitArrowEnum(v api1.ArrowPlot) error
+	VisitArrowBucketedNumeric(v api1.ArrowPlot) error
+	VisitArrowBucketedEnum(v api1.ArrowPlot) error
+	VisitArrowBucketedMultivariate(v api1.ArrowPlot) error
+	VisitArrowBucketedStruct(v api1.ArrowPlot) error
+	VisitArrowStruct(v api1.ArrowPlot) error
+	VisitArrowLog(v api1.ArrowPlot) error
 	VisitGrouped(v GroupedComputeNodeAppendResponses) error
 	VisitUnknown(typeName string) error
 }
@@ -1095,14 +1096,14 @@ type ComputeNodeAppendResponseVisitorWithContext interface {
 	VisitBucketedNumericWithContext(ctx context.Context, v api.BucketedNumericPlot) error
 	VisitBucketedEnumWithContext(ctx context.Context, v api.BucketedEnumPlot) error
 	VisitMultivariateWithContext(ctx context.Context, v api.BucketedMultivariatePlot) error
-	VisitArrowNumericWithContext(ctx context.Context, v api.ArrowPlot) error
-	VisitArrowEnumWithContext(ctx context.Context, v api.ArrowPlot) error
-	VisitArrowBucketedNumericWithContext(ctx context.Context, v api.ArrowPlot) error
-	VisitArrowBucketedEnumWithContext(ctx context.Context, v api.ArrowPlot) error
-	VisitArrowBucketedMultivariateWithContext(ctx context.Context, v api.ArrowPlot) error
-	VisitArrowBucketedStructWithContext(ctx context.Context, v api.ArrowPlot) error
-	VisitArrowStructWithContext(ctx context.Context, v api.ArrowPlot) error
-	VisitArrowLogWithContext(ctx context.Context, v api.ArrowPlot) error
+	VisitArrowNumericWithContext(ctx context.Context, v api1.ArrowPlot) error
+	VisitArrowEnumWithContext(ctx context.Context, v api1.ArrowPlot) error
+	VisitArrowBucketedNumericWithContext(ctx context.Context, v api1.ArrowPlot) error
+	VisitArrowBucketedEnumWithContext(ctx context.Context, v api1.ArrowPlot) error
+	VisitArrowBucketedMultivariateWithContext(ctx context.Context, v api1.ArrowPlot) error
+	VisitArrowBucketedStructWithContext(ctx context.Context, v api1.ArrowPlot) error
+	VisitArrowStructWithContext(ctx context.Context, v api1.ArrowPlot) error
+	VisitArrowLogWithContext(ctx context.Context, v api1.ArrowPlot) error
 	VisitGroupedWithContext(ctx context.Context, v GroupedComputeNodeAppendResponses) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
@@ -1155,35 +1156,35 @@ func NewComputeNodeAppendResponseFromMultivariate(v api.BucketedMultivariatePlot
 	return ComputeNodeAppendResponse{typ: "multivariate", multivariate: &v}
 }
 
-func NewComputeNodeAppendResponseFromArrowNumeric(v api.ArrowPlot) ComputeNodeAppendResponse {
+func NewComputeNodeAppendResponseFromArrowNumeric(v api1.ArrowPlot) ComputeNodeAppendResponse {
 	return ComputeNodeAppendResponse{typ: "arrowNumeric", arrowNumeric: &v}
 }
 
-func NewComputeNodeAppendResponseFromArrowEnum(v api.ArrowPlot) ComputeNodeAppendResponse {
+func NewComputeNodeAppendResponseFromArrowEnum(v api1.ArrowPlot) ComputeNodeAppendResponse {
 	return ComputeNodeAppendResponse{typ: "arrowEnum", arrowEnum: &v}
 }
 
-func NewComputeNodeAppendResponseFromArrowBucketedNumeric(v api.ArrowPlot) ComputeNodeAppendResponse {
+func NewComputeNodeAppendResponseFromArrowBucketedNumeric(v api1.ArrowPlot) ComputeNodeAppendResponse {
 	return ComputeNodeAppendResponse{typ: "arrowBucketedNumeric", arrowBucketedNumeric: &v}
 }
 
-func NewComputeNodeAppendResponseFromArrowBucketedEnum(v api.ArrowPlot) ComputeNodeAppendResponse {
+func NewComputeNodeAppendResponseFromArrowBucketedEnum(v api1.ArrowPlot) ComputeNodeAppendResponse {
 	return ComputeNodeAppendResponse{typ: "arrowBucketedEnum", arrowBucketedEnum: &v}
 }
 
-func NewComputeNodeAppendResponseFromArrowBucketedMultivariate(v api.ArrowPlot) ComputeNodeAppendResponse {
+func NewComputeNodeAppendResponseFromArrowBucketedMultivariate(v api1.ArrowPlot) ComputeNodeAppendResponse {
 	return ComputeNodeAppendResponse{typ: "arrowBucketedMultivariate", arrowBucketedMultivariate: &v}
 }
 
-func NewComputeNodeAppendResponseFromArrowBucketedStruct(v api.ArrowPlot) ComputeNodeAppendResponse {
+func NewComputeNodeAppendResponseFromArrowBucketedStruct(v api1.ArrowPlot) ComputeNodeAppendResponse {
 	return ComputeNodeAppendResponse{typ: "arrowBucketedStruct", arrowBucketedStruct: &v}
 }
 
-func NewComputeNodeAppendResponseFromArrowStruct(v api.ArrowPlot) ComputeNodeAppendResponse {
+func NewComputeNodeAppendResponseFromArrowStruct(v api1.ArrowPlot) ComputeNodeAppendResponse {
 	return ComputeNodeAppendResponse{typ: "arrowStruct", arrowStruct: &v}
 }
 
-func NewComputeNodeAppendResponseFromArrowLog(v api.ArrowPlot) ComputeNodeAppendResponse {
+func NewComputeNodeAppendResponseFromArrowLog(v api1.ArrowPlot) ComputeNodeAppendResponse {
 	return ComputeNodeAppendResponse{typ: "arrowLog", arrowLog: &v}
 }
 

@@ -6,6 +6,10 @@ import (
 	"strings"
 )
 
+/*
+`OVERLAP` and `BACKFILL` are migration phases that both read from and write to ClickHouse.
+They also write to Iceberg, using temporary tables in `OVERLAP` and regular tables in `BACKFILL`.
+*/
 type DatasetBackingType struct {
 	val DatasetBackingType_Value
 }
@@ -13,15 +17,17 @@ type DatasetBackingType struct {
 type DatasetBackingType_Value string
 
 const (
-	DatasetBackingType_ICEBERG DatasetBackingType_Value = "ICEBERG"
-	DatasetBackingType_DUAL    DatasetBackingType_Value = "DUAL"
-	DatasetBackingType_LEGACY  DatasetBackingType_Value = "LEGACY"
-	DatasetBackingType_UNKNOWN DatasetBackingType_Value = "UNKNOWN"
+	DatasetBackingType_ICEBERG  DatasetBackingType_Value = "ICEBERG"
+	DatasetBackingType_DUAL     DatasetBackingType_Value = "DUAL"
+	DatasetBackingType_LEGACY   DatasetBackingType_Value = "LEGACY"
+	DatasetBackingType_OVERLAP  DatasetBackingType_Value = "OVERLAP"
+	DatasetBackingType_BACKFILL DatasetBackingType_Value = "BACKFILL"
+	DatasetBackingType_UNKNOWN  DatasetBackingType_Value = "UNKNOWN"
 )
 
 // DatasetBackingType_Values returns all known variants of DatasetBackingType.
 func DatasetBackingType_Values() []DatasetBackingType_Value {
-	return []DatasetBackingType_Value{DatasetBackingType_ICEBERG, DatasetBackingType_DUAL, DatasetBackingType_LEGACY}
+	return []DatasetBackingType_Value{DatasetBackingType_ICEBERG, DatasetBackingType_DUAL, DatasetBackingType_LEGACY, DatasetBackingType_OVERLAP, DatasetBackingType_BACKFILL}
 }
 
 func New_DatasetBackingType(value DatasetBackingType_Value) DatasetBackingType {
@@ -31,7 +37,7 @@ func New_DatasetBackingType(value DatasetBackingType_Value) DatasetBackingType {
 // IsUnknown returns false for all known variants of DatasetBackingType and true otherwise.
 func (e DatasetBackingType) IsUnknown() bool {
 	switch e.val {
-	case DatasetBackingType_ICEBERG, DatasetBackingType_DUAL, DatasetBackingType_LEGACY:
+	case DatasetBackingType_ICEBERG, DatasetBackingType_DUAL, DatasetBackingType_LEGACY, DatasetBackingType_OVERLAP, DatasetBackingType_BACKFILL:
 		return false
 	}
 	return true
@@ -62,6 +68,10 @@ func (e *DatasetBackingType) UnmarshalText(data []byte) error {
 		*e = New_DatasetBackingType(DatasetBackingType_DUAL)
 	case "LEGACY":
 		*e = New_DatasetBackingType(DatasetBackingType_LEGACY)
+	case "OVERLAP":
+		*e = New_DatasetBackingType(DatasetBackingType_OVERLAP)
+	case "BACKFILL":
+		*e = New_DatasetBackingType(DatasetBackingType_BACKFILL)
 	}
 	return nil
 }

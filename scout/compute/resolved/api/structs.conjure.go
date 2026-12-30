@@ -391,6 +391,11 @@ type ClickHouseSeriesResolutionDetails struct {
 	Tags             *TagFilters      `json:"tags,omitempty"`
 	TagsToGroupBy    []api.TagName    `json:"tagsToGroupBy" safelogging:"@Unsafe"`
 	OrgRid           api2.OrgRid      `json:"orgRid" safelogging:"@Safe"`
+	/*
+	   The domain of the selected series. Absent means TIME: details resolved before this field existed
+	   carry none.
+	*/
+	Domain *ResolvedDomainKey `json:"domain,omitempty"`
 }
 
 func (o ClickHouseSeriesResolutionDetails) MarshalJSON() ([]byte, error) {
@@ -551,8 +556,9 @@ type CombinedSourceReadNode struct {
 	   The constant tag keys that are injected for each source (e.g. ASSET_RID / RUN_RID / DATA_SCOPE).
 	   Shared across all sources; each source supplies its own values in `injectedTagValues`, aligned to this order.
 	*/
-	InjectedTagKeys []string         `json:"injectedTagKeys"`
-	Sources         []CombinedSource `json:"sources"`
+	InjectedTagKeys []string           `json:"injectedTagKeys"`
+	Sources         []CombinedSource   `json:"sources"`
+	Domain          *ResolvedDomainKey `json:"domain,omitempty"`
 }
 
 func (o CombinedSourceReadNode) MarshalJSON() ([]byte, error) {
@@ -2111,6 +2117,49 @@ func (o *MultivariateNumericInputNode) UnmarshalYAML(unmarshal func(interface{})
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+type MultivariateRangeStatisticsInputNode struct {
+	Input      NumericSeriesNode        `json:"input"`
+	Ranges     RangesNode               `json:"ranges"`
+	Statistics []ResolvedRangeStatistic `json:"statistics"`
+}
+
+func (o MultivariateRangeStatisticsInputNode) MarshalJSON() ([]byte, error) {
+	if o.Statistics == nil {
+		o.Statistics = make([]ResolvedRangeStatistic, 0)
+	}
+	type _tmpMultivariateRangeStatisticsInputNode MultivariateRangeStatisticsInputNode
+	return safejson.Marshal(_tmpMultivariateRangeStatisticsInputNode(o))
+}
+
+func (o *MultivariateRangeStatisticsInputNode) UnmarshalJSON(data []byte) error {
+	type _tmpMultivariateRangeStatisticsInputNode MultivariateRangeStatisticsInputNode
+	var rawMultivariateRangeStatisticsInputNode _tmpMultivariateRangeStatisticsInputNode
+	if err := safejson.Unmarshal(data, &rawMultivariateRangeStatisticsInputNode); err != nil {
+		return err
+	}
+	if rawMultivariateRangeStatisticsInputNode.Statistics == nil {
+		rawMultivariateRangeStatisticsInputNode.Statistics = make([]ResolvedRangeStatistic, 0)
+	}
+	*o = MultivariateRangeStatisticsInputNode(rawMultivariateRangeStatisticsInputNode)
+	return nil
+}
+
+func (o MultivariateRangeStatisticsInputNode) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *MultivariateRangeStatisticsInputNode) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // safelogging:@Unsafe
 type NominalStorageLocator struct {
 	DataSourceRid              rids.NominalDataSourceOrDatasetRid `json:"dataSourceRid" safelogging:"@Safe"`
@@ -2351,6 +2400,31 @@ func (o NumericResampleSeriesNode) MarshalYAML() (interface{}, error) {
 }
 
 func (o *NumericResampleSeriesNode) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+A table file in the deployment's object storage. `location` names a bucket and key on any storage backend;
+the query reads it with the table function that backend's configuration calls for.
+*/
+type NumericTableFile struct {
+	Location api6.S3Handle          `json:"location"`
+	Format   NumericTableFileFormat `json:"format"`
+}
+
+func (o NumericTableFile) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *NumericTableFile) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -2920,6 +2994,28 @@ func (o ResampleConfiguration) MarshalYAML() (interface{}, error) {
 }
 
 func (o *ResampleConfiguration) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// safelogging:@Unsafe
+type ResolvedConfidenceInterval struct {
+	ZScore    ResolvedDouble                   `json:"zScore" safelogging:"@Unsafe"`
+	Component api1.ConfidenceIntervalComponent `json:"component"`
+}
+
+func (o ResolvedConfidenceInterval) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ResolvedConfidenceInterval) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -3764,6 +3860,52 @@ func (o SummarizeSeriesNode) MarshalYAML() (interface{}, error) {
 }
 
 func (o *SummarizeSeriesNode) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type TableLookupSeriesNode struct {
+	Inputs                 map[string]NumericSeriesNode  `json:"inputs"`
+	Table                  NumericTableNode              `json:"table"`
+	ValueColumn            string                        `json:"valueColumn"`
+	Interpolation          api1.TableLookupInterpolation `json:"interpolation"`
+	Extrapolation          api1.TableLookupExtrapolation `json:"extrapolation"`
+	AlignmentConfiguration AlignmentConfiguration        `json:"alignmentConfiguration"`
+}
+
+func (o TableLookupSeriesNode) MarshalJSON() ([]byte, error) {
+	if o.Inputs == nil {
+		o.Inputs = make(map[string]NumericSeriesNode)
+	}
+	type _tmpTableLookupSeriesNode TableLookupSeriesNode
+	return safejson.Marshal(_tmpTableLookupSeriesNode(o))
+}
+
+func (o *TableLookupSeriesNode) UnmarshalJSON(data []byte) error {
+	type _tmpTableLookupSeriesNode TableLookupSeriesNode
+	var rawTableLookupSeriesNode _tmpTableLookupSeriesNode
+	if err := safejson.Unmarshal(data, &rawTableLookupSeriesNode); err != nil {
+		return err
+	}
+	if rawTableLookupSeriesNode.Inputs == nil {
+		rawTableLookupSeriesNode.Inputs = make(map[string]NumericSeriesNode)
+	}
+	*o = TableLookupSeriesNode(rawTableLookupSeriesNode)
+	return nil
+}
+
+func (o TableLookupSeriesNode) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *TableLookupSeriesNode) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err

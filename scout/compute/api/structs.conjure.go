@@ -76,45 +76,6 @@ func (o *AllowNegativeValues) UnmarshalYAML(unmarshal func(interface{}) error) e
 }
 
 /*
-A generic Arrow IPC plot response. Used for all Arrow-serialized plot types (numeric, bucketed numeric,
-enum, bucketed enum, struct, bucketed struct, full resolution, and bucketed multivariate).
-*/
-type ArrowPlot struct {
-	// The raw binary containing an Arrow IPC stream.
-	ArrowBinary []byte `json:"arrowBinary"`
-	/*
-	   This field specifies the tags that the final output is grouped by. When you combine multiple channels,
-	   this list represents the superset of all group by keys used across every individual channel.
-	*/
-	GroupByKeys *[]string `json:"groupByKeys,omitempty"`
-	/*
-	   Continuation token for this paged result. Can only be returned if paging was requested.
-	   To retrieve the next page, repeat the same request with this
-	   value as `pageToken` and keep the pageSize sign unchanged. Returned only when this response
-	   contains exactly `abs(pageSize)` points; the next response may still be empty if this page ended exactly at
-	   the result-set boundary. Empty means this response was short and there are no further points in the
-	   requested direction.
-	*/
-	NextPageToken *PageToken `json:"nextPageToken,omitempty"`
-}
-
-func (o ArrowPlot) MarshalYAML() (interface{}, error) {
-	jsonBytes, err := safejson.Marshal(o)
-	if err != nil {
-		return nil, err
-	}
-	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
-}
-
-func (o *ArrowPlot) UnmarshalYAML(unmarshal func(interface{}) error) error {
-	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
-	if err != nil {
-		return err
-	}
-	return safejson.Unmarshal(jsonBytes, *&o)
-}
-
-/*
 Asset reference for `Dataset.asset`. The `rid` field accepts either a literal asset RID or a
 `StringConstant` reference resolved from `Context`.
 */
@@ -305,47 +266,6 @@ func (o BatchComputeUnitResult) MarshalYAML() (interface{}, error) {
 }
 
 func (o *BatchComputeUnitResult) UnmarshalYAML(unmarshal func(interface{}) error) error {
-	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
-	if err != nil {
-		return err
-	}
-	return safejson.Unmarshal(jsonBytes, *&o)
-}
-
-type BatchComputeWithUnitsResponse struct {
-	Results []ComputeWithUnitsResult `json:"results"`
-}
-
-func (o BatchComputeWithUnitsResponse) MarshalJSON() ([]byte, error) {
-	if o.Results == nil {
-		o.Results = make([]ComputeWithUnitsResult, 0)
-	}
-	type _tmpBatchComputeWithUnitsResponse BatchComputeWithUnitsResponse
-	return safejson.Marshal(_tmpBatchComputeWithUnitsResponse(o))
-}
-
-func (o *BatchComputeWithUnitsResponse) UnmarshalJSON(data []byte) error {
-	type _tmpBatchComputeWithUnitsResponse BatchComputeWithUnitsResponse
-	var rawBatchComputeWithUnitsResponse _tmpBatchComputeWithUnitsResponse
-	if err := safejson.Unmarshal(data, &rawBatchComputeWithUnitsResponse); err != nil {
-		return err
-	}
-	if rawBatchComputeWithUnitsResponse.Results == nil {
-		rawBatchComputeWithUnitsResponse.Results = make([]ComputeWithUnitsResult, 0)
-	}
-	*o = BatchComputeWithUnitsResponse(rawBatchComputeWithUnitsResponse)
-	return nil
-}
-
-func (o BatchComputeWithUnitsResponse) MarshalYAML() (interface{}, error) {
-	jsonBytes, err := safejson.Marshal(o)
-	if err != nil {
-		return nil, err
-	}
-	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
-}
-
-func (o *BatchComputeWithUnitsResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -1174,12 +1094,13 @@ func (o *CompactEnumPoint) UnmarshalYAML(unmarshal func(interface{}) error) erro
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
-type ComputeWithUnitsResponse struct {
-	ComputeResult ComputeNodeResponse `json:"computeResult"`
-	ComputeUnit   ComputeUnitResult   `json:"computeUnit"`
+type ConfidenceInterval struct {
+	// Positive finite critical value, for example 1.96 for a two-sided 95% interval.
+	ZScore    DoubleConstant              `json:"zScore"`
+	Component ConfidenceIntervalComponent `json:"component"`
 }
 
-func (o ComputeWithUnitsResponse) MarshalYAML() (interface{}, error) {
+func (o ConfidenceInterval) MarshalYAML() (interface{}, error) {
 	jsonBytes, err := safejson.Marshal(o)
 	if err != nil {
 		return nil, err
@@ -1187,28 +1108,7 @@ func (o ComputeWithUnitsResponse) MarshalYAML() (interface{}, error) {
 	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
 }
 
-func (o *ComputeWithUnitsResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
-	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
-	if err != nil {
-		return err
-	}
-	return safejson.Unmarshal(jsonBytes, *&o)
-}
-
-type ComputeWithUnitsResult struct {
-	ComputeResult ComputeNodeResult `json:"computeResult"`
-	UnitResult    ComputeUnitResult `json:"unitResult"`
-}
-
-func (o ComputeWithUnitsResult) MarshalYAML() (interface{}, error) {
-	jsonBytes, err := safejson.Marshal(o)
-	if err != nil {
-		return nil, err
-	}
-	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
-}
-
-func (o *ComputeWithUnitsResult) UnmarshalYAML(unmarshal func(interface{}) error) error {
+func (o *ConfidenceInterval) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -1649,6 +1549,37 @@ func (o *Dimension) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// A table in a CSV or Parquet file uploaded to a drive.
+// safelogging:@Safe
+type DriveFileTable struct {
+	/*
+	   The uploaded drive file, from the drive's file listing. Uses the file's latest revision unless `revision`
+	   is set.
+	*/
+	File rids.DriveFileRid `json:"file" safelogging:"@Safe"`
+	/*
+	   A revision of `file` to use instead of the latest, from the file's revision history. Pinning a revision
+	   keeps later edits to the file from changing results.
+	*/
+	Revision *rids.DriveFileRevisionRid `json:"revision,omitempty" safelogging:"@Safe"`
+}
+
+func (o DriveFileTable) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *DriveFileTable) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // Uses the driver series timestamps as the alignment grid.
 type DriverSeries struct{}
 
@@ -1886,6 +1817,31 @@ func (o EarliestAnchorReference) MarshalYAML() (interface{}, error) {
 }
 
 func (o *EarliestAnchorReference) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+Entity set reference for `Dataset.entitySet`. The `rid` field accepts either a literal entity set RID or a
+`StringConstant` reference resolved from `Context`.
+*/
+type EntitySetDataset struct {
+	// Resource identifier of an entity set
+	Rid StringConstant `json:"rid"`
+}
+
+func (o EntitySetDataset) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *EntitySetDataset) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -2615,6 +2571,30 @@ func (o *FrequencyPoint) UnmarshalYAML(unmarshal func(interface{}) error) error 
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// One point of a time-frequency series.
+type FrequencyRow struct {
+	Timestamp api.Timestamp `json:"timestamp" safelogging:"@Safe"`
+	// Frequency of the point, in Hz.
+	Frequency float64 `json:"frequency"`
+	Value     float64 `json:"value"`
+}
+
+func (o FrequencyRow) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *FrequencyRow) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 type GetQuotaUsageResponse struct {
 	/*
 	   One entry per quota window, ordered by ascending duration. Empty when quotas are not
@@ -2695,72 +2675,6 @@ func (o GroupBySubsetTags) MarshalYAML() (interface{}, error) {
 }
 
 func (o *GroupBySubsetTags) UnmarshalYAML(unmarshal func(interface{}) error) error {
-	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
-	if err != nil {
-		return err
-	}
-	return safejson.Unmarshal(jsonBytes, *&o)
-}
-
-type GroupedComputeNodeResponse struct {
-	Grouping Grouping            `json:"grouping"`
-	Response ComputeNodeResponse `json:"response"`
-}
-
-func (o GroupedComputeNodeResponse) MarshalYAML() (interface{}, error) {
-	jsonBytes, err := safejson.Marshal(o)
-	if err != nil {
-		return nil, err
-	}
-	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
-}
-
-func (o *GroupedComputeNodeResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
-	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
-	if err != nil {
-		return err
-	}
-	return safejson.Unmarshal(jsonBytes, *&o)
-}
-
-/*
-Contains a `ComputeNodeResponse` for each applicable grouping along with metadata describing the grouping.
-All the contained `ComputeNodeResponse`s are guaranteed to be of the same type.
-*/
-type GroupedComputeNodeResponses struct {
-	Responses []GroupedComputeNodeResponse `json:"responses"`
-}
-
-func (o GroupedComputeNodeResponses) MarshalJSON() ([]byte, error) {
-	if o.Responses == nil {
-		o.Responses = make([]GroupedComputeNodeResponse, 0)
-	}
-	type _tmpGroupedComputeNodeResponses GroupedComputeNodeResponses
-	return safejson.Marshal(_tmpGroupedComputeNodeResponses(o))
-}
-
-func (o *GroupedComputeNodeResponses) UnmarshalJSON(data []byte) error {
-	type _tmpGroupedComputeNodeResponses GroupedComputeNodeResponses
-	var rawGroupedComputeNodeResponses _tmpGroupedComputeNodeResponses
-	if err := safejson.Unmarshal(data, &rawGroupedComputeNodeResponses); err != nil {
-		return err
-	}
-	if rawGroupedComputeNodeResponses.Responses == nil {
-		rawGroupedComputeNodeResponses.Responses = make([]GroupedComputeNodeResponse, 0)
-	}
-	*o = GroupedComputeNodeResponses(rawGroupedComputeNodeResponses)
-	return nil
-}
-
-func (o GroupedComputeNodeResponses) MarshalYAML() (interface{}, error) {
-	jsonBytes, err := safejson.Marshal(o)
-	if err != nil {
-		return nil, err
-	}
-	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
-}
-
-func (o *GroupedComputeNodeResponses) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -3365,7 +3279,7 @@ func (o *Minimum) UnmarshalYAML(unmarshal func(interface{}) error) error {
 
 type MultivariateBucket struct {
 	Timestamp api.Timestamp `json:"timestamp" safelogging:"@Safe"`
-	// Values for each input series in the bucket.
+	// One value per output column, in input and statistic order.
 	Values []Value `json:"values"`
 }
 
@@ -3870,47 +3784,6 @@ func (o PagedLogPlot) MarshalYAML() (interface{}, error) {
 }
 
 func (o *PagedLogPlot) UnmarshalYAML(unmarshal func(interface{}) error) error {
-	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
-	if err != nil {
-		return err
-	}
-	return safejson.Unmarshal(jsonBytes, *&o)
-}
-
-type ParameterizedComputeNodeResponse struct {
-	Results []ComputeNodeResult `json:"results"`
-}
-
-func (o ParameterizedComputeNodeResponse) MarshalJSON() ([]byte, error) {
-	if o.Results == nil {
-		o.Results = make([]ComputeNodeResult, 0)
-	}
-	type _tmpParameterizedComputeNodeResponse ParameterizedComputeNodeResponse
-	return safejson.Marshal(_tmpParameterizedComputeNodeResponse(o))
-}
-
-func (o *ParameterizedComputeNodeResponse) UnmarshalJSON(data []byte) error {
-	type _tmpParameterizedComputeNodeResponse ParameterizedComputeNodeResponse
-	var rawParameterizedComputeNodeResponse _tmpParameterizedComputeNodeResponse
-	if err := safejson.Unmarshal(data, &rawParameterizedComputeNodeResponse); err != nil {
-		return err
-	}
-	if rawParameterizedComputeNodeResponse.Results == nil {
-		rawParameterizedComputeNodeResponse.Results = make([]ComputeNodeResult, 0)
-	}
-	*o = ParameterizedComputeNodeResponse(rawParameterizedComputeNodeResponse)
-	return nil
-}
-
-func (o ParameterizedComputeNodeResponse) MarshalYAML() (interface{}, error) {
-	jsonBytes, err := safejson.Marshal(o)
-	if err != nil {
-		return nil, err
-	}
-	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
-}
-
-func (o *ParameterizedComputeNodeResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -4572,6 +4445,12 @@ type SavedDataset struct {
 	   without context.
 	*/
 	Rid StringConstant `json:"rid"`
+	/*
+	   When true, tags every series with the reserved `DATASET_RID` key, valued with `rid` as resolved.
+	   A pipeline reports its own RID, not those of the datasets it reads. Pipeline logic rejects it.
+	   Defaults to false.
+	*/
+	IncludeRidTag *bool `json:"includeRidTag,omitempty"`
 }
 
 func (o SavedDataset) MarshalYAML() (interface{}, error) {
@@ -4622,6 +4501,30 @@ func (o ScatterFitOptions) MarshalYAML() (interface{}, error) {
 }
 
 func (o *ScatterFitOptions) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Renames one series of a dataset to a new name.
+type SeriesRename struct {
+	// Current name of the series.
+	From StringConstant `json:"from"`
+	// New name of the series.
+	To StringConstant `json:"to"`
+}
+
+func (o SeriesRename) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *SeriesRename) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -5129,6 +5032,89 @@ func (o ThresholdRangesOrderedComparison) MarshalYAML() (interface{}, error) {
 }
 
 func (o *ThresholdRangesOrderedComparison) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+The points of `input` whose frequency is within [`minFrequency`, `maxFrequency`). Each bound must be
+finite. When both bounds are set, `minFrequency` must be below `maxFrequency`.
+
+A filter of a filter keeps the band both share: the larger `minFrequency` and the smaller
+`maxFrequency`. So a chain of filters over a stored series reads with one filter on the stored
+frequency: `frequency >= minFrequency AND frequency < maxFrequency`.
+*/
+type TimeFrequencyFilterSeries struct {
+	Input TimeFrequencySeries `json:"input"`
+	// Lowest frequency included, in Hz, inclusive. Absent includes all lower frequencies.
+	MinFrequency *float64 `json:"minFrequency,omitempty"`
+	// Highest frequency included, in Hz, exclusive. Absent includes all higher frequencies.
+	MaxFrequency *float64 `json:"maxFrequency,omitempty"`
+}
+
+func (o TimeFrequencyFilterSeries) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *TimeFrequencyFilterSeries) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Points of a time-frequency series at full resolution, one row per point.
+type TimeFrequencySamples struct {
+	Rows []FrequencyRow `json:"rows"`
+	/*
+	   Continuation token for this paged result. Can only be returned if paging was requested.
+	   To retrieve the next page, repeat the same request with this
+	   value as `pageToken` and keep the pageSize sign unchanged. Returned only when this response
+	   contains exactly `abs(pageSize)` points; the next response may still be empty if this page ended exactly at
+	   the result-set boundary. Empty means this response was short and there are no further points in the
+	   requested direction.
+	*/
+	NextPageToken *PageToken `json:"nextPageToken,omitempty"`
+}
+
+func (o TimeFrequencySamples) MarshalJSON() ([]byte, error) {
+	if o.Rows == nil {
+		o.Rows = make([]FrequencyRow, 0)
+	}
+	type _tmpTimeFrequencySamples TimeFrequencySamples
+	return safejson.Marshal(_tmpTimeFrequencySamples(o))
+}
+
+func (o *TimeFrequencySamples) UnmarshalJSON(data []byte) error {
+	type _tmpTimeFrequencySamples TimeFrequencySamples
+	var rawTimeFrequencySamples _tmpTimeFrequencySamples
+	if err := safejson.Unmarshal(data, &rawTimeFrequencySamples); err != nil {
+		return err
+	}
+	if rawTimeFrequencySamples.Rows == nil {
+		rawTimeFrequencySamples.Rows = make([]FrequencyRow, 0)
+	}
+	*o = TimeFrequencySamples(rawTimeFrequencySamples)
+	return nil
+}
+
+func (o TimeFrequencySamples) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *TimeFrequencySamples) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err

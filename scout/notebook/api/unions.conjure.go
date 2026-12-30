@@ -153,21 +153,23 @@ func NewNotebookArchiveTargetFromRids(v []api.NotebookRid) NotebookArchiveTarget
 	return NotebookArchiveTarget{typ: "rids", rids: &v}
 }
 
-// The runs or assets that a workbook is built on.
+// The runs, assets or datasets that a workbook is built on.
 type NotebookDataScope struct {
-	typ       string
-	runRids   *[]api1.RunRid
-	assetRids *[]api.AssetRid
+	typ         string
+	runRids     *[]api1.RunRid
+	assetRids   *[]api.AssetRid
+	datasetRids *[]rids.DatasetRid
 }
 
 type notebookDataScopeDeserializer struct {
-	Type      string          `json:"type"`
-	RunRids   *[]api1.RunRid  `json:"runRids"`
-	AssetRids *[]api.AssetRid `json:"assetRids"`
+	Type        string             `json:"type"`
+	RunRids     *[]api1.RunRid     `json:"runRids"`
+	AssetRids   *[]api.AssetRid    `json:"assetRids"`
+	DatasetRids *[]rids.DatasetRid `json:"datasetRids"`
 }
 
 func (u *notebookDataScopeDeserializer) toStruct() NotebookDataScope {
-	return NotebookDataScope{typ: u.Type, runRids: u.RunRids, assetRids: u.AssetRids}
+	return NotebookDataScope{typ: u.Type, runRids: u.RunRids, assetRids: u.AssetRids, datasetRids: u.DatasetRids}
 }
 
 func (u *NotebookDataScope) toSerializer() (interface{}, error) {
@@ -190,6 +192,14 @@ func (u *NotebookDataScope) toSerializer() (interface{}, error) {
 			Type      string         `json:"type"`
 			AssetRids []api.AssetRid `json:"assetRids"`
 		}{Type: "assetRids", AssetRids: *u.assetRids}, nil
+	case "datasetRids":
+		if u.datasetRids == nil {
+			return nil, fmt.Errorf("field \"datasetRids\" is required")
+		}
+		return struct {
+			Type        string            `json:"type"`
+			DatasetRids []rids.DatasetRid `json:"datasetRids"`
+		}{Type: "datasetRids", DatasetRids: *u.datasetRids}, nil
 	}
 }
 
@@ -216,6 +226,10 @@ func (u *NotebookDataScope) UnmarshalJSON(data []byte) error {
 		if u.assetRids == nil {
 			return fmt.Errorf("field \"assetRids\" is required")
 		}
+	case "datasetRids":
+		if u.datasetRids == nil {
+			return fmt.Errorf("field \"datasetRids\" is required")
+		}
 	}
 	return nil
 }
@@ -236,7 +250,7 @@ func (u *NotebookDataScope) UnmarshalYAML(unmarshal func(interface{}) error) err
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *NotebookDataScope) AcceptFuncs(runRidsFunc func([]api1.RunRid) error, assetRidsFunc func([]api.AssetRid) error, unknownFunc func(string) error) error {
+func (u *NotebookDataScope) AcceptFuncs(runRidsFunc func([]api1.RunRid) error, assetRidsFunc func([]api.AssetRid) error, datasetRidsFunc func([]rids.DatasetRid) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -253,6 +267,11 @@ func (u *NotebookDataScope) AcceptFuncs(runRidsFunc func([]api1.RunRid) error, a
 			return fmt.Errorf("field \"assetRids\" is required")
 		}
 		return assetRidsFunc(*u.assetRids)
+	case "datasetRids":
+		if u.datasetRids == nil {
+			return fmt.Errorf("field \"datasetRids\" is required")
+		}
+		return datasetRidsFunc(*u.datasetRids)
 	}
 }
 
@@ -261,6 +280,10 @@ func (u *NotebookDataScope) RunRidsNoopSuccess(_ []api1.RunRid) error {
 }
 
 func (u *NotebookDataScope) AssetRidsNoopSuccess(_ []api.AssetRid) error {
+	return nil
+}
+
+func (u *NotebookDataScope) DatasetRidsNoopSuccess(_ []rids.DatasetRid) error {
 	return nil
 }
 
@@ -285,12 +308,18 @@ func (u *NotebookDataScope) Accept(v NotebookDataScopeVisitor) error {
 			return fmt.Errorf("field \"assetRids\" is required")
 		}
 		return v.VisitAssetRids(*u.assetRids)
+	case "datasetRids":
+		if u.datasetRids == nil {
+			return fmt.Errorf("field \"datasetRids\" is required")
+		}
+		return v.VisitDatasetRids(*u.datasetRids)
 	}
 }
 
 type NotebookDataScopeVisitor interface {
 	VisitRunRids(v []api1.RunRid) error
 	VisitAssetRids(v []api.AssetRid) error
+	VisitDatasetRids(v []rids.DatasetRid) error
 	VisitUnknown(typeName string) error
 }
 
@@ -311,12 +340,18 @@ func (u *NotebookDataScope) AcceptWithContext(ctx context.Context, v NotebookDat
 			return fmt.Errorf("field \"assetRids\" is required")
 		}
 		return v.VisitAssetRidsWithContext(ctx, *u.assetRids)
+	case "datasetRids":
+		if u.datasetRids == nil {
+			return fmt.Errorf("field \"datasetRids\" is required")
+		}
+		return v.VisitDatasetRidsWithContext(ctx, *u.datasetRids)
 	}
 }
 
 type NotebookDataScopeVisitorWithContext interface {
 	VisitRunRidsWithContext(ctx context.Context, v []api1.RunRid) error
 	VisitAssetRidsWithContext(ctx context.Context, v []api.AssetRid) error
+	VisitDatasetRidsWithContext(ctx context.Context, v []rids.DatasetRid) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -326,6 +361,10 @@ func NewNotebookDataScopeFromRunRids(v []api1.RunRid) NotebookDataScope {
 
 func NewNotebookDataScopeFromAssetRids(v []api.AssetRid) NotebookDataScope {
 	return NotebookDataScope{typ: "assetRids", assetRids: &v}
+}
+
+func NewNotebookDataScopeFromDatasetRids(v []rids.DatasetRid) NotebookDataScope {
+	return NotebookDataScope{typ: "datasetRids", datasetRids: &v}
 }
 
 type SearchNotebooksQuery struct {

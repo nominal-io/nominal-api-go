@@ -44,6 +44,8 @@ type SeriesMetadataServiceClient interface {
 	   - INVALID_ARGUMENT (SeriesMetadata:InvalidDataSource): the data source is not a dataset or connection.
 	   - INVALID_ARGUMENT (SeriesMetadata:DataSourcesNotFound): the data source does not exist, or the caller cannot
 	     edit its metadata.
+	   - INVALID_ARGUMENT: the locator is an image locator, or a nominal locator of type IMAGE. Image channels are
+	     created only by image ingest.
 	*/
 	Create(ctx context.Context, authHeader bearertoken.Token, requestArg api.CreateSeriesMetadataRequest) error
 	/*
@@ -58,6 +60,8 @@ type SeriesMetadataServiceClient interface {
 	   - INVALID_ARGUMENT (SeriesMetadata:InvalidDataSource): a data source is not a dataset or connection.
 	   - INVALID_ARGUMENT (SeriesMetadata:DataSourcesNotFound): a data source does not exist, or the caller cannot
 	     edit its metadata.
+	   - INVALID_ARGUMENT: a locator is an image locator, or a nominal locator of type IMAGE. Image channels are
+	     created only by image ingest. Nothing is written.
 	*/
 	BatchCreate(ctx context.Context, authHeader bearertoken.Token, requestArg api.BatchCreateSeriesMetadataRequest) error
 	/*
@@ -76,6 +80,8 @@ type SeriesMetadataServiceClient interface {
 	     edit its metadata.
 	   - INVALID_ARGUMENT (SeriesMetadata:IncompatibleSeriesMetadataUpdate): the update changes the locator type
 	     or switches between numeric and non-numeric data.
+	   - INVALID_ARGUMENT: the locator is an image locator, or a nominal locator of type IMAGE. Image channels are
+	     created only by image ingest.
 	*/
 	CreateOrUpdate(ctx context.Context, authHeader bearertoken.Token, requestArg api.CreateSeriesMetadataRequest) error
 	/*
@@ -92,6 +98,8 @@ type SeriesMetadataServiceClient interface {
 	   - INVALID_ARGUMENT (SeriesMetadata:IncompatibleSeriesMetadataUpdate): one channel of a data source appears
 	     twice in the request, or an update changes the locator type or switches between numeric and non-numeric
 	     data.
+	   - INVALID_ARGUMENT: a locator is an image locator, or a nominal locator of type IMAGE. Image channels are
+	     created only by image ingest. Nothing is written.
 	*/
 	BatchCreateOrUpdate(ctx context.Context, authHeader bearertoken.Token, requestArg api.BatchCreateSeriesMetadataRequest) error
 	/*
@@ -141,13 +149,15 @@ type SeriesMetadataServiceClient interface {
 	   Creates the series metadata and series of video channels in datasets, and records the time bounds of each
 	   series. Returns one entry per request, in request order, with the series metadata RID and the series UUID.
 
-	   A channel that already has series metadata keeps it, and its RID is returned, so retries are safe. The
-	   series is identified by the request's channel and tags, even when the channel already has series metadata.
-	   The caller needs permission to edit the metadata of every dataset.
+	   A video channel that already has series metadata keeps it, and its RID is returned, so retries are safe.
+	   The series is identified by the request's channel and tags, even when the channel already has series
+	   metadata. The caller needs permission to edit the metadata of every dataset.
 
 	   Errors:
 	   - INVALID_ARGUMENT (SeriesMetadata:DataSourcesNotFound): a dataset does not exist, or the caller cannot edit
 	     its metadata.
+	   - INVALID_ARGUMENT (SeriesMetadata:IncompatibleSeriesMetadataUpdate): a channel already has series metadata
+	     that is not video.
 	*/
 	BatchCreateVideoSeries(ctx context.Context, authHeader bearertoken.Token, requestArg api.BatchCreateVideoSeriesRequest) (api.BatchCreateVideoSeriesResponse, error)
 }
@@ -330,6 +340,8 @@ type SeriesMetadataServiceClientWithAuth interface {
 	   - INVALID_ARGUMENT (SeriesMetadata:InvalidDataSource): the data source is not a dataset or connection.
 	   - INVALID_ARGUMENT (SeriesMetadata:DataSourcesNotFound): the data source does not exist, or the caller cannot
 	     edit its metadata.
+	   - INVALID_ARGUMENT: the locator is an image locator, or a nominal locator of type IMAGE. Image channels are
+	     created only by image ingest.
 	*/
 	Create(ctx context.Context, requestArg api.CreateSeriesMetadataRequest) error
 	/*
@@ -344,6 +356,8 @@ type SeriesMetadataServiceClientWithAuth interface {
 	   - INVALID_ARGUMENT (SeriesMetadata:InvalidDataSource): a data source is not a dataset or connection.
 	   - INVALID_ARGUMENT (SeriesMetadata:DataSourcesNotFound): a data source does not exist, or the caller cannot
 	     edit its metadata.
+	   - INVALID_ARGUMENT: a locator is an image locator, or a nominal locator of type IMAGE. Image channels are
+	     created only by image ingest. Nothing is written.
 	*/
 	BatchCreate(ctx context.Context, requestArg api.BatchCreateSeriesMetadataRequest) error
 	/*
@@ -362,6 +376,8 @@ type SeriesMetadataServiceClientWithAuth interface {
 	     edit its metadata.
 	   - INVALID_ARGUMENT (SeriesMetadata:IncompatibleSeriesMetadataUpdate): the update changes the locator type
 	     or switches between numeric and non-numeric data.
+	   - INVALID_ARGUMENT: the locator is an image locator, or a nominal locator of type IMAGE. Image channels are
+	     created only by image ingest.
 	*/
 	CreateOrUpdate(ctx context.Context, requestArg api.CreateSeriesMetadataRequest) error
 	/*
@@ -378,6 +394,8 @@ type SeriesMetadataServiceClientWithAuth interface {
 	   - INVALID_ARGUMENT (SeriesMetadata:IncompatibleSeriesMetadataUpdate): one channel of a data source appears
 	     twice in the request, or an update changes the locator type or switches between numeric and non-numeric
 	     data.
+	   - INVALID_ARGUMENT: a locator is an image locator, or a nominal locator of type IMAGE. Image channels are
+	     created only by image ingest. Nothing is written.
 	*/
 	BatchCreateOrUpdate(ctx context.Context, requestArg api.BatchCreateSeriesMetadataRequest) error
 	/*
@@ -427,13 +445,15 @@ type SeriesMetadataServiceClientWithAuth interface {
 	   Creates the series metadata and series of video channels in datasets, and records the time bounds of each
 	   series. Returns one entry per request, in request order, with the series metadata RID and the series UUID.
 
-	   A channel that already has series metadata keeps it, and its RID is returned, so retries are safe. The
-	   series is identified by the request's channel and tags, even when the channel already has series metadata.
-	   The caller needs permission to edit the metadata of every dataset.
+	   A video channel that already has series metadata keeps it, and its RID is returned, so retries are safe.
+	   The series is identified by the request's channel and tags, even when the channel already has series
+	   metadata. The caller needs permission to edit the metadata of every dataset.
 
 	   Errors:
 	   - INVALID_ARGUMENT (SeriesMetadata:DataSourcesNotFound): a dataset does not exist, or the caller cannot edit
 	     its metadata.
+	   - INVALID_ARGUMENT (SeriesMetadata:IncompatibleSeriesMetadataUpdate): a channel already has series metadata
+	     that is not video.
 	*/
 	BatchCreateVideoSeries(ctx context.Context, requestArg api.BatchCreateVideoSeriesRequest) (api.BatchCreateVideoSeriesResponse, error)
 }

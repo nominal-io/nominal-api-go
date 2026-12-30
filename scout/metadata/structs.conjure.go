@@ -701,7 +701,10 @@ type SearchMetadataRequest struct {
 	   cannot view are ignored.
 	*/
 	Workspaces *[]rids.WorkspaceRid `json:"workspaces,omitempty" safelogging:"@Safe"`
-	// Case-insensitive substring filter.
+	/*
+	   Matches names that contain the text ignoring case, names that contain every word of the text ignoring
+	   case and punctuation ("flight id" finds flight_id), and names spelled like the text.
+	*/
 	SearchText *string `json:"searchText,omitempty"`
 	// Maximum number of items per page, from 1 to 10000. Defaults to 1000.
 	PageSize *int `json:"pageSize,omitempty"`

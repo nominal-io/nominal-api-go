@@ -313,6 +313,36 @@ func (o *BurstDiscVizDefinitionV1) UnmarshalYAML(unmarshal func(interface{}) err
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+/*
+Fires when the user clicks a button rendered beside a control. Until
+then, the value the user entered or selected stays in the control
+without being applied.
+*/
+type ButtonTrigger struct {
+	/*
+	   The text rendered on the button, which the client sizes to fit it.
+	   If present, must be non-empty and at most 128 characters. Absent
+	   means the client's default text.
+	*/
+	Label *string `json:"label,omitempty"`
+}
+
+func (o ButtonTrigger) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ButtonTrigger) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 type ButtonVizDefinitionV1 struct {
 	// The text rendered on the button.
 	Label  string    `json:"label"`
@@ -676,6 +706,109 @@ func (o DefaultFill) MarshalYAML() (interface{}, error) {
 }
 
 func (o *DefaultFill) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Fires when the user selects an option.
+type DropdownSelectTrigger struct{}
+
+func (o DropdownSelectTrigger) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *DropdownSelectTrigger) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+When trigger fires, sends the selected value to every entry in targets
+as a single command service SendCommands request.
+*/
+type DropdownSendCommandsAction struct {
+	// Absent means select.
+	Trigger *DropdownTrigger `json:"trigger,omitempty"`
+	/*
+	   The channels that receive the value. Must be non-empty, contain at
+	   most 32 entries, and name each variable at most once. Every target
+	   receives the same value, so each target's data type must match
+	   the type of options.
+	*/
+	Targets []CommandTarget `json:"targets"`
+	/*
+	   If present, the frontend must show a confirmation dialog and
+	   receive an explicit confirmation before sending the value.
+	*/
+	Confirmation *CommandConfirmation `json:"confirmation,omitempty"`
+}
+
+func (o DropdownSendCommandsAction) MarshalJSON() ([]byte, error) {
+	if o.Targets == nil {
+		o.Targets = make([]CommandTarget, 0)
+	}
+	type _tmpDropdownSendCommandsAction DropdownSendCommandsAction
+	return safejson.Marshal(_tmpDropdownSendCommandsAction(o))
+}
+
+func (o *DropdownSendCommandsAction) UnmarshalJSON(data []byte) error {
+	type _tmpDropdownSendCommandsAction DropdownSendCommandsAction
+	var rawDropdownSendCommandsAction _tmpDropdownSendCommandsAction
+	if err := safejson.Unmarshal(data, &rawDropdownSendCommandsAction); err != nil {
+		return err
+	}
+	if rawDropdownSendCommandsAction.Targets == nil {
+		rawDropdownSendCommandsAction.Targets = make([]CommandTarget, 0)
+	}
+	*o = DropdownSendCommandsAction(rawDropdownSendCommandsAction)
+	return nil
+}
+
+func (o DropdownSendCommandsAction) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *DropdownSendCommandsAction) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// A dropdown of fixed options whose selected value is applied by action.
+type DropdownVizDefinitionV1 struct {
+	// The label displayed with the dropdown.
+	Title   *string         `json:"title,omitempty"`
+	Options DropdownOptions `json:"options"`
+	// Absent means MEDIUM.
+	Size   *DropdownSize  `json:"size,omitempty"`
+	Action DropdownAction `json:"action"`
+}
+
+func (o DropdownVizDefinitionV1) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *DropdownVizDefinitionV1) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -1592,6 +1725,169 @@ func (o *GaugeVizDefinitionV1) UnmarshalYAML(unmarshal func(interface{}) error) 
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// Saved camera settings for a panel.
+type Geo3dCamera struct {
+	/*
+	   Camera mode the panel opens in. Overview is used when omitted, the followed plot is missing or disabled,
+	   the selected coordinate system is missing, or Earth mode is selected with Earth disabled.
+	*/
+	DefaultMode *Geo3dCameraMode `json:"defaultMode,omitempty"`
+}
+
+func (o Geo3dCamera) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dCamera) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type Geo3dCameraModeCoordinateSystem struct {
+	// ID of a coordinate system in the panel's defaultCoordinateSystem or coordinateSystems.
+	CoordinateSystemId string `json:"coordinateSystemId"`
+}
+
+func (o Geo3dCameraModeCoordinateSystem) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dCameraModeCoordinateSystem) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type Geo3dCameraModeEarth struct{}
+
+func (o Geo3dCameraModeEarth) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dCameraModeEarth) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type Geo3dCameraModeFollow struct {
+	// ID of the followed vehicle in plots or spatial plot in spatialPlots.
+	PlotId string `json:"plotId"`
+	// Which way the camera's frame turns with a vehicle. For spatial plots, the camera uses global orientation.
+	Orientation Geo3dCameraFollowOrientation `json:"orientation"`
+}
+
+func (o Geo3dCameraModeFollow) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dCameraModeFollow) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type Geo3dCameraModeOverview struct{}
+
+func (o Geo3dCameraModeOverview) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dCameraModeOverview) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// A right-handed Cartesian coordinate system, geolocated by a WGS84 origin. The origin only places it on Earth when the Earth is enabled.
+type Geo3dCoordinateSystem struct {
+	// Identifier that local positions use as coordinateSystemId. Unique within the panel.
+	Id string `json:"id"`
+	// Display name of the coordinate system.
+	Name string `json:"name"`
+	// Where the coordinate system is placed on the Earth. Only used when Earth is enabled.
+	Origin Geo3dCoordinateSystemOrigin `json:"origin"`
+	// Local axis that points away from the Earth's surface. Used only when forward is also set and orthogonal to it; otherwise the legacy axes (up Y, forward Z) are used.
+	Up *Geo3dModelAxis `json:"up,omitempty"`
+	// Local axis that points along the coordinate system's heading. With heading 0 it points north. Used only when up is also set and orthogonal to it; otherwise the legacy axes (up Y, forward Z) are used.
+	Forward *Geo3dModelAxis `json:"forward,omitempty"`
+	// Compass bearing of the forward axis, in degrees clockwise from north. It rotates the coordinate system about the up axis. Absent means 0. Only used when Earth is enabled.
+	Heading *float64 `json:"heading,omitempty"`
+}
+
+func (o Geo3dCoordinateSystem) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dCoordinateSystem) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// A WGS84 geodetic location.
+type Geo3dCoordinateSystemOriginWgs84 struct {
+	// Latitude, in degrees.
+	Latitude float64 `json:"latitude"`
+	// Longitude, in degrees.
+	Longitude float64 `json:"longitude"`
+	// Height, in meters above the WGS84 ellipsoid.
+	Height float64 `json:"height"`
+}
+
+func (o Geo3dCoordinateSystemOriginWgs84) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dCoordinateSystemOriginWgs84) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 /*
 Local Cartesian coordinate frame with no geographic reference.
 Coordinates are treated as scene-relative (metres).
@@ -1661,6 +1957,8 @@ type Geo3dDefinitionV1 struct {
 	LabelVisibility *Geo3dLabelVisibility `json:"labelVisibility,omitempty"`
 	// Whether to draw vehicle trails. Absent means true.
 	ShowTrails *bool `json:"showTrails,omitempty"`
+	// Whether to interpolate vehicle positions and orientations between recorded samples. Absent means true.
+	InterpolatePoses *bool `json:"interpolatePoses,omitempty"`
 	// Spatial dataset or channel plots in the 3D viewport.
 	SpatialPlots *[]GeoPlot3dSpatial `json:"spatialPlots,omitempty"`
 	// Polygon sets drawn in the 3D viewport, such as keep-out zones.
@@ -1672,6 +1970,12 @@ type Geo3dDefinitionV1 struct {
 	Crs *Geo3dCrs `json:"crs,omitempty"`
 	// Tile provider for the terrain basemap and height.
 	TileSource *Geo3dTileSource `json:"tileSource,omitempty"`
+	// The coordinate system for local positions that have no coordinateSystemId. Absent means the legacy orientation (up Y, forward Z) at the renderer's default location.
+	DefaultCoordinateSystem *Geo3dCoordinateSystem `json:"defaultCoordinateSystem,omitempty"`
+	// Additional coordinate systems that local positions select by coordinateSystemId. Absent means no saved coordinate systems.
+	CoordinateSystems *[]Geo3dCoordinateSystem `json:"coordinateSystems,omitempty"`
+	// The panel's saved camera settings. When omitted, the panel's default is Overview.
+	Camera *Geo3dCamera `json:"camera,omitempty"`
 }
 
 func (o Geo3dDefinitionV1) MarshalJSON() ([]byte, error) {
@@ -1745,6 +2049,76 @@ func (o Geo3dDisplayVectorSun) MarshalYAML() (interface{}, error) {
 }
 
 func (o *Geo3dDisplayVectorSun) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+A vehicle model from the 3D renderer's built-in fleet. Clients render a generic marker for a
+vehicle ID they do not recognize.
+*/
+type Geo3dFleetModel struct {
+	// The fleet vehicle ID, such as `helicopter` or `robotaxi`.
+	VehicleId string `json:"vehicleId"`
+}
+
+func (o Geo3dFleetModel) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dFleetModel) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type Geo3dFrameEditsV1 struct {
+	/*
+	   Client-owned JSON patch containing added frames, changes keyed by frame name, and removed frame names.
+	   An empty patch records that the plot uses vehicle frames.
+	*/
+	Edits map[string]interface{} `json:"edits"`
+}
+
+func (o Geo3dFrameEditsV1) MarshalJSON() ([]byte, error) {
+	if o.Edits == nil {
+		o.Edits = make(map[string]interface{})
+	}
+	type _tmpGeo3dFrameEditsV1 Geo3dFrameEditsV1
+	return safejson.Marshal(_tmpGeo3dFrameEditsV1(o))
+}
+
+func (o *Geo3dFrameEditsV1) UnmarshalJSON(data []byte) error {
+	type _tmpGeo3dFrameEditsV1 Geo3dFrameEditsV1
+	var rawGeo3dFrameEditsV1 _tmpGeo3dFrameEditsV1
+	if err := safejson.Unmarshal(data, &rawGeo3dFrameEditsV1); err != nil {
+		return err
+	}
+	if rawGeo3dFrameEditsV1.Edits == nil {
+		rawGeo3dFrameEditsV1.Edits = make(map[string]interface{})
+	}
+	*o = Geo3dFrameEditsV1(rawGeo3dFrameEditsV1)
+	return nil
+}
+
+func (o Geo3dFrameEditsV1) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dFrameEditsV1) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -1846,6 +2220,8 @@ type Geo3dPositionEcef struct {
 	EcefXVariableName api2.ChannelVariableName `json:"ecefXVariableName" safelogging:"@Unsafe"`
 	EcefYVariableName api2.ChannelVariableName `json:"ecefYVariableName" safelogging:"@Unsafe"`
 	EcefZVariableName api2.ChannelVariableName `json:"ecefZVariableName" safelogging:"@Unsafe"`
+	// Unit of the ECEF X, Y and Z channels. Absent means KILOMETERS.
+	Unit *Geo3dEcefUnit `json:"unit,omitempty"`
 }
 
 func (o Geo3dPositionEcef) MarshalYAML() (interface{}, error) {
@@ -1874,6 +2250,8 @@ type Geo3dPositionLocal struct {
 	XVariableName *api2.ChannelVariableName `json:"xVariableName,omitempty" safelogging:"@Unsafe"`
 	YVariableName *api2.ChannelVariableName `json:"yVariableName,omitempty" safelogging:"@Unsafe"`
 	ZVariableName *api2.ChannelVariableName `json:"zVariableName,omitempty" safelogging:"@Unsafe"`
+	// ID of the coordinate system these coordinates are expressed in. Absent means the panel's defaultCoordinateSystem.
+	CoordinateSystemId *string `json:"coordinateSystemId,omitempty"`
 }
 
 func (o Geo3dPositionLocal) MarshalYAML() (interface{}, error) {
@@ -1897,6 +2275,10 @@ type Geo3dPositionWgs84 struct {
 	LatitudeVariableName  api2.ChannelVariableName  `json:"latitudeVariableName" safelogging:"@Unsafe"`
 	LongitudeVariableName api2.ChannelVariableName  `json:"longitudeVariableName" safelogging:"@Unsafe"`
 	HeightVariableName    *api2.ChannelVariableName `json:"heightVariableName,omitempty" safelogging:"@Unsafe"`
+	// Surface the altitude is measured from. Absent means ELLIPSOID.
+	AltitudeReference *Geo3dAltitudeReference `json:"altitudeReference,omitempty"`
+	// Unit of the altitude channel. Absent means METERS.
+	AltitudeUnit *Geo3dAltitudeUnit `json:"altitudeUnit,omitempty"`
 }
 
 func (o Geo3dPositionWgs84) MarshalYAML() (interface{}, error) {
@@ -2140,6 +2522,28 @@ func (o *Geo3dSnapTerrain) UnmarshalYAML(unmarshal func(interface{}) error) erro
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// Coordinates in a coordinate system.
+type Geo3dSpatialCoordinateSystemLocal struct {
+	// ID of the coordinate system the points are in. Absent means the panel's defaultCoordinateSystem.
+	CoordinateSystemId *string `json:"coordinateSystemId,omitempty"`
+}
+
+func (o Geo3dSpatialCoordinateSystemLocal) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Geo3dSpatialCoordinateSystemLocal) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // A user-supplied XYZ tile provider.
 type Geo3dTileSourceCustom struct {
 	// Imagery tiles. Must be a valid URL containing {z}, {x}, and {y} exactly once each.
@@ -2257,9 +2661,16 @@ type GeoPlot3d struct {
 	Orientation           Geo3dOrientation              `json:"orientation"`
 	ModelLocalOrientation *Geo3dModelLocalOrientation   `json:"modelLocalOrientation,omitempty"`
 	// Optional surface snapping. Absent preserves the supplied position.
-	Snap           *Geo3dSnap            `json:"snap,omitempty"`
-	PlotSensors    *[]Geo3dSensor        `json:"plotSensors,omitempty"`
+	Snap        *Geo3dSnap     `json:"snap,omitempty"`
+	PlotSensors *[]Geo3dSensor `json:"plotSensors,omitempty"`
+	// Saved edits to the vehicle's frames.
+	FrameEdits     *Geo3dFrameEdits      `json:"frameEdits,omitempty"`
 	DisplayVectors *[]Geo3dDisplayVector `json:"displayVectors,omitempty"`
+	/*
+	   IDs of point-cloud plots in this panel's spatialPlots. Omitted or empty means no attachments.
+	   Writers may use each existing ID once across all vehicles. Readers ignore IDs for missing plots.
+	*/
+	PlotSpatialIds *[]string `json:"plotSpatialIds,omitempty"`
 }
 
 func (o GeoPlot3d) MarshalYAML() (interface{}, error) {
@@ -2331,6 +2742,12 @@ type GeoPlot3dSpatial struct {
 	   was added; clients should migrate via resolveGeo3dSpatialAppearance.
 	*/
 	Properties *GeoPlot3dSpatialProperties `json:"properties,omitempty"`
+	/*
+	   Cartesian coordinate system the asset's points are in. Absent means the asset's points are
+	   used as they are in the scene: ECEF when Earth is enabled, the local coordinates when it is
+	   disabled.
+	*/
+	CoordinateSystem *Geo3dSpatialCoordinateSystem `json:"coordinateSystem,omitempty"`
 }
 
 func (o GeoPlot3dSpatial) MarshalYAML() (interface{}, error) {
@@ -3655,6 +4072,191 @@ func (o *NumberInputVizDefinitionV1) UnmarshalYAML(unmarshal func(interface{}) e
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+/*
+Fires when the user commits a changed value: by releasing the thumb
+after a drag or track click, or by a keyboard step. Intermediate
+values during a drag are not applied.
+*/
+type NumberSliderCommitTrigger struct{}
+
+func (o NumberSliderCommitTrigger) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *NumberSliderCommitTrigger) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+The values the slider can select. All fields must be finite, and min
+must be less than max. An integer range is expressed with a whole min
+and a whole step.
+*/
+type NumberSliderRange struct {
+	// Inclusive lower bound of the track.
+	Min float64 `json:"min"`
+	// Inclusive upper bound of the track.
+	Max float64 `json:"max"`
+	/*
+	   Must be greater than zero. Valid values are min + k * step for an
+	   integer k, plus max. Also the increment for keyboard steps.
+	   Absent means any value in range is accepted, and the frontend
+	   chooses the keyboard increment.
+	*/
+	Step *float64 `json:"step,omitempty"`
+}
+
+func (o NumberSliderRange) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *NumberSliderRange) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+When trigger fires, sends the selected value as CommandValue.floatValue
+to every entry in targets, as a single command service SendCommands
+request.
+*/
+type NumberSliderSendCommandsAction struct {
+	// Absent means commit.
+	Trigger *NumberSliderTrigger `json:"trigger,omitempty"`
+	/*
+	   The channels that receive the value. Must be non-empty, contain at
+	   most 32 entries, and name each variable at most once. Each target
+	   must be a DOUBLE or INT channel. An INT channel accepts only whole
+	   values, so target one only when range has a whole min and a whole
+	   step.
+	*/
+	Targets []CommandTarget `json:"targets"`
+	/*
+	   If present, the frontend must show a confirmation dialog and
+	   receive an explicit confirmation before sending the value.
+	*/
+	Confirmation *CommandConfirmation `json:"confirmation,omitempty"`
+}
+
+func (o NumberSliderSendCommandsAction) MarshalJSON() ([]byte, error) {
+	if o.Targets == nil {
+		o.Targets = make([]CommandTarget, 0)
+	}
+	type _tmpNumberSliderSendCommandsAction NumberSliderSendCommandsAction
+	return safejson.Marshal(_tmpNumberSliderSendCommandsAction(o))
+}
+
+func (o *NumberSliderSendCommandsAction) UnmarshalJSON(data []byte) error {
+	type _tmpNumberSliderSendCommandsAction NumberSliderSendCommandsAction
+	var rawNumberSliderSendCommandsAction _tmpNumberSliderSendCommandsAction
+	if err := safejson.Unmarshal(data, &rawNumberSliderSendCommandsAction); err != nil {
+		return err
+	}
+	if rawNumberSliderSendCommandsAction.Targets == nil {
+		rawNumberSliderSendCommandsAction.Targets = make([]CommandTarget, 0)
+	}
+	*o = NumberSliderSendCommandsAction(rawNumberSliderSendCommandsAction)
+	return nil
+}
+
+func (o NumberSliderSendCommandsAction) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *NumberSliderSendCommandsAction) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+When trigger fires, edits a numeric constant compute variable instead
+of sending a command. The variable is not a regular series: its
+compute is a ConstantNumericSeries, and the selected value replaces
+that constant's DoubleConstant literal. The edit is saved with the
+variable, so it persists and every viewer sees the new value.
+*/
+// safelogging:@Unsafe
+type NumberSliderSetVariableConstantAction struct {
+	// Absent means commit.
+	Trigger *NumberSliderTrigger `json:"trigger,omitempty"`
+	/*
+	   Channel variable to edit, resolved by the document hosting this
+	   visualization. Must name a numeric constant compute variable (a
+	   ConstantNumericSeries with a literal value), not a physical series
+	   or any other compute.
+	*/
+	VariableName api2.ChannelVariableName `json:"variableName" safelogging:"@Unsafe"`
+}
+
+func (o NumberSliderSetVariableConstantAction) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *NumberSliderSetVariableConstantAction) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+A slider over a bounded numeric range whose selected value is applied
+by action. A value outside range, or off its step, is never applied.
+*/
+type NumberSliderVizDefinitionV1 struct {
+	// The label displayed with the slider.
+	Title *string           `json:"title,omitempty"`
+	Range NumberSliderRange `json:"range"`
+	// Unit label rendered beside the selected value, such as "psi". Display only; the value is applied as selected.
+	Unit *string `json:"unit,omitempty"`
+	// Absent means MEDIUM.
+	Size   *NumberSliderSize  `json:"size,omitempty"`
+	Action NumberSliderAction `json:"action"`
+}
+
+func (o NumberSliderVizDefinitionV1) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *NumberSliderVizDefinitionV1) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 type NumericArrayCellConfig struct {
 	Visualisation *NumericArrayVisualisation `json:"visualisation,omitempty"`
 	NumberFormat  *NumberFormat              `json:"numberFormat,omitempty"`
@@ -4364,6 +4966,8 @@ type PrimaryFlightDisplayVizDefinitionV1 struct {
 	Heading *PfdHeading `json:"heading,omitempty"`
 	// How sections show that their inputs have stopped updating. Absent never shows failure flags.
 	Staleness *PfdStaleness `json:"staleness,omitempty"`
+	// The colors of the attitude indicator's sky and ground. Absent uses DEFAULT.
+	Theme *PfdTheme `json:"theme,omitempty"`
 }
 
 func (o PrimaryFlightDisplayVizDefinitionV1) MarshalYAML() (interface{}, error) {
@@ -4668,6 +5272,112 @@ func (o SecondaryVariable) MarshalYAML() (interface{}, error) {
 }
 
 func (o *SecondaryVariable) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Fires when the user clicks a segment.
+type SegmentedButtonClickTrigger struct{}
+
+func (o SegmentedButtonClickTrigger) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *SegmentedButtonClickTrigger) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+When trigger fires, sends the clicked option's value to every entry in
+targets as a single command service SendCommands request.
+*/
+type SegmentedButtonSendCommandsAction struct {
+	// Absent means click.
+	Trigger *SegmentedButtonTrigger `json:"trigger,omitempty"`
+	/*
+	   The channels that receive the value. Must be non-empty, contain at
+	   most 32 entries, and name each variable at most once. Every target
+	   receives the same value, so each target's data type must match
+	   the type of options.
+	*/
+	Targets []CommandTarget `json:"targets"`
+	/*
+	   If present, the frontend must show a confirmation dialog and
+	   receive an explicit confirmation before sending the value.
+	*/
+	Confirmation *CommandConfirmation `json:"confirmation,omitempty"`
+}
+
+func (o SegmentedButtonSendCommandsAction) MarshalJSON() ([]byte, error) {
+	if o.Targets == nil {
+		o.Targets = make([]CommandTarget, 0)
+	}
+	type _tmpSegmentedButtonSendCommandsAction SegmentedButtonSendCommandsAction
+	return safejson.Marshal(_tmpSegmentedButtonSendCommandsAction(o))
+}
+
+func (o *SegmentedButtonSendCommandsAction) UnmarshalJSON(data []byte) error {
+	type _tmpSegmentedButtonSendCommandsAction SegmentedButtonSendCommandsAction
+	var rawSegmentedButtonSendCommandsAction _tmpSegmentedButtonSendCommandsAction
+	if err := safejson.Unmarshal(data, &rawSegmentedButtonSendCommandsAction); err != nil {
+		return err
+	}
+	if rawSegmentedButtonSendCommandsAction.Targets == nil {
+		rawSegmentedButtonSendCommandsAction.Targets = make([]CommandTarget, 0)
+	}
+	*o = SegmentedButtonSendCommandsAction(rawSegmentedButtonSendCommandsAction)
+	return nil
+}
+
+func (o SegmentedButtonSendCommandsAction) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *SegmentedButtonSendCommandsAction) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+A row of adjoined buttons, one per fixed option, whose clicked option's
+value is applied by action.
+*/
+type SegmentedButtonVizDefinitionV1 struct {
+	// The label displayed with the segmented button.
+	Title   *string                `json:"title,omitempty"`
+	Options SegmentedButtonOptions `json:"options"`
+	// Absent means MEDIUM.
+	Size   *SegmentedButtonSize  `json:"size,omitempty"`
+	Action SegmentedButtonAction `json:"action"`
+}
+
+func (o SegmentedButtonVizDefinitionV1) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *SegmentedButtonVizDefinitionV1) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -5274,6 +5984,156 @@ func (o StandardValve) MarshalYAML() (interface{}, error) {
 }
 
 func (o *StandardValve) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// One choice in a string dropdown.
+type StringDropdownOption struct {
+	/*
+	   The value sent when this option is selected. Must be non-empty and
+	   at most 256 characters.
+	*/
+	Value string `json:"value"`
+	/*
+	   The text displayed for this option. Absent means value is displayed.
+	   If present, must be non-empty and at most 256 characters.
+	*/
+	Label *string `json:"label,omitempty"`
+}
+
+func (o StringDropdownOption) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *StringDropdownOption) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type StringDropdownOptions struct {
+	/*
+	   The options, listed in display order. Must be non-empty, contain at
+	   most 256 entries, and give each value at most once.
+	*/
+	Options []StringDropdownOption `json:"options"`
+}
+
+func (o StringDropdownOptions) MarshalJSON() ([]byte, error) {
+	if o.Options == nil {
+		o.Options = make([]StringDropdownOption, 0)
+	}
+	type _tmpStringDropdownOptions StringDropdownOptions
+	return safejson.Marshal(_tmpStringDropdownOptions(o))
+}
+
+func (o *StringDropdownOptions) UnmarshalJSON(data []byte) error {
+	type _tmpStringDropdownOptions StringDropdownOptions
+	var rawStringDropdownOptions _tmpStringDropdownOptions
+	if err := safejson.Unmarshal(data, &rawStringDropdownOptions); err != nil {
+		return err
+	}
+	if rawStringDropdownOptions.Options == nil {
+		rawStringDropdownOptions.Options = make([]StringDropdownOption, 0)
+	}
+	*o = StringDropdownOptions(rawStringDropdownOptions)
+	return nil
+}
+
+func (o StringDropdownOptions) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *StringDropdownOptions) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// One segment in a string segmented button.
+type StringSegmentedButtonOption struct {
+	/*
+	   The value sent when this segment is clicked. Must be non-empty and
+	   at most 256 characters.
+	*/
+	Value string `json:"value"`
+	/*
+	   The text displayed on this segment. Absent means value is displayed.
+	   If present, must be non-empty and at most 256 characters.
+	*/
+	Label *string `json:"label,omitempty"`
+}
+
+func (o StringSegmentedButtonOption) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *StringSegmentedButtonOption) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type StringSegmentedButtonOptions struct {
+	/*
+	   The options, listed in display order. Must be non-empty, contain at
+	   most 16 entries, and give each value at most once.
+	*/
+	Options []StringSegmentedButtonOption `json:"options"`
+}
+
+func (o StringSegmentedButtonOptions) MarshalJSON() ([]byte, error) {
+	if o.Options == nil {
+		o.Options = make([]StringSegmentedButtonOption, 0)
+	}
+	type _tmpStringSegmentedButtonOptions StringSegmentedButtonOptions
+	return safejson.Marshal(_tmpStringSegmentedButtonOptions(o))
+}
+
+func (o *StringSegmentedButtonOptions) UnmarshalJSON(data []byte) error {
+	type _tmpStringSegmentedButtonOptions StringSegmentedButtonOptions
+	var rawStringSegmentedButtonOptions _tmpStringSegmentedButtonOptions
+	if err := safejson.Unmarshal(data, &rawStringSegmentedButtonOptions); err != nil {
+		return err
+	}
+	if rawStringSegmentedButtonOptions.Options == nil {
+		rawStringSegmentedButtonOptions.Options = make([]StringSegmentedButtonOption, 0)
+	}
+	*o = StringSegmentedButtonOptions(rawStringSegmentedButtonOptions)
+	return nil
+}
+
+func (o StringSegmentedButtonOptions) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *StringSegmentedButtonOptions) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -6066,6 +6926,138 @@ func (o *TimeSeriesTablePanelDefinitionV1) UnmarshalYAML(unmarshal func(interfac
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// The channel the toggle commands and the value it sends for each position.
+// safelogging:@Unsafe
+type ToggleCommand struct {
+	/*
+	   Channel variable naming the commandable series, resolved by the
+	   document hosting this visualization. Must resolve to a physical
+	   series (VariableLocator.series).
+	*/
+	VariableName api2.ChannelVariableName `json:"variableName" safelogging:"@Unsafe"`
+	/*
+	   Sent when the user switches the toggle on. Must match the channel's
+	   data type, as for VizCommand.value, and must differ from off.
+	*/
+	On VizCommandValue `json:"on"`
+	/*
+	   Sent when the user switches the toggle off. Must match the channel's
+	   data type, as for VizCommand.value, and must differ from on.
+	*/
+	Off VizCommandValue `json:"off"`
+}
+
+func (o ToggleCommand) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ToggleCommand) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Confirmation dialogs shown before the toggle sends a command.
+type ToggleConfirmation struct {
+	// If present, switching on requires explicit confirmation before the command is sent.
+	On *CommandConfirmation `json:"on,omitempty"`
+	// If present, switching off requires explicit confirmation before the command is sent.
+	Off *CommandConfirmation `json:"off,omitempty"`
+}
+
+func (o ToggleConfirmation) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ToggleConfirmation) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+A status channel that reports the toggle's position, for rigs whose
+readback differs from the command channel. Missing, non-finite or
+stale values render unknown.
+*/
+// safelogging:@Unsafe
+type ToggleFeedback struct {
+	// Channel variable providing the toggle's position.
+	VariableName api2.ChannelVariableName `json:"variableName" safelogging:"@Unsafe"`
+	// The position is on when the latest value matches. Checked before off.
+	On ValuePredicate `json:"on"`
+	/*
+	   The position is off when the latest value matches and on does not.
+	   Absent means any value that does not match on is off.
+	*/
+	Off *ValuePredicate `json:"off,omitempty"`
+}
+
+func (o ToggleFeedback) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ToggleFeedback) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+A two-position switch that commands one channel. Switching it on or
+off sends that position's value to the command channel, and its
+displayed position comes from feedback.
+*/
+// safelogging:@Unsafe
+type ToggleVizDefinitionV1 struct {
+	// The label displayed with the toggle.
+	Title   *string       `json:"title,omitempty"`
+	Command ToggleCommand `json:"command" safelogging:"@Unsafe"`
+	/*
+	   Where the toggle reads its position from. Absent reads the command
+	   channel: its latest value shows on when it equals command.on, off
+	   when it equals command.off, and unknown otherwise. A
+	   constantVariable value is compared by its current value.
+	*/
+	Feedback *ToggleFeedback `json:"feedback,omitempty"`
+	// Absent sends both positions without confirmation.
+	Confirmation *ToggleConfirmation `json:"confirmation,omitempty"`
+}
+
+func (o ToggleVizDefinitionV1) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ToggleVizDefinitionV1) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // Display relative timestamps as a total number of seconds.
 type TotalSecondsRelativeTimestampFormat struct{}
 
@@ -6789,6 +7781,18 @@ type ValueVizDefinitionV1 struct {
 	Staleness ValueVizStaleness `json:"staleness"`
 	// How the value renders, by the channel's data type.
 	Display ValueVizDisplay `json:"display"`
+	/*
+	   The plate behind the value. Absent is the client's neutral plate, which
+	   follows the viewer's theme. A reached threshold's color replaces it.
+	*/
+	Fill *ValueVizFill `json:"fill,omitempty"`
+	/*
+	   Outlines the plate and colors its text. A reached threshold's color
+	   replaces the text color but keeps the outline. Absent draws no outline,
+	   unless the fill would vanish into the canvas, and the client picks a
+	   text color that reads on the fill.
+	*/
+	OutlineColor *api.HexColor `json:"outlineColor,omitempty" safelogging:"@Safe"`
 }
 
 func (o ValueVizDefinitionV1) MarshalYAML() (interface{}, error) {
@@ -6925,6 +7929,24 @@ func (o ValueVizThresholdLimits) MarshalYAML() (interface{}, error) {
 }
 
 func (o *ValueVizThresholdLimits) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type ValueVizTransparentFill struct{}
+
+func (o ValueVizTransparentFill) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ValueVizTransparentFill) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err

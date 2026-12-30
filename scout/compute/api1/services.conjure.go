@@ -22,11 +22,12 @@ type ComputeServiceClient interface {
 
 	   Errors:
 	   - INVALID_ARGUMENT (Compute:SourceBlocked): queries from sourceRid are temporarily blocked.
+	   - INVALID_ARGUMENT (Compute:TooManyCombinedReadWindows): query exceeds limit of disjoint time windows after merging. Narrow the time range or select fewer runs.
 	   - INVALID_ARGUMENT: end is before start, or the graph cannot be evaluated, for example a variable has no value (Compute:MissingVariable), a ranges output sets maxRanges above the limit of 10,000 (Compute:TooManyRanges), or the query timed out (Compute:TimeoutExceeded).
 	   - PERMISSION_DENIED (Compute:NotAuthorized): the caller cannot read the data of a data source the graph uses.
 	   - INVALID_ARGUMENT (Security:ForbiddenCrossWorkspaceOperation): the graph uses data sources from more than one workspace, or a data source that is not in a workspace.
 	*/
-	Compute(ctx context.Context, authHeader bearertoken.Token, requestArg ComputeNodeRequest) (api.ComputeNodeResponse, error)
+	Compute(ctx context.Context, authHeader bearertoken.Token, requestArg ComputeNodeRequest) (ComputeNodeResponse, error)
 	/*
 	   Evaluates one compute graph once for each set of variable values in the parameterized context. Returns one result per set, in request order.
 
@@ -39,7 +40,7 @@ type ComputeServiceClient interface {
 	   - PERMISSION_DENIED (Compute:NotAuthorized): the caller cannot read the data of a data source that a set uses.
 	   - INVALID_ARGUMENT (Security:ForbiddenCrossWorkspaceOperation): the sets use data sources from more than one workspace.
 	*/
-	ParameterizedCompute(ctx context.Context, authHeader bearertoken.Token, requestArg ParameterizedComputeNodeRequest) (api.ParameterizedComputeNodeResponse, error)
+	ParameterizedCompute(ctx context.Context, authHeader bearertoken.Token, requestArg ParameterizedComputeNodeRequest) (ParameterizedComputeNodeResponse, error)
 	/*
 	   Gets the unit of the output of a compute graph without computing its data. A derived unit that equals exactly one cataloged unit is returned as that unit: a series in coulombs divided by a series in volts gives farads.
 
@@ -60,7 +61,7 @@ type ComputeServiceClient interface {
 	   - INVALID_ARGUMENT (Compute:SourceBlocked): queries from the sourceRid of any request are temporarily blocked. The whole call fails.
 	   - INVALID_ARGUMENT (Compute:TooManySubrequests): the request has more than 300 graphs.
 	*/
-	BatchComputeWithUnits(ctx context.Context, authHeader bearertoken.Token, requestArg BatchComputeWithUnitsRequest) (api.BatchComputeWithUnitsResponse, error)
+	BatchComputeWithUnits(ctx context.Context, authHeader bearertoken.Token, requestArg BatchComputeWithUnitsRequest) (BatchComputeWithUnitsResponse, error)
 	/*
 	   Gets the units of the outputs of several compute graphs, in request order, as computeUnits does for one.
 
@@ -78,7 +79,7 @@ type ComputeServiceClient interface {
 	   - PERMISSION_DENIED (Compute:NotAuthorized): the caller cannot read the data of a data source the graph uses.
 	   - INVALID_ARGUMENT (Security:ForbiddenCrossWorkspaceOperation): the graph uses data sources from more than one workspace.
 	*/
-	ComputeWithUnits(ctx context.Context, authHeader bearertoken.Token, requestArg ComputeWithUnitsRequest) (api.ComputeWithUnitsResponse, error)
+	ComputeWithUnits(ctx context.Context, authHeader bearertoken.Token, requestArg ComputeWithUnitsRequest) (ComputeWithUnitsResponse, error)
 	/*
 	   Best-effort cancellation of active compute requests. Each ID should be the request ID that
 	   the client originally passed when starting the request. A single request may correspond to
@@ -110,8 +111,8 @@ func NewComputeServiceClient(client httpclient.Client) ComputeServiceClient {
 	return &computeServiceClient{client: client}
 }
 
-func (c *computeServiceClient) Compute(ctx context.Context, authHeader bearertoken.Token, requestArg ComputeNodeRequest) (api.ComputeNodeResponse, error) {
-	var returnVal *api.ComputeNodeResponse
+func (c *computeServiceClient) Compute(ctx context.Context, authHeader bearertoken.Token, requestArg ComputeNodeRequest) (ComputeNodeResponse, error) {
+	var returnVal *ComputeNodeResponse
 	var requestParams []httpclient.RequestParam
 	requestParams = append(requestParams, httpclient.WithRPCMethodName("Compute"))
 	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
@@ -120,16 +121,16 @@ func (c *computeServiceClient) Compute(ctx context.Context, authHeader bearertok
 	requestParams = append(requestParams, httpclient.WithJSONResponse(&returnVal))
 	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
 	if _, err := c.client.Post(ctx, requestParams...); err != nil {
-		return *new(api.ComputeNodeResponse), werror.WrapWithContextParams(ctx, err, "compute failed")
+		return *new(ComputeNodeResponse), werror.WrapWithContextParams(ctx, err, "compute failed")
 	}
 	if returnVal == nil {
-		return *new(api.ComputeNodeResponse), werror.ErrorWithContextParams(ctx, "compute response cannot be nil")
+		return *new(ComputeNodeResponse), werror.ErrorWithContextParams(ctx, "compute response cannot be nil")
 	}
 	return *returnVal, nil
 }
 
-func (c *computeServiceClient) ParameterizedCompute(ctx context.Context, authHeader bearertoken.Token, requestArg ParameterizedComputeNodeRequest) (api.ParameterizedComputeNodeResponse, error) {
-	var returnVal *api.ParameterizedComputeNodeResponse
+func (c *computeServiceClient) ParameterizedCompute(ctx context.Context, authHeader bearertoken.Token, requestArg ParameterizedComputeNodeRequest) (ParameterizedComputeNodeResponse, error) {
+	var returnVal *ParameterizedComputeNodeResponse
 	var requestParams []httpclient.RequestParam
 	requestParams = append(requestParams, httpclient.WithRPCMethodName("ParameterizedCompute"))
 	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
@@ -138,10 +139,10 @@ func (c *computeServiceClient) ParameterizedCompute(ctx context.Context, authHea
 	requestParams = append(requestParams, httpclient.WithJSONResponse(&returnVal))
 	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
 	if _, err := c.client.Post(ctx, requestParams...); err != nil {
-		return *new(api.ParameterizedComputeNodeResponse), werror.WrapWithContextParams(ctx, err, "parameterizedCompute failed")
+		return *new(ParameterizedComputeNodeResponse), werror.WrapWithContextParams(ctx, err, "parameterizedCompute failed")
 	}
 	if returnVal == nil {
-		return *new(api.ParameterizedComputeNodeResponse), werror.ErrorWithContextParams(ctx, "parameterizedCompute response cannot be nil")
+		return *new(ParameterizedComputeNodeResponse), werror.ErrorWithContextParams(ctx, "parameterizedCompute response cannot be nil")
 	}
 	return *returnVal, nil
 }
@@ -164,8 +165,8 @@ func (c *computeServiceClient) ComputeUnits(ctx context.Context, authHeader bear
 	return *returnVal, nil
 }
 
-func (c *computeServiceClient) BatchComputeWithUnits(ctx context.Context, authHeader bearertoken.Token, requestArg BatchComputeWithUnitsRequest) (api.BatchComputeWithUnitsResponse, error) {
-	var returnVal *api.BatchComputeWithUnitsResponse
+func (c *computeServiceClient) BatchComputeWithUnits(ctx context.Context, authHeader bearertoken.Token, requestArg BatchComputeWithUnitsRequest) (BatchComputeWithUnitsResponse, error) {
+	var returnVal *BatchComputeWithUnitsResponse
 	var requestParams []httpclient.RequestParam
 	requestParams = append(requestParams, httpclient.WithRPCMethodName("BatchComputeWithUnits"))
 	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
@@ -174,10 +175,10 @@ func (c *computeServiceClient) BatchComputeWithUnits(ctx context.Context, authHe
 	requestParams = append(requestParams, httpclient.WithJSONResponse(&returnVal))
 	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
 	if _, err := c.client.Post(ctx, requestParams...); err != nil {
-		return *new(api.BatchComputeWithUnitsResponse), werror.WrapWithContextParams(ctx, err, "batchComputeWithUnits failed")
+		return *new(BatchComputeWithUnitsResponse), werror.WrapWithContextParams(ctx, err, "batchComputeWithUnits failed")
 	}
 	if returnVal == nil {
-		return *new(api.BatchComputeWithUnitsResponse), werror.ErrorWithContextParams(ctx, "batchComputeWithUnits response cannot be nil")
+		return *new(BatchComputeWithUnitsResponse), werror.ErrorWithContextParams(ctx, "batchComputeWithUnits response cannot be nil")
 	}
 	return *returnVal, nil
 }
@@ -200,8 +201,8 @@ func (c *computeServiceClient) BatchComputeUnits(ctx context.Context, authHeader
 	return *returnVal, nil
 }
 
-func (c *computeServiceClient) ComputeWithUnits(ctx context.Context, authHeader bearertoken.Token, requestArg ComputeWithUnitsRequest) (api.ComputeWithUnitsResponse, error) {
-	var returnVal *api.ComputeWithUnitsResponse
+func (c *computeServiceClient) ComputeWithUnits(ctx context.Context, authHeader bearertoken.Token, requestArg ComputeWithUnitsRequest) (ComputeWithUnitsResponse, error) {
+	var returnVal *ComputeWithUnitsResponse
 	var requestParams []httpclient.RequestParam
 	requestParams = append(requestParams, httpclient.WithRPCMethodName("ComputeWithUnits"))
 	requestParams = append(requestParams, httpclient.WithHeader("Authorization", fmt.Sprint("Bearer ", authHeader)))
@@ -210,10 +211,10 @@ func (c *computeServiceClient) ComputeWithUnits(ctx context.Context, authHeader 
 	requestParams = append(requestParams, httpclient.WithJSONResponse(&returnVal))
 	requestParams = append(requestParams, httpclient.WithRequestConjureErrorDecoder(conjureerrors.Decoder()))
 	if _, err := c.client.Post(ctx, requestParams...); err != nil {
-		return *new(api.ComputeWithUnitsResponse), werror.WrapWithContextParams(ctx, err, "computeWithUnits failed")
+		return *new(ComputeWithUnitsResponse), werror.WrapWithContextParams(ctx, err, "computeWithUnits failed")
 	}
 	if returnVal == nil {
-		return *new(api.ComputeWithUnitsResponse), werror.ErrorWithContextParams(ctx, "computeWithUnits response cannot be nil")
+		return *new(ComputeWithUnitsResponse), werror.ErrorWithContextParams(ctx, "computeWithUnits response cannot be nil")
 	}
 	return *returnVal, nil
 }
@@ -275,11 +276,12 @@ type ComputeServiceClientWithAuth interface {
 
 	   Errors:
 	   - INVALID_ARGUMENT (Compute:SourceBlocked): queries from sourceRid are temporarily blocked.
+	   - INVALID_ARGUMENT (Compute:TooManyCombinedReadWindows): query exceeds limit of disjoint time windows after merging. Narrow the time range or select fewer runs.
 	   - INVALID_ARGUMENT: end is before start, or the graph cannot be evaluated, for example a variable has no value (Compute:MissingVariable), a ranges output sets maxRanges above the limit of 10,000 (Compute:TooManyRanges), or the query timed out (Compute:TimeoutExceeded).
 	   - PERMISSION_DENIED (Compute:NotAuthorized): the caller cannot read the data of a data source the graph uses.
 	   - INVALID_ARGUMENT (Security:ForbiddenCrossWorkspaceOperation): the graph uses data sources from more than one workspace, or a data source that is not in a workspace.
 	*/
-	Compute(ctx context.Context, requestArg ComputeNodeRequest) (api.ComputeNodeResponse, error)
+	Compute(ctx context.Context, requestArg ComputeNodeRequest) (ComputeNodeResponse, error)
 	/*
 	   Evaluates one compute graph once for each set of variable values in the parameterized context. Returns one result per set, in request order.
 
@@ -292,7 +294,7 @@ type ComputeServiceClientWithAuth interface {
 	   - PERMISSION_DENIED (Compute:NotAuthorized): the caller cannot read the data of a data source that a set uses.
 	   - INVALID_ARGUMENT (Security:ForbiddenCrossWorkspaceOperation): the sets use data sources from more than one workspace.
 	*/
-	ParameterizedCompute(ctx context.Context, requestArg ParameterizedComputeNodeRequest) (api.ParameterizedComputeNodeResponse, error)
+	ParameterizedCompute(ctx context.Context, requestArg ParameterizedComputeNodeRequest) (ParameterizedComputeNodeResponse, error)
 	/*
 	   Gets the unit of the output of a compute graph without computing its data. A derived unit that equals exactly one cataloged unit is returned as that unit: a series in coulombs divided by a series in volts gives farads.
 
@@ -313,7 +315,7 @@ type ComputeServiceClientWithAuth interface {
 	   - INVALID_ARGUMENT (Compute:SourceBlocked): queries from the sourceRid of any request are temporarily blocked. The whole call fails.
 	   - INVALID_ARGUMENT (Compute:TooManySubrequests): the request has more than 300 graphs.
 	*/
-	BatchComputeWithUnits(ctx context.Context, requestArg BatchComputeWithUnitsRequest) (api.BatchComputeWithUnitsResponse, error)
+	BatchComputeWithUnits(ctx context.Context, requestArg BatchComputeWithUnitsRequest) (BatchComputeWithUnitsResponse, error)
 	/*
 	   Gets the units of the outputs of several compute graphs, in request order, as computeUnits does for one.
 
@@ -331,7 +333,7 @@ type ComputeServiceClientWithAuth interface {
 	   - PERMISSION_DENIED (Compute:NotAuthorized): the caller cannot read the data of a data source the graph uses.
 	   - INVALID_ARGUMENT (Security:ForbiddenCrossWorkspaceOperation): the graph uses data sources from more than one workspace.
 	*/
-	ComputeWithUnits(ctx context.Context, requestArg ComputeWithUnitsRequest) (api.ComputeWithUnitsResponse, error)
+	ComputeWithUnits(ctx context.Context, requestArg ComputeWithUnitsRequest) (ComputeWithUnitsResponse, error)
 	/*
 	   Best-effort cancellation of active compute requests. Each ID should be the request ID that
 	   the client originally passed when starting the request. A single request may correspond to
@@ -364,11 +366,11 @@ type computeServiceClientWithAuth struct {
 	authHeader bearertoken.Token
 }
 
-func (c *computeServiceClientWithAuth) Compute(ctx context.Context, requestArg ComputeNodeRequest) (api.ComputeNodeResponse, error) {
+func (c *computeServiceClientWithAuth) Compute(ctx context.Context, requestArg ComputeNodeRequest) (ComputeNodeResponse, error) {
 	return c.client.Compute(ctx, c.authHeader, requestArg)
 }
 
-func (c *computeServiceClientWithAuth) ParameterizedCompute(ctx context.Context, requestArg ParameterizedComputeNodeRequest) (api.ParameterizedComputeNodeResponse, error) {
+func (c *computeServiceClientWithAuth) ParameterizedCompute(ctx context.Context, requestArg ParameterizedComputeNodeRequest) (ParameterizedComputeNodeResponse, error) {
 	return c.client.ParameterizedCompute(ctx, c.authHeader, requestArg)
 }
 
@@ -376,7 +378,7 @@ func (c *computeServiceClientWithAuth) ComputeUnits(ctx context.Context, request
 	return c.client.ComputeUnits(ctx, c.authHeader, requestArg)
 }
 
-func (c *computeServiceClientWithAuth) BatchComputeWithUnits(ctx context.Context, requestArg BatchComputeWithUnitsRequest) (api.BatchComputeWithUnitsResponse, error) {
+func (c *computeServiceClientWithAuth) BatchComputeWithUnits(ctx context.Context, requestArg BatchComputeWithUnitsRequest) (BatchComputeWithUnitsResponse, error) {
 	return c.client.BatchComputeWithUnits(ctx, c.authHeader, requestArg)
 }
 
@@ -384,7 +386,7 @@ func (c *computeServiceClientWithAuth) BatchComputeUnits(ctx context.Context, re
 	return c.client.BatchComputeUnits(ctx, c.authHeader, requestArg)
 }
 
-func (c *computeServiceClientWithAuth) ComputeWithUnits(ctx context.Context, requestArg ComputeWithUnitsRequest) (api.ComputeWithUnitsResponse, error) {
+func (c *computeServiceClientWithAuth) ComputeWithUnits(ctx context.Context, requestArg ComputeWithUnitsRequest) (ComputeWithUnitsResponse, error) {
 	return c.client.ComputeWithUnits(ctx, c.authHeader, requestArg)
 }
 
@@ -409,18 +411,18 @@ type computeServiceClientWithTokenProvider struct {
 	tokenProvider httpclient.TokenProvider
 }
 
-func (c *computeServiceClientWithTokenProvider) Compute(ctx context.Context, requestArg ComputeNodeRequest) (api.ComputeNodeResponse, error) {
+func (c *computeServiceClientWithTokenProvider) Compute(ctx context.Context, requestArg ComputeNodeRequest) (ComputeNodeResponse, error) {
 	token, err := c.tokenProvider(ctx)
 	if err != nil {
-		return *new(api.ComputeNodeResponse), err
+		return *new(ComputeNodeResponse), err
 	}
 	return c.client.Compute(ctx, bearertoken.Token(token), requestArg)
 }
 
-func (c *computeServiceClientWithTokenProvider) ParameterizedCompute(ctx context.Context, requestArg ParameterizedComputeNodeRequest) (api.ParameterizedComputeNodeResponse, error) {
+func (c *computeServiceClientWithTokenProvider) ParameterizedCompute(ctx context.Context, requestArg ParameterizedComputeNodeRequest) (ParameterizedComputeNodeResponse, error) {
 	token, err := c.tokenProvider(ctx)
 	if err != nil {
-		return *new(api.ParameterizedComputeNodeResponse), err
+		return *new(ParameterizedComputeNodeResponse), err
 	}
 	return c.client.ParameterizedCompute(ctx, bearertoken.Token(token), requestArg)
 }
@@ -433,10 +435,10 @@ func (c *computeServiceClientWithTokenProvider) ComputeUnits(ctx context.Context
 	return c.client.ComputeUnits(ctx, bearertoken.Token(token), requestArg)
 }
 
-func (c *computeServiceClientWithTokenProvider) BatchComputeWithUnits(ctx context.Context, requestArg BatchComputeWithUnitsRequest) (api.BatchComputeWithUnitsResponse, error) {
+func (c *computeServiceClientWithTokenProvider) BatchComputeWithUnits(ctx context.Context, requestArg BatchComputeWithUnitsRequest) (BatchComputeWithUnitsResponse, error) {
 	token, err := c.tokenProvider(ctx)
 	if err != nil {
-		return *new(api.BatchComputeWithUnitsResponse), err
+		return *new(BatchComputeWithUnitsResponse), err
 	}
 	return c.client.BatchComputeWithUnits(ctx, bearertoken.Token(token), requestArg)
 }
@@ -449,10 +451,10 @@ func (c *computeServiceClientWithTokenProvider) BatchComputeUnits(ctx context.Co
 	return c.client.BatchComputeUnits(ctx, bearertoken.Token(token), requestArg)
 }
 
-func (c *computeServiceClientWithTokenProvider) ComputeWithUnits(ctx context.Context, requestArg ComputeWithUnitsRequest) (api.ComputeWithUnitsResponse, error) {
+func (c *computeServiceClientWithTokenProvider) ComputeWithUnits(ctx context.Context, requestArg ComputeWithUnitsRequest) (ComputeWithUnitsResponse, error) {
 	token, err := c.tokenProvider(ctx)
 	if err != nil {
-		return *new(api.ComputeWithUnitsResponse), err
+		return *new(ComputeWithUnitsResponse), err
 	}
 	return c.client.ComputeWithUnits(ctx, bearertoken.Token(token), requestArg)
 }

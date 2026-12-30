@@ -17,12 +17,21 @@ const (
 	AssetSortField_CREATED_AT AssetSortField_Value = "CREATED_AT"
 	// Start time of the asset's most recent run. Assets with no runs sort last.
 	AssetSortField_MOST_RECENT_RUN_START AssetSortField_Value = "MOST_RECENT_RUN_START"
-	AssetSortField_UNKNOWN               AssetSortField_Value = "UNKNOWN"
+	/*
+	   Orders the assets the query matches, best first whatever isDescending says, by how well the asset title
+	   matches the query's searchText and exactSubstring text: the same title ignoring case and punctuation
+	   first, then a title whose words start with the text's words in order, then a title with every word of the
+	   text as a whole word, then a title holding every word, then title and description together holding every
+	   word, each ordered by trigram similarity. It does not change which assets match.
+	   Ties order by CREATED_AT descending. Without text in the query, orders like CREATED_AT.
+	*/
+	AssetSortField_RELEVANCE AssetSortField_Value = "RELEVANCE"
+	AssetSortField_UNKNOWN   AssetSortField_Value = "UNKNOWN"
 )
 
 // AssetSortField_Values returns all known variants of AssetSortField.
 func AssetSortField_Values() []AssetSortField_Value {
-	return []AssetSortField_Value{AssetSortField_NAME, AssetSortField_CREATED_AT, AssetSortField_MOST_RECENT_RUN_START}
+	return []AssetSortField_Value{AssetSortField_NAME, AssetSortField_CREATED_AT, AssetSortField_MOST_RECENT_RUN_START, AssetSortField_RELEVANCE}
 }
 
 func New_AssetSortField(value AssetSortField_Value) AssetSortField {
@@ -32,7 +41,7 @@ func New_AssetSortField(value AssetSortField_Value) AssetSortField {
 // IsUnknown returns false for all known variants of AssetSortField and true otherwise.
 func (e AssetSortField) IsUnknown() bool {
 	switch e.val {
-	case AssetSortField_NAME, AssetSortField_CREATED_AT, AssetSortField_MOST_RECENT_RUN_START:
+	case AssetSortField_NAME, AssetSortField_CREATED_AT, AssetSortField_MOST_RECENT_RUN_START, AssetSortField_RELEVANCE:
 		return false
 	}
 	return true
@@ -63,6 +72,8 @@ func (e *AssetSortField) UnmarshalText(data []byte) error {
 		*e = New_AssetSortField(AssetSortField_CREATED_AT)
 	case "MOST_RECENT_RUN_START":
 		*e = New_AssetSortField(AssetSortField_MOST_RECENT_RUN_START)
+	case "RELEVANCE":
+		*e = New_AssetSortField(AssetSortField_RELEVANCE)
 	}
 	return nil
 }

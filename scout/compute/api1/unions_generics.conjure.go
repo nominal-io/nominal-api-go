@@ -699,6 +699,11 @@ func (u *ComputeNodeWithT[T]) Accept(ctx context.Context, v ComputeNodeVisitorWi
 			return result, fmt.Errorf("field \"video\" is required")
 		}
 		return v.VisitVideo(ctx, *u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return result, fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return v.VisitTimeFrequency(ctx, *u.timeFrequency)
 	case "raw":
 		if u.raw == nil {
 			return result, fmt.Errorf("field \"raw\" is required")
@@ -707,7 +712,7 @@ func (u *ComputeNodeWithT[T]) Accept(ctx context.Context, v ComputeNodeVisitorWi
 	}
 }
 
-func (u *ComputeNodeWithT[T]) AcceptFuncs(enumFunc func(EnumSeries) (T, error), numericFunc func(NumericSeries) (T, error), logFunc func(LogSeries) (T, error), rangesFunc func(RangeSeries) (T, error), arrayFunc func(ArraySeries) (T, error), struct_Func func(StructSeries) (T, error), curveFitFunc func(CurveFit) (T, error), curveV2Func func(CurveFitV2) (T, error), videoFunc func(api.Reference) (T, error), rawFunc func(api.Reference) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *ComputeNodeWithT[T]) AcceptFuncs(enumFunc func(EnumSeries) (T, error), numericFunc func(NumericSeries) (T, error), logFunc func(LogSeries) (T, error), rangesFunc func(RangeSeries) (T, error), arrayFunc func(ArraySeries) (T, error), struct_Func func(StructSeries) (T, error), curveFitFunc func(CurveFit) (T, error), curveV2Func func(CurveFitV2) (T, error), videoFunc func(api.Reference) (T, error), timeFrequencyFunc func(api.TimeFrequencySeries) (T, error), rawFunc func(api.Reference) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -760,6 +765,11 @@ func (u *ComputeNodeWithT[T]) AcceptFuncs(enumFunc func(EnumSeries) (T, error), 
 			return result, fmt.Errorf("field \"video\" is required")
 		}
 		return videoFunc(*u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return result, fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return timeFrequencyFunc(*u.timeFrequency)
 	case "raw":
 		if u.raw == nil {
 			return result, fmt.Errorf("field \"raw\" is required")
@@ -813,6 +823,11 @@ func (u *ComputeNodeWithT[T]) VideoNoopSuccess(api.Reference) (T, error) {
 	return result, nil
 }
 
+func (u *ComputeNodeWithT[T]) TimeFrequencyNoopSuccess(api.TimeFrequencySeries) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *ComputeNodeWithT[T]) RawNoopSuccess(api.Reference) (T, error) {
 	var result T
 	return result, nil
@@ -833,7 +848,708 @@ type ComputeNodeVisitorWithT[T any] interface {
 	VisitCurveFit(ctx context.Context, v CurveFit) (T, error)
 	VisitCurveV2(ctx context.Context, v CurveFitV2) (T, error)
 	VisitVideo(ctx context.Context, v api.Reference) (T, error)
+	VisitTimeFrequency(ctx context.Context, v api.TimeFrequencySeries) (T, error)
 	VisitRaw(ctx context.Context, v api.Reference) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type ComputeNodeResponseWithT[T any] ComputeNodeResponse
+
+func (u *ComputeNodeResponseWithT[T]) Accept(ctx context.Context, v ComputeNodeResponseVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "range":
+		if u.range_ == nil {
+			return result, fmt.Errorf("field \"range\" is required")
+		}
+		return v.VisitRange(ctx, *u.range_)
+	case "rangesSummary":
+		if u.rangesSummary == nil {
+			return result, fmt.Errorf("field \"rangesSummary\" is required")
+		}
+		return v.VisitRangesSummary(ctx, *u.rangesSummary)
+	case "rangeValue":
+		var rangeValue *api.Range
+		if u.rangeValue != nil {
+			rangeValue = *u.rangeValue
+		}
+		return v.VisitRangeValue(ctx, rangeValue)
+	case "numeric":
+		if u.numeric == nil {
+			return result, fmt.Errorf("field \"numeric\" is required")
+		}
+		return v.VisitNumeric(ctx, *u.numeric)
+	case "bucketedNumeric":
+		if u.bucketedNumeric == nil {
+			return result, fmt.Errorf("field \"bucketedNumeric\" is required")
+		}
+		return v.VisitBucketedNumeric(ctx, *u.bucketedNumeric)
+	case "numericPoint":
+		var numericPoint *api.NumericPoint
+		if u.numericPoint != nil {
+			numericPoint = *u.numericPoint
+		}
+		return v.VisitNumericPoint(ctx, numericPoint)
+	case "singlePoint":
+		var singlePoint *api.SinglePoint
+		if u.singlePoint != nil {
+			singlePoint = *u.singlePoint
+		}
+		return v.VisitSinglePoint(ctx, singlePoint)
+	case "arrowNumeric":
+		if u.arrowNumeric == nil {
+			return result, fmt.Errorf("field \"arrowNumeric\" is required")
+		}
+		return v.VisitArrowNumeric(ctx, *u.arrowNumeric)
+	case "arrowBucketedNumeric":
+		if u.arrowBucketedNumeric == nil {
+			return result, fmt.Errorf("field \"arrowBucketedNumeric\" is required")
+		}
+		return v.VisitArrowBucketedNumeric(ctx, *u.arrowBucketedNumeric)
+	case "enum":
+		if u.enum == nil {
+			return result, fmt.Errorf("field \"enum\" is required")
+		}
+		return v.VisitEnum(ctx, *u.enum)
+	case "enumPoint":
+		var enumPoint *api.EnumPoint
+		if u.enumPoint != nil {
+			enumPoint = *u.enumPoint
+		}
+		return v.VisitEnumPoint(ctx, enumPoint)
+	case "bucketedEnum":
+		if u.bucketedEnum == nil {
+			return result, fmt.Errorf("field \"bucketedEnum\" is required")
+		}
+		return v.VisitBucketedEnum(ctx, *u.bucketedEnum)
+	case "arrowEnum":
+		if u.arrowEnum == nil {
+			return result, fmt.Errorf("field \"arrowEnum\" is required")
+		}
+		return v.VisitArrowEnum(ctx, *u.arrowEnum)
+	case "arrowBucketedEnum":
+		if u.arrowBucketedEnum == nil {
+			return result, fmt.Errorf("field \"arrowBucketedEnum\" is required")
+		}
+		return v.VisitArrowBucketedEnum(ctx, *u.arrowBucketedEnum)
+	case "pagedLog":
+		if u.pagedLog == nil {
+			return result, fmt.Errorf("field \"pagedLog\" is required")
+		}
+		return v.VisitPagedLog(ctx, *u.pagedLog)
+	case "logPoint":
+		var logPoint *api.LogPoint
+		if u.logPoint != nil {
+			logPoint = *u.logPoint
+		}
+		return v.VisitLogPoint(ctx, logPoint)
+	case "arrowLog":
+		if u.arrowLog == nil {
+			return result, fmt.Errorf("field \"arrowLog\" is required")
+		}
+		return v.VisitArrowLog(ctx, *u.arrowLog)
+	case "cartesian":
+		if u.cartesian == nil {
+			return result, fmt.Errorf("field \"cartesian\" is required")
+		}
+		return v.VisitCartesian(ctx, *u.cartesian)
+	case "bucketedCartesian":
+		if u.bucketedCartesian == nil {
+			return result, fmt.Errorf("field \"bucketedCartesian\" is required")
+		}
+		return v.VisitBucketedCartesian(ctx, *u.bucketedCartesian)
+	case "bucketedCartesian3d":
+		if u.bucketedCartesian3d == nil {
+			return result, fmt.Errorf("field \"bucketedCartesian3d\" is required")
+		}
+		return v.VisitBucketedCartesian3d(ctx, *u.bucketedCartesian3d)
+	case "frequencyDomain":
+		if u.frequencyDomain == nil {
+			return result, fmt.Errorf("field \"frequencyDomain\" is required")
+		}
+		return v.VisitFrequencyDomain(ctx, *u.frequencyDomain)
+	case "frequencyDomainV2":
+		if u.frequencyDomainV2 == nil {
+			return result, fmt.Errorf("field \"frequencyDomainV2\" is required")
+		}
+		return v.VisitFrequencyDomainV2(ctx, *u.frequencyDomainV2)
+	case "spectrogram":
+		if u.spectrogram == nil {
+			return result, fmt.Errorf("field \"spectrogram\" is required")
+		}
+		return v.VisitSpectrogram(ctx, *u.spectrogram)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return result, fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return v.VisitTimeFrequency(ctx, *u.timeFrequency)
+	case "arrowTimeFrequency":
+		if u.arrowTimeFrequency == nil {
+			return result, fmt.Errorf("field \"arrowTimeFrequency\" is required")
+		}
+		return v.VisitArrowTimeFrequency(ctx, *u.arrowTimeFrequency)
+	case "bucketedFrequencyDomain":
+		if u.bucketedFrequencyDomain == nil {
+			return result, fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
+		}
+		return v.VisitBucketedFrequencyDomain(ctx, *u.bucketedFrequencyDomain)
+	case "numericHistogram":
+		if u.numericHistogram == nil {
+			return result, fmt.Errorf("field \"numericHistogram\" is required")
+		}
+		return v.VisitNumericHistogram(ctx, *u.numericHistogram)
+	case "enumHistogram":
+		if u.enumHistogram == nil {
+			return result, fmt.Errorf("field \"enumHistogram\" is required")
+		}
+		return v.VisitEnumHistogram(ctx, *u.enumHistogram)
+	case "curveFit":
+		if u.curveFit == nil {
+			return result, fmt.Errorf("field \"curveFit\" is required")
+		}
+		return v.VisitCurveFit(ctx, *u.curveFit)
+	case "curveFitV2":
+		if u.curveFitV2 == nil {
+			return result, fmt.Errorf("field \"curveFitV2\" is required")
+		}
+		return v.VisitCurveFitV2(ctx, *u.curveFitV2)
+	case "grouped":
+		if u.grouped == nil {
+			return result, fmt.Errorf("field \"grouped\" is required")
+		}
+		return v.VisitGrouped(ctx, *u.grouped)
+	case "array":
+		if u.array == nil {
+			return result, fmt.Errorf("field \"array\" is required")
+		}
+		return v.VisitArray(ctx, *u.array)
+	case "bucketedStruct":
+		if u.bucketedStruct == nil {
+			return result, fmt.Errorf("field \"bucketedStruct\" is required")
+		}
+		return v.VisitBucketedStruct(ctx, *u.bucketedStruct)
+	case "arrowStruct":
+		if u.arrowStruct == nil {
+			return result, fmt.Errorf("field \"arrowStruct\" is required")
+		}
+		return v.VisitArrowStruct(ctx, *u.arrowStruct)
+	case "fullResolution":
+		if u.fullResolution == nil {
+			return result, fmt.Errorf("field \"fullResolution\" is required")
+		}
+		return v.VisitFullResolution(ctx, *u.fullResolution)
+	case "arrowBucketedMultivariate":
+		if u.arrowBucketedMultivariate == nil {
+			return result, fmt.Errorf("field \"arrowBucketedMultivariate\" is required")
+		}
+		return v.VisitArrowBucketedMultivariate(ctx, *u.arrowBucketedMultivariate)
+	case "multivariate":
+		if u.multivariate == nil {
+			return result, fmt.Errorf("field \"multivariate\" is required")
+		}
+		return v.VisitMultivariate(ctx, *u.multivariate)
+	}
+}
+
+func (u *ComputeNodeResponseWithT[T]) AcceptFuncs(range_Func func([]api.Range) (T, error), rangesSummaryFunc func(api.RangesSummary) (T, error), rangeValueFunc func(*api.Range) (T, error), numericFunc func(api.NumericPlot) (T, error), bucketedNumericFunc func(api.BucketedNumericPlot) (T, error), numericPointFunc func(*api.NumericPoint) (T, error), singlePointFunc func(*api.SinglePoint) (T, error), arrowNumericFunc func(ArrowPlot) (T, error), arrowBucketedNumericFunc func(ArrowPlot) (T, error), enumFunc func(api.EnumPlot) (T, error), enumPointFunc func(*api.EnumPoint) (T, error), bucketedEnumFunc func(api.BucketedEnumPlot) (T, error), arrowEnumFunc func(ArrowPlot) (T, error), arrowBucketedEnumFunc func(ArrowPlot) (T, error), pagedLogFunc func(api.PagedLogPlot) (T, error), logPointFunc func(*api.LogPoint) (T, error), arrowLogFunc func(ArrowPlot) (T, error), cartesianFunc func(api.CartesianPlot) (T, error), bucketedCartesianFunc func(api.BucketedCartesianPlot) (T, error), bucketedCartesian3dFunc func(api.BucketedCartesian3dPlot) (T, error), frequencyDomainFunc func(api.FrequencyDomainPlot) (T, error), frequencyDomainV2Func func(api.FrequencyDomainPlotV2) (T, error), spectrogramFunc func(api.SpectrogramPlot) (T, error), timeFrequencyFunc func(api.TimeFrequencySamples) (T, error), arrowTimeFrequencyFunc func(ArrowPlot) (T, error), bucketedFrequencyDomainFunc func(api.BucketedFrequencyDomainPlot) (T, error), numericHistogramFunc func(api.NumericHistogramPlot) (T, error), enumHistogramFunc func(api.EnumHistogramPlot) (T, error), curveFitFunc func(api.CurveFitResult) (T, error), curveFitV2Func func(api.CurveFitResultV2) (T, error), groupedFunc func(GroupedComputeNodeResponses) (T, error), arrayFunc func(api.ArrowArrayPlot) (T, error), bucketedStructFunc func(ArrowPlot) (T, error), arrowStructFunc func(ArrowPlot) (T, error), fullResolutionFunc func(ArrowPlot) (T, error), arrowBucketedMultivariateFunc func(ArrowPlot) (T, error), multivariateFunc func(api.BucketedMultivariatePlot) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "range":
+		if u.range_ == nil {
+			return result, fmt.Errorf("field \"range\" is required")
+		}
+		return range_Func(*u.range_)
+	case "rangesSummary":
+		if u.rangesSummary == nil {
+			return result, fmt.Errorf("field \"rangesSummary\" is required")
+		}
+		return rangesSummaryFunc(*u.rangesSummary)
+	case "rangeValue":
+		var rangeValue *api.Range
+		if u.rangeValue != nil {
+			rangeValue = *u.rangeValue
+		}
+		return rangeValueFunc(rangeValue)
+	case "numeric":
+		if u.numeric == nil {
+			return result, fmt.Errorf("field \"numeric\" is required")
+		}
+		return numericFunc(*u.numeric)
+	case "bucketedNumeric":
+		if u.bucketedNumeric == nil {
+			return result, fmt.Errorf("field \"bucketedNumeric\" is required")
+		}
+		return bucketedNumericFunc(*u.bucketedNumeric)
+	case "numericPoint":
+		var numericPoint *api.NumericPoint
+		if u.numericPoint != nil {
+			numericPoint = *u.numericPoint
+		}
+		return numericPointFunc(numericPoint)
+	case "singlePoint":
+		var singlePoint *api.SinglePoint
+		if u.singlePoint != nil {
+			singlePoint = *u.singlePoint
+		}
+		return singlePointFunc(singlePoint)
+	case "arrowNumeric":
+		if u.arrowNumeric == nil {
+			return result, fmt.Errorf("field \"arrowNumeric\" is required")
+		}
+		return arrowNumericFunc(*u.arrowNumeric)
+	case "arrowBucketedNumeric":
+		if u.arrowBucketedNumeric == nil {
+			return result, fmt.Errorf("field \"arrowBucketedNumeric\" is required")
+		}
+		return arrowBucketedNumericFunc(*u.arrowBucketedNumeric)
+	case "enum":
+		if u.enum == nil {
+			return result, fmt.Errorf("field \"enum\" is required")
+		}
+		return enumFunc(*u.enum)
+	case "enumPoint":
+		var enumPoint *api.EnumPoint
+		if u.enumPoint != nil {
+			enumPoint = *u.enumPoint
+		}
+		return enumPointFunc(enumPoint)
+	case "bucketedEnum":
+		if u.bucketedEnum == nil {
+			return result, fmt.Errorf("field \"bucketedEnum\" is required")
+		}
+		return bucketedEnumFunc(*u.bucketedEnum)
+	case "arrowEnum":
+		if u.arrowEnum == nil {
+			return result, fmt.Errorf("field \"arrowEnum\" is required")
+		}
+		return arrowEnumFunc(*u.arrowEnum)
+	case "arrowBucketedEnum":
+		if u.arrowBucketedEnum == nil {
+			return result, fmt.Errorf("field \"arrowBucketedEnum\" is required")
+		}
+		return arrowBucketedEnumFunc(*u.arrowBucketedEnum)
+	case "pagedLog":
+		if u.pagedLog == nil {
+			return result, fmt.Errorf("field \"pagedLog\" is required")
+		}
+		return pagedLogFunc(*u.pagedLog)
+	case "logPoint":
+		var logPoint *api.LogPoint
+		if u.logPoint != nil {
+			logPoint = *u.logPoint
+		}
+		return logPointFunc(logPoint)
+	case "arrowLog":
+		if u.arrowLog == nil {
+			return result, fmt.Errorf("field \"arrowLog\" is required")
+		}
+		return arrowLogFunc(*u.arrowLog)
+	case "cartesian":
+		if u.cartesian == nil {
+			return result, fmt.Errorf("field \"cartesian\" is required")
+		}
+		return cartesianFunc(*u.cartesian)
+	case "bucketedCartesian":
+		if u.bucketedCartesian == nil {
+			return result, fmt.Errorf("field \"bucketedCartesian\" is required")
+		}
+		return bucketedCartesianFunc(*u.bucketedCartesian)
+	case "bucketedCartesian3d":
+		if u.bucketedCartesian3d == nil {
+			return result, fmt.Errorf("field \"bucketedCartesian3d\" is required")
+		}
+		return bucketedCartesian3dFunc(*u.bucketedCartesian3d)
+	case "frequencyDomain":
+		if u.frequencyDomain == nil {
+			return result, fmt.Errorf("field \"frequencyDomain\" is required")
+		}
+		return frequencyDomainFunc(*u.frequencyDomain)
+	case "frequencyDomainV2":
+		if u.frequencyDomainV2 == nil {
+			return result, fmt.Errorf("field \"frequencyDomainV2\" is required")
+		}
+		return frequencyDomainV2Func(*u.frequencyDomainV2)
+	case "spectrogram":
+		if u.spectrogram == nil {
+			return result, fmt.Errorf("field \"spectrogram\" is required")
+		}
+		return spectrogramFunc(*u.spectrogram)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return result, fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return timeFrequencyFunc(*u.timeFrequency)
+	case "arrowTimeFrequency":
+		if u.arrowTimeFrequency == nil {
+			return result, fmt.Errorf("field \"arrowTimeFrequency\" is required")
+		}
+		return arrowTimeFrequencyFunc(*u.arrowTimeFrequency)
+	case "bucketedFrequencyDomain":
+		if u.bucketedFrequencyDomain == nil {
+			return result, fmt.Errorf("field \"bucketedFrequencyDomain\" is required")
+		}
+		return bucketedFrequencyDomainFunc(*u.bucketedFrequencyDomain)
+	case "numericHistogram":
+		if u.numericHistogram == nil {
+			return result, fmt.Errorf("field \"numericHistogram\" is required")
+		}
+		return numericHistogramFunc(*u.numericHistogram)
+	case "enumHistogram":
+		if u.enumHistogram == nil {
+			return result, fmt.Errorf("field \"enumHistogram\" is required")
+		}
+		return enumHistogramFunc(*u.enumHistogram)
+	case "curveFit":
+		if u.curveFit == nil {
+			return result, fmt.Errorf("field \"curveFit\" is required")
+		}
+		return curveFitFunc(*u.curveFit)
+	case "curveFitV2":
+		if u.curveFitV2 == nil {
+			return result, fmt.Errorf("field \"curveFitV2\" is required")
+		}
+		return curveFitV2Func(*u.curveFitV2)
+	case "grouped":
+		if u.grouped == nil {
+			return result, fmt.Errorf("field \"grouped\" is required")
+		}
+		return groupedFunc(*u.grouped)
+	case "array":
+		if u.array == nil {
+			return result, fmt.Errorf("field \"array\" is required")
+		}
+		return arrayFunc(*u.array)
+	case "bucketedStruct":
+		if u.bucketedStruct == nil {
+			return result, fmt.Errorf("field \"bucketedStruct\" is required")
+		}
+		return bucketedStructFunc(*u.bucketedStruct)
+	case "arrowStruct":
+		if u.arrowStruct == nil {
+			return result, fmt.Errorf("field \"arrowStruct\" is required")
+		}
+		return arrowStructFunc(*u.arrowStruct)
+	case "fullResolution":
+		if u.fullResolution == nil {
+			return result, fmt.Errorf("field \"fullResolution\" is required")
+		}
+		return fullResolutionFunc(*u.fullResolution)
+	case "arrowBucketedMultivariate":
+		if u.arrowBucketedMultivariate == nil {
+			return result, fmt.Errorf("field \"arrowBucketedMultivariate\" is required")
+		}
+		return arrowBucketedMultivariateFunc(*u.arrowBucketedMultivariate)
+	case "multivariate":
+		if u.multivariate == nil {
+			return result, fmt.Errorf("field \"multivariate\" is required")
+		}
+		return multivariateFunc(*u.multivariate)
+	}
+}
+
+func (u *ComputeNodeResponseWithT[T]) RangeNoopSuccess([]api.Range) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) RangesSummaryNoopSuccess(api.RangesSummary) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) RangeValueNoopSuccess(*api.Range) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) NumericNoopSuccess(api.NumericPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) BucketedNumericNoopSuccess(api.BucketedNumericPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) NumericPointNoopSuccess(*api.NumericPoint) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) SinglePointNoopSuccess(*api.SinglePoint) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ArrowNumericNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ArrowBucketedNumericNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) EnumNoopSuccess(api.EnumPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) EnumPointNoopSuccess(*api.EnumPoint) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) BucketedEnumNoopSuccess(api.BucketedEnumPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ArrowEnumNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ArrowBucketedEnumNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) PagedLogNoopSuccess(api.PagedLogPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) LogPointNoopSuccess(*api.LogPoint) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ArrowLogNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) CartesianNoopSuccess(api.CartesianPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) BucketedCartesianNoopSuccess(api.BucketedCartesianPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) BucketedCartesian3dNoopSuccess(api.BucketedCartesian3dPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) FrequencyDomainNoopSuccess(api.FrequencyDomainPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) FrequencyDomainV2NoopSuccess(api.FrequencyDomainPlotV2) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) SpectrogramNoopSuccess(api.SpectrogramPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) TimeFrequencyNoopSuccess(api.TimeFrequencySamples) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ArrowTimeFrequencyNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) BucketedFrequencyDomainNoopSuccess(api.BucketedFrequencyDomainPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) NumericHistogramNoopSuccess(api.NumericHistogramPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) EnumHistogramNoopSuccess(api.EnumHistogramPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) CurveFitNoopSuccess(api.CurveFitResult) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) CurveFitV2NoopSuccess(api.CurveFitResultV2) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) GroupedNoopSuccess(GroupedComputeNodeResponses) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ArrayNoopSuccess(api.ArrowArrayPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) BucketedStructNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ArrowStructNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) FullResolutionNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ArrowBucketedMultivariateNoopSuccess(ArrowPlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) MultivariateNoopSuccess(api.BucketedMultivariatePlot) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResponseWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type ComputeNodeResponseVisitorWithT[T any] interface {
+	VisitRange(ctx context.Context, v []api.Range) (T, error)
+	VisitRangesSummary(ctx context.Context, v api.RangesSummary) (T, error)
+	VisitRangeValue(ctx context.Context, v *api.Range) (T, error)
+	VisitNumeric(ctx context.Context, v api.NumericPlot) (T, error)
+	VisitBucketedNumeric(ctx context.Context, v api.BucketedNumericPlot) (T, error)
+	VisitNumericPoint(ctx context.Context, v *api.NumericPoint) (T, error)
+	VisitSinglePoint(ctx context.Context, v *api.SinglePoint) (T, error)
+	VisitArrowNumeric(ctx context.Context, v ArrowPlot) (T, error)
+	VisitArrowBucketedNumeric(ctx context.Context, v ArrowPlot) (T, error)
+	VisitEnum(ctx context.Context, v api.EnumPlot) (T, error)
+	VisitEnumPoint(ctx context.Context, v *api.EnumPoint) (T, error)
+	VisitBucketedEnum(ctx context.Context, v api.BucketedEnumPlot) (T, error)
+	VisitArrowEnum(ctx context.Context, v ArrowPlot) (T, error)
+	VisitArrowBucketedEnum(ctx context.Context, v ArrowPlot) (T, error)
+	VisitPagedLog(ctx context.Context, v api.PagedLogPlot) (T, error)
+	VisitLogPoint(ctx context.Context, v *api.LogPoint) (T, error)
+	VisitArrowLog(ctx context.Context, v ArrowPlot) (T, error)
+	VisitCartesian(ctx context.Context, v api.CartesianPlot) (T, error)
+	VisitBucketedCartesian(ctx context.Context, v api.BucketedCartesianPlot) (T, error)
+	VisitBucketedCartesian3d(ctx context.Context, v api.BucketedCartesian3dPlot) (T, error)
+	VisitFrequencyDomain(ctx context.Context, v api.FrequencyDomainPlot) (T, error)
+	VisitFrequencyDomainV2(ctx context.Context, v api.FrequencyDomainPlotV2) (T, error)
+	VisitSpectrogram(ctx context.Context, v api.SpectrogramPlot) (T, error)
+	VisitTimeFrequency(ctx context.Context, v api.TimeFrequencySamples) (T, error)
+	VisitArrowTimeFrequency(ctx context.Context, v ArrowPlot) (T, error)
+	VisitBucketedFrequencyDomain(ctx context.Context, v api.BucketedFrequencyDomainPlot) (T, error)
+	VisitNumericHistogram(ctx context.Context, v api.NumericHistogramPlot) (T, error)
+	VisitEnumHistogram(ctx context.Context, v api.EnumHistogramPlot) (T, error)
+	VisitCurveFit(ctx context.Context, v api.CurveFitResult) (T, error)
+	VisitCurveFitV2(ctx context.Context, v api.CurveFitResultV2) (T, error)
+	VisitGrouped(ctx context.Context, v GroupedComputeNodeResponses) (T, error)
+	VisitArray(ctx context.Context, v api.ArrowArrayPlot) (T, error)
+	VisitBucketedStruct(ctx context.Context, v ArrowPlot) (T, error)
+	VisitArrowStruct(ctx context.Context, v ArrowPlot) (T, error)
+	VisitFullResolution(ctx context.Context, v ArrowPlot) (T, error)
+	VisitArrowBucketedMultivariate(ctx context.Context, v ArrowPlot) (T, error)
+	VisitMultivariate(ctx context.Context, v api.BucketedMultivariatePlot) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type ComputeNodeResultWithT[T any] ComputeNodeResult
+
+func (u *ComputeNodeResultWithT[T]) Accept(ctx context.Context, v ComputeNodeResultVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "success":
+		if u.success == nil {
+			return result, fmt.Errorf("field \"success\" is required")
+		}
+		return v.VisitSuccess(ctx, *u.success)
+	case "error":
+		if u.error == nil {
+			return result, fmt.Errorf("field \"error\" is required")
+		}
+		return v.VisitError(ctx, *u.error)
+	}
+}
+
+func (u *ComputeNodeResultWithT[T]) AcceptFuncs(successFunc func(ComputeNodeResponse) (T, error), errorFunc func(api.ErrorResult) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "success":
+		if u.success == nil {
+			return result, fmt.Errorf("field \"success\" is required")
+		}
+		return successFunc(*u.success)
+	case "error":
+		if u.error == nil {
+			return result, fmt.Errorf("field \"error\" is required")
+		}
+		return errorFunc(*u.error)
+	}
+}
+
+func (u *ComputeNodeResultWithT[T]) SuccessNoopSuccess(ComputeNodeResponse) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResultWithT[T]) ErrorNoopSuccess(api.ErrorResult) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *ComputeNodeResultWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type ComputeNodeResultVisitorWithT[T any] interface {
+	VisitSuccess(ctx context.Context, v ComputeNodeResponse) (T, error)
+	VisitError(ctx context.Context, v api.ErrorResult) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -1194,6 +1910,11 @@ func (u *DatasetWithT[T]) Accept(ctx context.Context, v DatasetVisitorWithT[T]) 
 			return result, fmt.Errorf("field \"dropSeries\" is required")
 		}
 		return v.VisitDropSeries(ctx, *u.dropSeries)
+	case "renameSeries":
+		if u.renameSeries == nil {
+			return result, fmt.Errorf("field \"renameSeries\" is required")
+		}
+		return v.VisitRenameSeries(ctx, *u.renameSeries)
 	case "reference":
 		if u.reference == nil {
 			return result, fmt.Errorf("field \"reference\" is required")
@@ -1204,10 +1925,20 @@ func (u *DatasetWithT[T]) Accept(ctx context.Context, v DatasetVisitorWithT[T]) 
 			return result, fmt.Errorf("field \"withDimensions\" is required")
 		}
 		return v.VisitWithDimensions(ctx, *u.withDimensions)
+	case "entitySet":
+		if u.entitySet == nil {
+			return result, fmt.Errorf("field \"entitySet\" is required")
+		}
+		return v.VisitEntitySet(ctx, *u.entitySet)
+	case "traverseRelation":
+		if u.traverseRelation == nil {
+			return result, fmt.Errorf("field \"traverseRelation\" is required")
+		}
+		return v.VisitTraverseRelation(ctx, *u.traverseRelation)
 	}
 }
 
-func (u *DatasetWithT[T]) AcceptFuncs(assetFunc func(api.Asset) (T, error), runFunc func(api.Run) (T, error), savedFunc func(api.SavedDataset) (T, error), searchFunc func(SearchDataset) (T, error), combineFunc func(CombinedDataset) (T, error), tagFunc func(TaggedDataset) (T, error), filterFunc func(FilteredDataset) (T, error), timeShiftFunc func(TimeShiftedDataset) (T, error), alignByAnchorFunc func(AnchorAlignedDataset) (T, error), withSeriesFunc func(WithSeriesDataset) (T, error), dropSeriesFunc func(DropSeriesDataset) (T, error), referenceFunc func(api.DatasetReference) (T, error), withDimensionsFunc func(DimensionsDataset) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *DatasetWithT[T]) AcceptFuncs(assetFunc func(api.Asset) (T, error), runFunc func(api.Run) (T, error), savedFunc func(api.SavedDataset) (T, error), searchFunc func(SearchDataset) (T, error), combineFunc func(CombinedDataset) (T, error), tagFunc func(TaggedDataset) (T, error), filterFunc func(FilteredDataset) (T, error), timeShiftFunc func(TimeShiftedDataset) (T, error), alignByAnchorFunc func(AnchorAlignedDataset) (T, error), withSeriesFunc func(WithSeriesDataset) (T, error), dropSeriesFunc func(DropSeriesDataset) (T, error), renameSeriesFunc func(RenameSeriesDataset) (T, error), referenceFunc func(api.DatasetReference) (T, error), withDimensionsFunc func(DimensionsDataset) (T, error), entitySetFunc func(api.EntitySetDataset) (T, error), traverseRelationFunc func(RelationTraversalDataset) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -1270,6 +2001,11 @@ func (u *DatasetWithT[T]) AcceptFuncs(assetFunc func(api.Asset) (T, error), runF
 			return result, fmt.Errorf("field \"dropSeries\" is required")
 		}
 		return dropSeriesFunc(*u.dropSeries)
+	case "renameSeries":
+		if u.renameSeries == nil {
+			return result, fmt.Errorf("field \"renameSeries\" is required")
+		}
+		return renameSeriesFunc(*u.renameSeries)
 	case "reference":
 		if u.reference == nil {
 			return result, fmt.Errorf("field \"reference\" is required")
@@ -1280,6 +2016,16 @@ func (u *DatasetWithT[T]) AcceptFuncs(assetFunc func(api.Asset) (T, error), runF
 			return result, fmt.Errorf("field \"withDimensions\" is required")
 		}
 		return withDimensionsFunc(*u.withDimensions)
+	case "entitySet":
+		if u.entitySet == nil {
+			return result, fmt.Errorf("field \"entitySet\" is required")
+		}
+		return entitySetFunc(*u.entitySet)
+	case "traverseRelation":
+		if u.traverseRelation == nil {
+			return result, fmt.Errorf("field \"traverseRelation\" is required")
+		}
+		return traverseRelationFunc(*u.traverseRelation)
 	}
 }
 
@@ -1338,12 +2084,27 @@ func (u *DatasetWithT[T]) DropSeriesNoopSuccess(DropSeriesDataset) (T, error) {
 	return result, nil
 }
 
+func (u *DatasetWithT[T]) RenameSeriesNoopSuccess(RenameSeriesDataset) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *DatasetWithT[T]) ReferenceNoopSuccess(api.DatasetReference) (T, error) {
 	var result T
 	return result, nil
 }
 
 func (u *DatasetWithT[T]) WithDimensionsNoopSuccess(DimensionsDataset) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *DatasetWithT[T]) EntitySetNoopSuccess(api.EntitySetDataset) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *DatasetWithT[T]) TraverseRelationNoopSuccess(RelationTraversalDataset) (T, error) {
 	var result T
 	return result, nil
 }
@@ -1365,8 +2126,11 @@ type DatasetVisitorWithT[T any] interface {
 	VisitAlignByAnchor(ctx context.Context, v AnchorAlignedDataset) (T, error)
 	VisitWithSeries(ctx context.Context, v WithSeriesDataset) (T, error)
 	VisitDropSeries(ctx context.Context, v DropSeriesDataset) (T, error)
+	VisitRenameSeries(ctx context.Context, v RenameSeriesDataset) (T, error)
 	VisitReference(ctx context.Context, v api.DatasetReference) (T, error)
 	VisitWithDimensions(ctx context.Context, v DimensionsDataset) (T, error)
+	VisitEntitySet(ctx context.Context, v api.EntitySetDataset) (T, error)
+	VisitTraverseRelation(ctx context.Context, v RelationTraversalDataset) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -2941,10 +3705,15 @@ func (u *MultivariateInputWithT[T]) Accept(ctx context.Context, v MultivariateIn
 			return result, fmt.Errorf("field \"enum\" is required")
 		}
 		return v.VisitEnum(ctx, *u.enum)
+	case "rangeStatistics":
+		if u.rangeStatistics == nil {
+			return result, fmt.Errorf("field \"rangeStatistics\" is required")
+		}
+		return v.VisitRangeStatistics(ctx, *u.rangeStatistics)
 	}
 }
 
-func (u *MultivariateInputWithT[T]) AcceptFuncs(numericFunc func(MultivariateNumericInput) (T, error), enumFunc func(MultivariateEnumInput) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *MultivariateInputWithT[T]) AcceptFuncs(numericFunc func(MultivariateNumericInput) (T, error), enumFunc func(MultivariateEnumInput) (T, error), rangeStatisticsFunc func(MultivariateRangeStatisticsInput) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -2962,6 +3731,11 @@ func (u *MultivariateInputWithT[T]) AcceptFuncs(numericFunc func(MultivariateNum
 			return result, fmt.Errorf("field \"enum\" is required")
 		}
 		return enumFunc(*u.enum)
+	case "rangeStatistics":
+		if u.rangeStatistics == nil {
+			return result, fmt.Errorf("field \"rangeStatistics\" is required")
+		}
+		return rangeStatisticsFunc(*u.rangeStatistics)
 	}
 }
 
@@ -2975,6 +3749,11 @@ func (u *MultivariateInputWithT[T]) EnumNoopSuccess(MultivariateEnumInput) (T, e
 	return result, nil
 }
 
+func (u *MultivariateInputWithT[T]) RangeStatisticsNoopSuccess(MultivariateRangeStatisticsInput) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *MultivariateInputWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -2983,6 +3762,7 @@ func (u *MultivariateInputWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 type MultivariateInputVisitorWithT[T any] interface {
 	VisitNumeric(ctx context.Context, v MultivariateNumericInput) (T, error)
 	VisitEnum(ctx context.Context, v MultivariateEnumInput) (T, error)
+	VisitRangeStatistics(ctx context.Context, v MultivariateRangeStatisticsInput) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -3263,6 +4043,11 @@ func (u *NumericSeriesWithT[T]) Accept(ctx context.Context, v NumericSeriesVisit
 			return result, fmt.Errorf("field \"atan2\" is required")
 		}
 		return v.VisitAtan2(ctx, *u.atan2)
+	case "geoDistance":
+		if u.geoDistance == nil {
+			return result, fmt.Errorf("field \"geoDistance\" is required")
+		}
+		return v.VisitGeoDistance(ctx, *u.geoDistance)
 	case "max":
 		if u.max == nil {
 			return result, fmt.Errorf("field \"max\" is required")
@@ -3298,6 +4083,11 @@ func (u *NumericSeriesWithT[T]) Accept(ctx context.Context, v NumericSeriesVisit
 			return result, fmt.Errorf("field \"constant\" is required")
 		}
 		return v.VisitConstant(ctx, *u.constant)
+	case "selectEntityDuration":
+		if u.selectEntityDuration == nil {
+			return result, fmt.Errorf("field \"selectEntityDuration\" is required")
+		}
+		return v.VisitSelectEntityDuration(ctx, *u.selectEntityDuration)
 	case "selectNewestPoints":
 		if u.selectNewestPoints == nil {
 			return result, fmt.Errorf("field \"selectNewestPoints\" is required")
@@ -3533,6 +4323,11 @@ func (u *NumericSeriesWithT[T]) Accept(ctx context.Context, v NumericSeriesVisit
 			return result, fmt.Errorf("field \"refpropV2\" is required")
 		}
 		return v.VisitRefpropV2(ctx, *u.refpropV2)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return result, fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return v.VisitTableLookup(ctx, *u.tableLookup)
 	case "extractFromStruct":
 		if u.extractFromStruct == nil {
 			return result, fmt.Errorf("field \"extractFromStruct\" is required")
@@ -3616,7 +4411,7 @@ func (u *NumericSeriesWithT[T]) Accept(ctx context.Context, v NumericSeriesVisit
 	}
 }
 
-func (u *NumericSeriesWithT[T]) AcceptFuncs(absFunc func(Abs) (T, error), negateFunc func(Negate) (T, error), cosFunc func(Cos) (T, error), sinFunc func(Sin) (T, error), tanFunc func(Tan) (T, error), acosFunc func(Acos) (T, error), asinFunc func(Asin) (T, error), lnFunc func(Ln) (T, error), log10Func func(Log10) (T, error), sqrtFunc func(Sqrt) (T, error), addFunc func(Add) (T, error), subtractFunc func(Subtract) (T, error), multiplyFunc func(Multiply) (T, error), divideFunc func(Divide) (T, error), floorDivideFunc func(FloorDivide) (T, error), powerFunc func(Power) (T, error), moduloFunc func(Modulo) (T, error), atan2Func func(Atan2) (T, error), maxFunc func(MaxSeries) (T, error), meanFunc func(MeanSeries) (T, error), minFunc func(MinSeries) (T, error), sumFunc func(SumSeries) (T, error), unionFunc func(NumericUnionSeries) (T, error), productFunc func(ProductSeries) (T, error), constantFunc func(api.ConstantNumericSeries) (T, error), selectNewestPointsFunc func(SelectNewestPointsSeries) (T, error), selectNumericFunc func(SelectSeries) (T, error), selectNumericPropertyFunc func(SelectProperty) (T, error), selectOldestPointsFunc func(SelectOldestPointsSeries) (T, error), bitAndFunc func(BitAnd) (T, error), bitOrFunc func(BitOr) (T, error), bitXorFunc func(BitXor) (T, error), bitShiftRightFunc func(BitShiftRight) (T, error), bitShiftLeftFunc func(BitShiftLeft) (T, error), bitTestFunc func(BitTest) (T, error), ifElseFunc func(NumericIfElseSeries) (T, error), numericAggregationFunc func(NumericAggregation) (T, error), countDuplicateFunc func(EnumCountDuplicateSeries) (T, error), cumulativeSumFunc func(CumulativeSumSeries) (T, error), derivativeFunc func(DerivativeSeries) (T, error), integralFunc func(IntegralSeries) (T, error), zScoreFunc func(ZscoreSeries) (T, error), rawFunc func(api.Reference) (T, error), derivedFunc func(DerivedSeries) (T, error), resampleFunc func(NumericResampleSeries) (T, error), resampleV2Func func(NumericResampleSeriesV2) (T, error), nthPointDownsampleFunc func(NumericNthPointDownsampleSeries) (T, error), largestTriangleThreeBucketsFunc func(NumericLargestTriangleThreeBucketsSeries) (T, error), signalFilterFunc func(SignalFilterSeries) (T, error), timeDifferenceFunc func(TimeDifferenceSeries) (T, error), absoluteTimestampFunc func(AbsoluteTimestampSeries) (T, error), timeRangeFilterFunc func(NumericTimeRangeFilterSeries) (T, error), timeShiftFunc func(NumericTimeShiftSeries) (T, error), timeShiftV2Func func(NumericTimeShiftSeriesV2) (T, error), unitConversionFunc func(UnitConversionSeries) (T, error), unitOverrideFunc func(UnitOverrideSeries) (T, error), valueDifferenceFunc func(ValueDifferenceSeries) (T, error), filterTransformationFunc func(NumericFilterTransformationSeries) (T, error), filterWhereFunc func(NumericFilterWhereSeries) (T, error), thresholdFilterFunc func(NumericThresholdFilterSeries) (T, error), approximateFilterFunc func(NumericApproximateFilterSeries) (T, error), dropNanFunc func(NumericNanFilter) (T, error), select1dArrayIndexFunc func(SelectIndexFrom1dNumericArraySeries) (T, error), aggregateUnderRangesFunc func(AggregateUnderRangesSeries) (T, error), rangeDurationFunc func(RangeDurationSeries) (T, error), groupWithinRangesV2Func func(GroupWithinRangesSeriesV2) (T, error), filterByExpressionFunc func(FilterByExpressionSeries) (T, error), scalarUdfFunc func(ScalarUdfSeries) (T, error), enumToNumericFunc func(EnumToNumericSeries) (T, error), containsFunc func(ContainsSeries) (T, error), refpropFunc func(RefpropSeries) (T, error), refpropV2Func func(RefpropSeriesV2) (T, error), extractFromStructFunc func(ExtractNumericFromStructSeries) (T, error), tagByIntervalsFunc func(TagByIntervalsSeries) (T, error), filterByTagFunc func(NumericTagFilterSeries) (T, error), selectTagsFunc func(NumericSelectTagsSeries) (T, error), pairByTagFunc func(NumericPairByTagSeries) (T, error), toStartOfIntervalFunc func(NumericToStartOfIntervalSeries) (T, error), phaseUnwrapFunc func(PhaseUnwrapSeries) (T, error), aggregateFunc func(AggregateNumericSeries) (T, error), rollingOperationFunc func(RollingOperationSeries) (T, error), bitOperationFunc func(BitOperationSeries) (T, error), channelFunc func(api.ChannelSeries) (T, error), offsetFunc func(OffsetSeries) (T, error), scaleFunc func(ScaleSeries) (T, error), arithmeticFunc func(ArithmeticSeries) (T, error), unaryArithmeticFunc func(UnaryArithmeticSeries) (T, error), binaryArithmeticFunc func(BinaryArithmeticSeries) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *NumericSeriesWithT[T]) AcceptFuncs(absFunc func(Abs) (T, error), negateFunc func(Negate) (T, error), cosFunc func(Cos) (T, error), sinFunc func(Sin) (T, error), tanFunc func(Tan) (T, error), acosFunc func(Acos) (T, error), asinFunc func(Asin) (T, error), lnFunc func(Ln) (T, error), log10Func func(Log10) (T, error), sqrtFunc func(Sqrt) (T, error), addFunc func(Add) (T, error), subtractFunc func(Subtract) (T, error), multiplyFunc func(Multiply) (T, error), divideFunc func(Divide) (T, error), floorDivideFunc func(FloorDivide) (T, error), powerFunc func(Power) (T, error), moduloFunc func(Modulo) (T, error), atan2Func func(Atan2) (T, error), geoDistanceFunc func(GeoDistance) (T, error), maxFunc func(MaxSeries) (T, error), meanFunc func(MeanSeries) (T, error), minFunc func(MinSeries) (T, error), sumFunc func(SumSeries) (T, error), unionFunc func(NumericUnionSeries) (T, error), productFunc func(ProductSeries) (T, error), constantFunc func(api.ConstantNumericSeries) (T, error), selectEntityDurationFunc func(SelectEntityDurationSeries) (T, error), selectNewestPointsFunc func(SelectNewestPointsSeries) (T, error), selectNumericFunc func(SelectSeries) (T, error), selectNumericPropertyFunc func(SelectProperty) (T, error), selectOldestPointsFunc func(SelectOldestPointsSeries) (T, error), bitAndFunc func(BitAnd) (T, error), bitOrFunc func(BitOr) (T, error), bitXorFunc func(BitXor) (T, error), bitShiftRightFunc func(BitShiftRight) (T, error), bitShiftLeftFunc func(BitShiftLeft) (T, error), bitTestFunc func(BitTest) (T, error), ifElseFunc func(NumericIfElseSeries) (T, error), numericAggregationFunc func(NumericAggregation) (T, error), countDuplicateFunc func(EnumCountDuplicateSeries) (T, error), cumulativeSumFunc func(CumulativeSumSeries) (T, error), derivativeFunc func(DerivativeSeries) (T, error), integralFunc func(IntegralSeries) (T, error), zScoreFunc func(ZscoreSeries) (T, error), rawFunc func(api.Reference) (T, error), derivedFunc func(DerivedSeries) (T, error), resampleFunc func(NumericResampleSeries) (T, error), resampleV2Func func(NumericResampleSeriesV2) (T, error), nthPointDownsampleFunc func(NumericNthPointDownsampleSeries) (T, error), largestTriangleThreeBucketsFunc func(NumericLargestTriangleThreeBucketsSeries) (T, error), signalFilterFunc func(SignalFilterSeries) (T, error), timeDifferenceFunc func(TimeDifferenceSeries) (T, error), absoluteTimestampFunc func(AbsoluteTimestampSeries) (T, error), timeRangeFilterFunc func(NumericTimeRangeFilterSeries) (T, error), timeShiftFunc func(NumericTimeShiftSeries) (T, error), timeShiftV2Func func(NumericTimeShiftSeriesV2) (T, error), unitConversionFunc func(UnitConversionSeries) (T, error), unitOverrideFunc func(UnitOverrideSeries) (T, error), valueDifferenceFunc func(ValueDifferenceSeries) (T, error), filterTransformationFunc func(NumericFilterTransformationSeries) (T, error), filterWhereFunc func(NumericFilterWhereSeries) (T, error), thresholdFilterFunc func(NumericThresholdFilterSeries) (T, error), approximateFilterFunc func(NumericApproximateFilterSeries) (T, error), dropNanFunc func(NumericNanFilter) (T, error), select1dArrayIndexFunc func(SelectIndexFrom1dNumericArraySeries) (T, error), aggregateUnderRangesFunc func(AggregateUnderRangesSeries) (T, error), rangeDurationFunc func(RangeDurationSeries) (T, error), groupWithinRangesV2Func func(GroupWithinRangesSeriesV2) (T, error), filterByExpressionFunc func(FilterByExpressionSeries) (T, error), scalarUdfFunc func(ScalarUdfSeries) (T, error), enumToNumericFunc func(EnumToNumericSeries) (T, error), containsFunc func(ContainsSeries) (T, error), refpropFunc func(RefpropSeries) (T, error), refpropV2Func func(RefpropSeriesV2) (T, error), tableLookupFunc func(NumericTableLookupSeries) (T, error), extractFromStructFunc func(ExtractNumericFromStructSeries) (T, error), tagByIntervalsFunc func(TagByIntervalsSeries) (T, error), filterByTagFunc func(NumericTagFilterSeries) (T, error), selectTagsFunc func(NumericSelectTagsSeries) (T, error), pairByTagFunc func(NumericPairByTagSeries) (T, error), toStartOfIntervalFunc func(NumericToStartOfIntervalSeries) (T, error), phaseUnwrapFunc func(PhaseUnwrapSeries) (T, error), aggregateFunc func(AggregateNumericSeries) (T, error), rollingOperationFunc func(RollingOperationSeries) (T, error), bitOperationFunc func(BitOperationSeries) (T, error), channelFunc func(api.ChannelSeries) (T, error), offsetFunc func(OffsetSeries) (T, error), scaleFunc func(ScaleSeries) (T, error), arithmeticFunc func(ArithmeticSeries) (T, error), unaryArithmeticFunc func(UnaryArithmeticSeries) (T, error), binaryArithmeticFunc func(BinaryArithmeticSeries) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -3714,6 +4509,11 @@ func (u *NumericSeriesWithT[T]) AcceptFuncs(absFunc func(Abs) (T, error), negate
 			return result, fmt.Errorf("field \"atan2\" is required")
 		}
 		return atan2Func(*u.atan2)
+	case "geoDistance":
+		if u.geoDistance == nil {
+			return result, fmt.Errorf("field \"geoDistance\" is required")
+		}
+		return geoDistanceFunc(*u.geoDistance)
 	case "max":
 		if u.max == nil {
 			return result, fmt.Errorf("field \"max\" is required")
@@ -3749,6 +4549,11 @@ func (u *NumericSeriesWithT[T]) AcceptFuncs(absFunc func(Abs) (T, error), negate
 			return result, fmt.Errorf("field \"constant\" is required")
 		}
 		return constantFunc(*u.constant)
+	case "selectEntityDuration":
+		if u.selectEntityDuration == nil {
+			return result, fmt.Errorf("field \"selectEntityDuration\" is required")
+		}
+		return selectEntityDurationFunc(*u.selectEntityDuration)
 	case "selectNewestPoints":
 		if u.selectNewestPoints == nil {
 			return result, fmt.Errorf("field \"selectNewestPoints\" is required")
@@ -3984,6 +4789,11 @@ func (u *NumericSeriesWithT[T]) AcceptFuncs(absFunc func(Abs) (T, error), negate
 			return result, fmt.Errorf("field \"refpropV2\" is required")
 		}
 		return refpropV2Func(*u.refpropV2)
+	case "tableLookup":
+		if u.tableLookup == nil {
+			return result, fmt.Errorf("field \"tableLookup\" is required")
+		}
+		return tableLookupFunc(*u.tableLookup)
 	case "extractFromStruct":
 		if u.extractFromStruct == nil {
 			return result, fmt.Errorf("field \"extractFromStruct\" is required")
@@ -4157,6 +4967,11 @@ func (u *NumericSeriesWithT[T]) Atan2NoopSuccess(Atan2) (T, error) {
 	return result, nil
 }
 
+func (u *NumericSeriesWithT[T]) GeoDistanceNoopSuccess(GeoDistance) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *NumericSeriesWithT[T]) MaxNoopSuccess(MaxSeries) (T, error) {
 	var result T
 	return result, nil
@@ -4188,6 +5003,11 @@ func (u *NumericSeriesWithT[T]) ProductNoopSuccess(ProductSeries) (T, error) {
 }
 
 func (u *NumericSeriesWithT[T]) ConstantNoopSuccess(api.ConstantNumericSeries) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *NumericSeriesWithT[T]) SelectEntityDurationNoopSuccess(SelectEntityDurationSeries) (T, error) {
 	var result T
 	return result, nil
 }
@@ -4427,6 +5247,11 @@ func (u *NumericSeriesWithT[T]) RefpropV2NoopSuccess(RefpropSeriesV2) (T, error)
 	return result, nil
 }
 
+func (u *NumericSeriesWithT[T]) TableLookupNoopSuccess(NumericTableLookupSeries) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *NumericSeriesWithT[T]) ExtractFromStructNoopSuccess(ExtractNumericFromStructSeries) (T, error) {
 	var result T
 	return result, nil
@@ -4531,6 +5356,7 @@ type NumericSeriesVisitorWithT[T any] interface {
 	VisitPower(ctx context.Context, v Power) (T, error)
 	VisitModulo(ctx context.Context, v Modulo) (T, error)
 	VisitAtan2(ctx context.Context, v Atan2) (T, error)
+	VisitGeoDistance(ctx context.Context, v GeoDistance) (T, error)
 	VisitMax(ctx context.Context, v MaxSeries) (T, error)
 	VisitMean(ctx context.Context, v MeanSeries) (T, error)
 	VisitMin(ctx context.Context, v MinSeries) (T, error)
@@ -4538,6 +5364,7 @@ type NumericSeriesVisitorWithT[T any] interface {
 	VisitUnion(ctx context.Context, v NumericUnionSeries) (T, error)
 	VisitProduct(ctx context.Context, v ProductSeries) (T, error)
 	VisitConstant(ctx context.Context, v api.ConstantNumericSeries) (T, error)
+	VisitSelectEntityDuration(ctx context.Context, v SelectEntityDurationSeries) (T, error)
 	VisitSelectNewestPoints(ctx context.Context, v SelectNewestPointsSeries) (T, error)
 	VisitSelectNumeric(ctx context.Context, v SelectSeries) (T, error)
 	VisitSelectNumericProperty(ctx context.Context, v SelectProperty) (T, error)
@@ -4585,6 +5412,7 @@ type NumericSeriesVisitorWithT[T any] interface {
 	VisitContains(ctx context.Context, v ContainsSeries) (T, error)
 	VisitRefprop(ctx context.Context, v RefpropSeries) (T, error)
 	VisitRefpropV2(ctx context.Context, v RefpropSeriesV2) (T, error)
+	VisitTableLookup(ctx context.Context, v NumericTableLookupSeries) (T, error)
 	VisitExtractFromStruct(ctx context.Context, v ExtractNumericFromStructSeries) (T, error)
 	VisitTagByIntervals(ctx context.Context, v TagByIntervalsSeries) (T, error)
 	VisitFilterByTag(ctx context.Context, v NumericTagFilterSeries) (T, error)
@@ -5195,6 +6023,11 @@ func (u *ResourceSearchQueryWithT[T]) Accept(ctx context.Context, v ResourceSear
 			return result, fmt.Errorf("field \"labels\" is required")
 		}
 		return v.VisitLabels(ctx, *u.labels)
+	case "types":
+		if u.types == nil {
+			return result, fmt.Errorf("field \"types\" is required")
+		}
+		return v.VisitTypes(ctx, *u.types)
 	case "workspace":
 		if u.workspace == nil {
 			return result, fmt.Errorf("field \"workspace\" is required")
@@ -5218,7 +6051,7 @@ func (u *ResourceSearchQueryWithT[T]) Accept(ctx context.Context, v ResourceSear
 	}
 }
 
-func (u *ResourceSearchQueryWithT[T]) AcceptFuncs(propertiesFunc func(api2.PropertiesFilter) (T, error), numericPropertyFunc func(api3.NumericPropertyPredicate) (T, error), numericPropertyRangeFunc func(api3.NumericPropertyRangePredicate) (T, error), labelsFunc func(api2.LabelsFilter) (T, error), workspaceFunc func(api.StringConstant) (T, error), andFunc func([]ResourceSearchQuery) (T, error), orFunc func([]ResourceSearchQuery) (T, error), notFunc func(ResourceSearchQuery) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *ResourceSearchQueryWithT[T]) AcceptFuncs(propertiesFunc func(api2.PropertiesFilter) (T, error), numericPropertyFunc func(api3.NumericPropertyPredicate) (T, error), numericPropertyRangeFunc func(api3.NumericPropertyRangePredicate) (T, error), labelsFunc func(api2.LabelsFilter) (T, error), typesFunc func(ResourceTypesFilter) (T, error), workspaceFunc func(api.StringConstant) (T, error), andFunc func([]ResourceSearchQuery) (T, error), orFunc func([]ResourceSearchQuery) (T, error), notFunc func(ResourceSearchQuery) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -5246,6 +6079,11 @@ func (u *ResourceSearchQueryWithT[T]) AcceptFuncs(propertiesFunc func(api2.Prope
 			return result, fmt.Errorf("field \"labels\" is required")
 		}
 		return labelsFunc(*u.labels)
+	case "types":
+		if u.types == nil {
+			return result, fmt.Errorf("field \"types\" is required")
+		}
+		return typesFunc(*u.types)
 	case "workspace":
 		if u.workspace == nil {
 			return result, fmt.Errorf("field \"workspace\" is required")
@@ -5289,6 +6127,11 @@ func (u *ResourceSearchQueryWithT[T]) LabelsNoopSuccess(api2.LabelsFilter) (T, e
 	return result, nil
 }
 
+func (u *ResourceSearchQueryWithT[T]) TypesNoopSuccess(ResourceTypesFilter) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *ResourceSearchQueryWithT[T]) WorkspaceNoopSuccess(api.StringConstant) (T, error) {
 	var result T
 	return result, nil
@@ -5319,6 +6162,7 @@ type ResourceSearchQueryVisitorWithT[T any] interface {
 	VisitNumericProperty(ctx context.Context, v api3.NumericPropertyPredicate) (T, error)
 	VisitNumericPropertyRange(ctx context.Context, v api3.NumericPropertyRangePredicate) (T, error)
 	VisitLabels(ctx context.Context, v api2.LabelsFilter) (T, error)
+	VisitTypes(ctx context.Context, v ResourceTypesFilter) (T, error)
 	VisitWorkspace(ctx context.Context, v api.StringConstant) (T, error)
 	VisitAnd(ctx context.Context, v []ResourceSearchQuery) (T, error)
 	VisitOr(ctx context.Context, v []ResourceSearchQuery) (T, error)
@@ -5581,10 +6425,15 @@ func (u *SeriesWithT[T]) Accept(ctx context.Context, v SeriesVisitorWithT[T]) (T
 			return result, fmt.Errorf("field \"video\" is required")
 		}
 		return v.VisitVideo(ctx, *u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return result, fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return v.VisitTimeFrequency(ctx, *u.timeFrequency)
 	}
 }
 
-func (u *SeriesWithT[T]) AcceptFuncs(rawFunc func(api.Reference) (T, error), enumFunc func(EnumSeries) (T, error), numericFunc func(NumericSeries) (T, error), logFunc func(LogSeries) (T, error), arrayFunc func(ArraySeries) (T, error), struct_Func func(StructSeries) (T, error), videoFunc func(api.Reference) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *SeriesWithT[T]) AcceptFuncs(rawFunc func(api.Reference) (T, error), enumFunc func(EnumSeries) (T, error), numericFunc func(NumericSeries) (T, error), logFunc func(LogSeries) (T, error), arrayFunc func(ArraySeries) (T, error), struct_Func func(StructSeries) (T, error), videoFunc func(api.Reference) (T, error), timeFrequencyFunc func(api.TimeFrequencySeries) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -5627,6 +6476,11 @@ func (u *SeriesWithT[T]) AcceptFuncs(rawFunc func(api.Reference) (T, error), enu
 			return result, fmt.Errorf("field \"video\" is required")
 		}
 		return videoFunc(*u.video)
+	case "timeFrequency":
+		if u.timeFrequency == nil {
+			return result, fmt.Errorf("field \"timeFrequency\" is required")
+		}
+		return timeFrequencyFunc(*u.timeFrequency)
 	}
 }
 
@@ -5665,6 +6519,11 @@ func (u *SeriesWithT[T]) VideoNoopSuccess(api.Reference) (T, error) {
 	return result, nil
 }
 
+func (u *SeriesWithT[T]) TimeFrequencyNoopSuccess(api.TimeFrequencySeries) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *SeriesWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -5678,6 +6537,7 @@ type SeriesVisitorWithT[T any] interface {
 	VisitArray(ctx context.Context, v ArraySeries) (T, error)
 	VisitStruct(ctx context.Context, v StructSeries) (T, error)
 	VisitVideo(ctx context.Context, v api.Reference) (T, error)
+	VisitTimeFrequency(ctx context.Context, v api.TimeFrequencySeries) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 

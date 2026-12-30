@@ -285,7 +285,7 @@ type CreateDataset struct {
 	   If not provided, the dataset will be visible to all users in the same workspace.
 	*/
 	MarkingRids []api3.MarkingRid `json:"markingRids" safelogging:"@Safe"`
-	// The backing dataset type. Defaults to the default of the caller's organization.
+	// LEGACY, DUAL or ICEBERG. Defaults to the caller's organization setting.
 	DatasetType *DatasetBackingType `json:"datasetType,omitempty"`
 	/*
 	   Definition for a derived dataset. When present, the created dataset is virtual and does not ingest or
@@ -1479,7 +1479,7 @@ func (o *UnitConfig) UnmarshalYAML(unmarshal func(interface{}) error) error {
 }
 
 type UpdateAllowedLateness struct {
-	// The new allowed lateness, at most 5 minutes. Empty clears it.
+	// The new allowed lateness, between 500 ms and 200 seconds inclusive. Empty clears it.
 	AllowedLateness *api4.Duration `json:"allowedLateness,omitempty"`
 }
 

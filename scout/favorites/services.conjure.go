@@ -22,7 +22,7 @@ quick access within search pages throughout the application for themselves.
 type FavoritesServiceClient interface {
 	/*
 	   Lists the caller's own favorites in one workspace: starred assets, runs, workbooks (notebooks in the
-	   API), workbook templates, checklists, saved views, procedures, and plans.
+	   API), workbook templates, checklists, saved views, procedures, plans, and HMIs.
 
 	   Returns them in the order the caller last set them, optionally limited to some resource types. Other
 	   users cannot see them.
@@ -103,7 +103,7 @@ quick access within search pages throughout the application for themselves.
 type FavoritesServiceClientWithAuth interface {
 	/*
 	   Lists the caller's own favorites in one workspace: starred assets, runs, workbooks (notebooks in the
-	   API), workbook templates, checklists, saved views, procedures, and plans.
+	   API), workbook templates, checklists, saved views, procedures, plans, and HMIs.
 
 	   Returns them in the order the caller last set them, optionally limited to some resource types. Other
 	   users cannot see them.

@@ -412,7 +412,8 @@ func (o *EmptyPanelV1) UnmarshalYAML(unmarshal func(interface{}) error) error {
 /*
 A diagram of widgets and the connections between them, freely placed on a canvas.
 Widget entries are keyed by the viz id of their chart in WorkbookContent.charts.
-Connection entries have no content definition.
+Connection and section entries are keyed by a fresh uuid and have no entry in
+WorkbookContent.charts.
 */
 type HmiLayout struct {
 	Id      uuid.UUID               `json:"id"`
@@ -449,6 +450,33 @@ func (o HmiLayout) MarshalYAML() (interface{}, error) {
 }
 
 func (o *HmiLayout) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+/*
+A titled rectangular region on an HMI layout that groups widgets and other sections.
+Membership comes from the rects: a widget or section belongs to the smallest other
+section whose rect fully covers it, and is top level when no section covers it.
+*/
+type HmiSectionV1 struct {
+	Rect CanvasRect `json:"rect"`
+	// Display title. Absent or empty means untitled.
+	Title *string `json:"title,omitempty"`
+}
+
+func (o HmiSectionV1) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *HmiSectionV1) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -565,6 +593,74 @@ func (o SingleTabV1) MarshalYAML() (interface{}, error) {
 }
 
 func (o *SingleTabV1) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type Slide struct {
+	Id      uuid.UUID                 `json:"id"`
+	Objects map[uuid.UUID]SlideObject `json:"objects"`
+}
+
+func (o Slide) MarshalJSON() ([]byte, error) {
+	if o.Objects == nil {
+		o.Objects = make(map[uuid.UUID]SlideObject)
+	}
+	type _tmpSlide Slide
+	return safejson.Marshal(_tmpSlide(o))
+}
+
+func (o *Slide) UnmarshalJSON(data []byte) error {
+	type _tmpSlide Slide
+	var rawSlide _tmpSlide
+	if err := safejson.Unmarshal(data, &rawSlide); err != nil {
+		return err
+	}
+	if rawSlide.Objects == nil {
+		rawSlide.Objects = make(map[uuid.UUID]SlideObject)
+	}
+	*o = Slide(rawSlide)
+	return nil
+}
+
+func (o Slide) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *Slide) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type SlidePanel struct {
+	Rect CanvasRect `json:"rect"`
+	/*
+	   Stacking order within the slide: higher is in front. Missing is 0, and objects
+	   with the same value are ordered by id.
+	*/
+	ZIndex    *int            `json:"zIndex,omitempty"`
+	TimeRange *PanelTimeRange `json:"timeRange,omitempty"`
+}
+
+func (o SlidePanel) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *SlidePanel) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err

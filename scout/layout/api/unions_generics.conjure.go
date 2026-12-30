@@ -407,10 +407,15 @@ func (u *HmiObjectWithT[T]) Accept(ctx context.Context, v HmiObjectVisitorWithT[
 			return result, fmt.Errorf("field \"connection\" is required")
 		}
 		return v.VisitConnection(ctx, *u.connection)
+	case "section":
+		if u.section == nil {
+			return result, fmt.Errorf("field \"section\" is required")
+		}
+		return v.VisitSection(ctx, *u.section)
 	}
 }
 
-func (u *HmiObjectWithT[T]) AcceptFuncs(widgetFunc func(HmiWidget) (T, error), connectionFunc func(CanvasConnection) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *HmiObjectWithT[T]) AcceptFuncs(widgetFunc func(HmiWidget) (T, error), connectionFunc func(CanvasConnection) (T, error), sectionFunc func(HmiSection) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -428,6 +433,11 @@ func (u *HmiObjectWithT[T]) AcceptFuncs(widgetFunc func(HmiWidget) (T, error), c
 			return result, fmt.Errorf("field \"connection\" is required")
 		}
 		return connectionFunc(*u.connection)
+	case "section":
+		if u.section == nil {
+			return result, fmt.Errorf("field \"section\" is required")
+		}
+		return sectionFunc(*u.section)
 	}
 }
 
@@ -441,6 +451,11 @@ func (u *HmiObjectWithT[T]) ConnectionNoopSuccess(CanvasConnection) (T, error) {
 	return result, nil
 }
 
+func (u *HmiObjectWithT[T]) SectionNoopSuccess(HmiSection) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *HmiObjectWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -449,6 +464,56 @@ func (u *HmiObjectWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 type HmiObjectVisitorWithT[T any] interface {
 	VisitWidget(ctx context.Context, v HmiWidget) (T, error)
 	VisitConnection(ctx context.Context, v CanvasConnection) (T, error)
+	VisitSection(ctx context.Context, v HmiSection) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type HmiSectionWithT[T any] HmiSection
+
+func (u *HmiSectionWithT[T]) Accept(ctx context.Context, v HmiSectionVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return result, fmt.Errorf("field \"v1\" is required")
+		}
+		return v.VisitV1(ctx, *u.v1)
+	}
+}
+
+func (u *HmiSectionWithT[T]) AcceptFuncs(v1Func func(HmiSectionV1) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "v1":
+		if u.v1 == nil {
+			return result, fmt.Errorf("field \"v1\" is required")
+		}
+		return v1Func(*u.v1)
+	}
+}
+
+func (u *HmiSectionWithT[T]) V1NoopSuccess(HmiSectionV1) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *HmiSectionWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type HmiSectionVisitorWithT[T any] interface {
+	VisitV1(ctx context.Context, v HmiSectionV1) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -507,10 +572,15 @@ func (u *PanelWithT[T]) Accept(ctx context.Context, v PanelVisitorWithT[T]) (T, 
 			return result, fmt.Errorf("field \"hmi\" is required")
 		}
 		return v.VisitHmi(ctx, *u.hmi)
+	case "slide":
+		if u.slide == nil {
+			return result, fmt.Errorf("field \"slide\" is required")
+		}
+		return v.VisitSlide(ctx, *u.slide)
 	}
 }
 
-func (u *PanelWithT[T]) AcceptFuncs(vizFunc func(VizPanel) (T, error), chartFunc func(ChartPanel) (T, error), emptyFunc func(EmptyPanel) (T, error), splitFunc func(SplitPanel) (T, error), tabbedFunc func(TabbedPanel) (T, error), canvasFunc func(CanvasLayout) (T, error), documentFunc func(DocumentLayout) (T, error), analystFunc func(AnalystLayout) (T, error), hmiFunc func(HmiLayout) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *PanelWithT[T]) AcceptFuncs(vizFunc func(VizPanel) (T, error), chartFunc func(ChartPanel) (T, error), emptyFunc func(EmptyPanel) (T, error), splitFunc func(SplitPanel) (T, error), tabbedFunc func(TabbedPanel) (T, error), canvasFunc func(CanvasLayout) (T, error), documentFunc func(DocumentLayout) (T, error), analystFunc func(AnalystLayout) (T, error), hmiFunc func(HmiLayout) (T, error), slideFunc func(Slide) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -563,6 +633,11 @@ func (u *PanelWithT[T]) AcceptFuncs(vizFunc func(VizPanel) (T, error), chartFunc
 			return result, fmt.Errorf("field \"hmi\" is required")
 		}
 		return hmiFunc(*u.hmi)
+	case "slide":
+		if u.slide == nil {
+			return result, fmt.Errorf("field \"slide\" is required")
+		}
+		return slideFunc(*u.slide)
 	}
 }
 
@@ -611,6 +686,11 @@ func (u *PanelWithT[T]) HmiNoopSuccess(HmiLayout) (T, error) {
 	return result, nil
 }
 
+func (u *PanelWithT[T]) SlideNoopSuccess(Slide) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *PanelWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -626,6 +706,7 @@ type PanelVisitorWithT[T any] interface {
 	VisitDocument(ctx context.Context, v DocumentLayout) (T, error)
 	VisitAnalyst(ctx context.Context, v AnalystLayout) (T, error)
 	VisitHmi(ctx context.Context, v HmiLayout) (T, error)
+	VisitSlide(ctx context.Context, v Slide) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -740,6 +821,55 @@ func (u *SingleTabWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 
 type SingleTabVisitorWithT[T any] interface {
 	VisitV1(ctx context.Context, v SingleTabV1) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type SlideObjectWithT[T any] SlideObject
+
+func (u *SlideObjectWithT[T]) Accept(ctx context.Context, v SlideObjectVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "panel":
+		if u.panel == nil {
+			return result, fmt.Errorf("field \"panel\" is required")
+		}
+		return v.VisitPanel(ctx, *u.panel)
+	}
+}
+
+func (u *SlideObjectWithT[T]) AcceptFuncs(panelFunc func(SlidePanel) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "panel":
+		if u.panel == nil {
+			return result, fmt.Errorf("field \"panel\" is required")
+		}
+		return panelFunc(*u.panel)
+	}
+}
+
+func (u *SlideObjectWithT[T]) PanelNoopSuccess(SlidePanel) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *SlideObjectWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type SlideObjectVisitorWithT[T any] interface {
+	VisitPanel(ctx context.Context, v SlidePanel) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 

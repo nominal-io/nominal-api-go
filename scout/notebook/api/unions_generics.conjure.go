@@ -83,10 +83,15 @@ func (u *NotebookDataScopeWithT[T]) Accept(ctx context.Context, v NotebookDataSc
 			return result, fmt.Errorf("field \"assetRids\" is required")
 		}
 		return v.VisitAssetRids(ctx, *u.assetRids)
+	case "datasetRids":
+		if u.datasetRids == nil {
+			return result, fmt.Errorf("field \"datasetRids\" is required")
+		}
+		return v.VisitDatasetRids(ctx, *u.datasetRids)
 	}
 }
 
-func (u *NotebookDataScopeWithT[T]) AcceptFuncs(runRidsFunc func([]api1.RunRid) (T, error), assetRidsFunc func([]api.AssetRid) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *NotebookDataScopeWithT[T]) AcceptFuncs(runRidsFunc func([]api1.RunRid) (T, error), assetRidsFunc func([]api.AssetRid) (T, error), datasetRidsFunc func([]rids.DatasetRid) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -104,6 +109,11 @@ func (u *NotebookDataScopeWithT[T]) AcceptFuncs(runRidsFunc func([]api1.RunRid) 
 			return result, fmt.Errorf("field \"assetRids\" is required")
 		}
 		return assetRidsFunc(*u.assetRids)
+	case "datasetRids":
+		if u.datasetRids == nil {
+			return result, fmt.Errorf("field \"datasetRids\" is required")
+		}
+		return datasetRidsFunc(*u.datasetRids)
 	}
 }
 
@@ -117,6 +127,11 @@ func (u *NotebookDataScopeWithT[T]) AssetRidsNoopSuccess([]api.AssetRid) (T, err
 	return result, nil
 }
 
+func (u *NotebookDataScopeWithT[T]) DatasetRidsNoopSuccess([]rids.DatasetRid) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *NotebookDataScopeWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -125,6 +140,7 @@ func (u *NotebookDataScopeWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 type NotebookDataScopeVisitorWithT[T any] interface {
 	VisitRunRids(ctx context.Context, v []api1.RunRid) (T, error)
 	VisitAssetRids(ctx context.Context, v []api.AssetRid) (T, error)
+	VisitDatasetRids(ctx context.Context, v []rids.DatasetRid) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 

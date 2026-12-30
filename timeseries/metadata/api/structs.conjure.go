@@ -450,6 +450,28 @@ func (o *CreateVideoSeriesResponse) UnmarshalYAML(unmarshal func(interface{}) er
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// An image channel: timestamped images on a dataset, each stored as a file rather than as points.
+// safelogging:@Unsafe
+type ImageLocatorTemplate struct {
+	Channel api.Channel `json:"channel" safelogging:"@Unsafe"`
+}
+
+func (o ImageLocatorTemplate) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *ImageLocatorTemplate) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // safelogging:@Unsafe
 type Influx1LocatorTemplate struct {
 	Database    api1.DatabaseName    `json:"database" safelogging:"@Unsafe"`
