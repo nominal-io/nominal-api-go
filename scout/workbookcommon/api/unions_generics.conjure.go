@@ -13,6 +13,71 @@ import (
 	"github.com/nominal-io/nominal-api-go/scout/rids/api"
 )
 
+type AssetEntitySetInputDefinitionWithT[T any] AssetEntitySetInputDefinition
+
+func (u *AssetEntitySetInputDefinitionWithT[T]) Accept(ctx context.Context, v AssetEntitySetInputDefinitionVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "list":
+		if u.list == nil {
+			return result, fmt.Errorf("field \"list\" is required")
+		}
+		return v.VisitList(ctx, *u.list)
+	case "search":
+		if u.search == nil {
+			return result, fmt.Errorf("field \"search\" is required")
+		}
+		return v.VisitSearch(ctx, *u.search)
+	}
+}
+
+func (u *AssetEntitySetInputDefinitionWithT[T]) AcceptFuncs(listFunc func(AssetListEntitySetInputDefinition) (T, error), searchFunc func(AssetSearchEntitySetInputDefinition) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "list":
+		if u.list == nil {
+			return result, fmt.Errorf("field \"list\" is required")
+		}
+		return listFunc(*u.list)
+	case "search":
+		if u.search == nil {
+			return result, fmt.Errorf("field \"search\" is required")
+		}
+		return searchFunc(*u.search)
+	}
+}
+
+func (u *AssetEntitySetInputDefinitionWithT[T]) ListNoopSuccess(AssetListEntitySetInputDefinition) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *AssetEntitySetInputDefinitionWithT[T]) SearchNoopSuccess(AssetSearchEntitySetInputDefinition) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *AssetEntitySetInputDefinitionWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type AssetEntitySetInputDefinitionVisitorWithT[T any] interface {
+	VisitList(ctx context.Context, v AssetListEntitySetInputDefinition) (T, error)
+	VisitSearch(ctx context.Context, v AssetSearchEntitySetInputDefinition) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
 type DataScopeInputFilterWithT[T any] DataScopeInputFilter
 
 func (u *DataScopeInputFilterWithT[T]) Accept(ctx context.Context, v DataScopeInputFilterVisitorWithT[T]) (T, error) {
@@ -123,10 +188,15 @@ func (u *DataScopeInputValueWithT[T]) Accept(ctx context.Context, v DataScopeInp
 			return result, fmt.Errorf("field \"datasetList\" is required")
 		}
 		return v.VisitDatasetList(ctx, *u.datasetList)
+	case "entitySet":
+		if u.entitySet == nil {
+			return result, fmt.Errorf("field \"entitySet\" is required")
+		}
+		return v.VisitEntitySet(ctx, *u.entitySet)
 	}
 }
 
-func (u *DataScopeInputValueWithT[T]) AcceptFuncs(assetFunc func(AssetDataScopeInputValue) (T, error), runFunc func(RunDataScopeInputValue) (T, error), assetListFunc func(AssetListDataScopeInputValue) (T, error), runListFunc func(RunListDataScopeInputValue) (T, error), assetQueryFunc func(AssetQueryDataScopeInputValue) (T, error), runQueryFunc func(RunQueryDataScopeInputValue) (T, error), datasetListFunc func(DatasetListDataScopeInputValue) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+func (u *DataScopeInputValueWithT[T]) AcceptFuncs(assetFunc func(AssetDataScopeInputValue) (T, error), runFunc func(RunDataScopeInputValue) (T, error), assetListFunc func(AssetListDataScopeInputValue) (T, error), runListFunc func(RunListDataScopeInputValue) (T, error), assetQueryFunc func(AssetQueryDataScopeInputValue) (T, error), runQueryFunc func(RunQueryDataScopeInputValue) (T, error), datasetListFunc func(DatasetListDataScopeInputValue) (T, error), entitySetFunc func(EntitySetDataScopeInputValue) (T, error), unknownFunc func(string) (T, error)) (T, error) {
 	var result T
 	switch u.typ {
 	default:
@@ -169,6 +239,11 @@ func (u *DataScopeInputValueWithT[T]) AcceptFuncs(assetFunc func(AssetDataScopeI
 			return result, fmt.Errorf("field \"datasetList\" is required")
 		}
 		return datasetListFunc(*u.datasetList)
+	case "entitySet":
+		if u.entitySet == nil {
+			return result, fmt.Errorf("field \"entitySet\" is required")
+		}
+		return entitySetFunc(*u.entitySet)
 	}
 }
 
@@ -207,6 +282,11 @@ func (u *DataScopeInputValueWithT[T]) DatasetListNoopSuccess(DatasetListDataScop
 	return result, nil
 }
 
+func (u *DataScopeInputValueWithT[T]) EntitySetNoopSuccess(EntitySetDataScopeInputValue) (T, error) {
+	var result T
+	return result, nil
+}
+
 func (u *DataScopeInputValueWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
 	var result T
 	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
@@ -220,6 +300,72 @@ type DataScopeInputValueVisitorWithT[T any] interface {
 	VisitAssetQuery(ctx context.Context, v AssetQueryDataScopeInputValue) (T, error)
 	VisitRunQuery(ctx context.Context, v RunQueryDataScopeInputValue) (T, error)
 	VisitDatasetList(ctx context.Context, v DatasetListDataScopeInputValue) (T, error)
+	VisitEntitySet(ctx context.Context, v EntitySetDataScopeInputValue) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type EntitySetInputSourceWithT[T any] EntitySetInputSource
+
+func (u *EntitySetInputSourceWithT[T]) Accept(ctx context.Context, v EntitySetInputSourceVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "run":
+		if u.run == nil {
+			return result, fmt.Errorf("field \"run\" is required")
+		}
+		return v.VisitRun(ctx, *u.run)
+	case "asset":
+		if u.asset == nil {
+			return result, fmt.Errorf("field \"asset\" is required")
+		}
+		return v.VisitAsset(ctx, *u.asset)
+	}
+}
+
+func (u *EntitySetInputSourceWithT[T]) AcceptFuncs(runFunc func(RunEntitySetInputSource) (T, error), assetFunc func(AssetEntitySetInputSource) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "run":
+		if u.run == nil {
+			return result, fmt.Errorf("field \"run\" is required")
+		}
+		return runFunc(*u.run)
+	case "asset":
+		if u.asset == nil {
+			return result, fmt.Errorf("field \"asset\" is required")
+		}
+		return assetFunc(*u.asset)
+	}
+}
+
+func (u *EntitySetInputSourceWithT[T]) RunNoopSuccess(RunEntitySetInputSource) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *EntitySetInputSourceWithT[T]) AssetNoopSuccess(AssetEntitySetInputSource) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *EntitySetInputSourceWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type EntitySetInputSourceVisitorWithT[T any] interface {
+	VisitRun(ctx context.Context, v RunEntitySetInputSource) (T, error)
+	VisitAsset(ctx context.Context, v AssetEntitySetInputSource) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 
@@ -350,6 +496,71 @@ type OffsetVisitorWithT[T any] interface {
 	VisitCustom(ctx context.Context, v api.UserDuration) (T, error)
 	VisitRunAlign(ctx context.Context, v RunAlignment) (T, error)
 	VisitEventAlign(ctx context.Context, v EventAlignment) (T, error)
+	VisitUnknown(ctx context.Context, typ string) (T, error)
+}
+
+type RunEntitySetInputDefinitionWithT[T any] RunEntitySetInputDefinition
+
+func (u *RunEntitySetInputDefinitionWithT[T]) Accept(ctx context.Context, v RunEntitySetInputDefinitionVisitorWithT[T]) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return v.VisitUnknown(ctx, u.typ)
+	case "list":
+		if u.list == nil {
+			return result, fmt.Errorf("field \"list\" is required")
+		}
+		return v.VisitList(ctx, *u.list)
+	case "search":
+		if u.search == nil {
+			return result, fmt.Errorf("field \"search\" is required")
+		}
+		return v.VisitSearch(ctx, *u.search)
+	}
+}
+
+func (u *RunEntitySetInputDefinitionWithT[T]) AcceptFuncs(listFunc func(RunListEntitySetInputDefinition) (T, error), searchFunc func(RunSearchEntitySetInputDefinition) (T, error), unknownFunc func(string) (T, error)) (T, error) {
+	var result T
+	switch u.typ {
+	default:
+		if u.typ == "" {
+			return result, fmt.Errorf("invalid value in union type")
+		}
+		return unknownFunc(u.typ)
+	case "list":
+		if u.list == nil {
+			return result, fmt.Errorf("field \"list\" is required")
+		}
+		return listFunc(*u.list)
+	case "search":
+		if u.search == nil {
+			return result, fmt.Errorf("field \"search\" is required")
+		}
+		return searchFunc(*u.search)
+	}
+}
+
+func (u *RunEntitySetInputDefinitionWithT[T]) ListNoopSuccess(RunListEntitySetInputDefinition) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *RunEntitySetInputDefinitionWithT[T]) SearchNoopSuccess(RunSearchEntitySetInputDefinition) (T, error) {
+	var result T
+	return result, nil
+}
+
+func (u *RunEntitySetInputDefinitionWithT[T]) ErrorOnUnknown(typeName string) (T, error) {
+	var result T
+	return result, fmt.Errorf("invalid value in union type. Type name: %s", typeName)
+}
+
+type RunEntitySetInputDefinitionVisitorWithT[T any] interface {
+	VisitList(ctx context.Context, v RunListEntitySetInputDefinition) (T, error)
+	VisitSearch(ctx context.Context, v RunSearchEntitySetInputDefinition) (T, error)
 	VisitUnknown(ctx context.Context, typ string) (T, error)
 }
 

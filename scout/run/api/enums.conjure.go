@@ -284,12 +284,21 @@ const (
 	SortField_START_TIME           SortField_Value = "START_TIME"
 	SortField_END_TIME             SortField_Value = "END_TIME"
 	SortField_PENDING_CHECK_ALERTS SortField_Value = "PENDING_CHECK_ALERTS"
-	SortField_UNKNOWN              SortField_Value = "UNKNOWN"
+	/*
+	   Orders the runs the query matches, best first whatever isDescending says, by how well the run title
+	   matches the query's searchText and exactMatch text: the same title ignoring case and punctuation first,
+	   then a title whose words start with the text's words in order, then a title with every word of the text as
+	   a whole word, then a title holding every word, then title and description together holding every word,
+	   each ordered by trigram similarity. It does not change which runs match.
+	   Ties order by START_TIME descending. Without text in the query, orders like START_TIME.
+	*/
+	SortField_RELEVANCE SortField_Value = "RELEVANCE"
+	SortField_UNKNOWN   SortField_Value = "UNKNOWN"
 )
 
 // SortField_Values returns all known variants of SortField.
 func SortField_Values() []SortField_Value {
-	return []SortField_Value{SortField_NAME, SortField_ID, SortField_CREATED_AT, SortField_START_TIME, SortField_END_TIME, SortField_PENDING_CHECK_ALERTS}
+	return []SortField_Value{SortField_NAME, SortField_ID, SortField_CREATED_AT, SortField_START_TIME, SortField_END_TIME, SortField_PENDING_CHECK_ALERTS, SortField_RELEVANCE}
 }
 
 func New_SortField(value SortField_Value) SortField {
@@ -299,7 +308,7 @@ func New_SortField(value SortField_Value) SortField {
 // IsUnknown returns false for all known variants of SortField and true otherwise.
 func (e SortField) IsUnknown() bool {
 	switch e.val {
-	case SortField_NAME, SortField_ID, SortField_CREATED_AT, SortField_START_TIME, SortField_END_TIME, SortField_PENDING_CHECK_ALERTS:
+	case SortField_NAME, SortField_ID, SortField_CREATED_AT, SortField_START_TIME, SortField_END_TIME, SortField_PENDING_CHECK_ALERTS, SortField_RELEVANCE:
 		return false
 	}
 	return true
@@ -336,6 +345,8 @@ func (e *SortField) UnmarshalText(data []byte) error {
 		*e = New_SortField(SortField_END_TIME)
 	case "PENDING_CHECK_ALERTS":
 		*e = New_SortField(SortField_PENDING_CHECK_ALERTS)
+	case "RELEVANCE":
+		*e = New_SortField(SortField_RELEVANCE)
 	}
 	return nil
 }

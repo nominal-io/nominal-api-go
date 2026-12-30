@@ -24,6 +24,7 @@ type FavoriteResource struct {
 	savedView        *api.SavedViewRid
 	procedure        *rids.ProcedureRid
 	plan             *api2.PlanRid
+	hmi              *api.HmiRid
 }
 
 type favoriteResourceDeserializer struct {
@@ -36,10 +37,11 @@ type favoriteResourceDeserializer struct {
 	SavedView        *api.SavedViewRid  `json:"savedView"`
 	Procedure        *rids.ProcedureRid `json:"procedure"`
 	Plan             *api2.PlanRid      `json:"plan"`
+	Hmi              *api.HmiRid        `json:"hmi"`
 }
 
 func (u *favoriteResourceDeserializer) toStruct() FavoriteResource {
-	return FavoriteResource{typ: u.Type, asset: u.Asset, run: u.Run, notebook: u.Notebook, notebookTemplate: u.NotebookTemplate, checklist: u.Checklist, savedView: u.SavedView, procedure: u.Procedure, plan: u.Plan}
+	return FavoriteResource{typ: u.Type, asset: u.Asset, run: u.Run, notebook: u.Notebook, notebookTemplate: u.NotebookTemplate, checklist: u.Checklist, savedView: u.SavedView, procedure: u.Procedure, plan: u.Plan, hmi: u.Hmi}
 }
 
 func (u *FavoriteResource) toSerializer() (interface{}, error) {
@@ -110,6 +112,14 @@ func (u *FavoriteResource) toSerializer() (interface{}, error) {
 			Type string       `json:"type"`
 			Plan api2.PlanRid `json:"plan"`
 		}{Type: "plan", Plan: *u.plan}, nil
+	case "hmi":
+		if u.hmi == nil {
+			return nil, fmt.Errorf("field \"hmi\" is required")
+		}
+		return struct {
+			Type string     `json:"type"`
+			Hmi  api.HmiRid `json:"hmi"`
+		}{Type: "hmi", Hmi: *u.hmi}, nil
 	}
 }
 
@@ -160,6 +170,10 @@ func (u *FavoriteResource) UnmarshalJSON(data []byte) error {
 		if u.plan == nil {
 			return fmt.Errorf("field \"plan\" is required")
 		}
+	case "hmi":
+		if u.hmi == nil {
+			return fmt.Errorf("field \"hmi\" is required")
+		}
 	}
 	return nil
 }
@@ -180,7 +194,7 @@ func (u *FavoriteResource) UnmarshalYAML(unmarshal func(interface{}) error) erro
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *FavoriteResource) AcceptFuncs(assetFunc func(api.AssetRid) error, runFunc func(api1.RunRid) error, notebookFunc func(api.NotebookRid) error, notebookTemplateFunc func(api.TemplateRid) error, checklistFunc func(api.ChecklistRid) error, savedViewFunc func(api.SavedViewRid) error, procedureFunc func(rids.ProcedureRid) error, planFunc func(api2.PlanRid) error, unknownFunc func(string) error) error {
+func (u *FavoriteResource) AcceptFuncs(assetFunc func(api.AssetRid) error, runFunc func(api1.RunRid) error, notebookFunc func(api.NotebookRid) error, notebookTemplateFunc func(api.TemplateRid) error, checklistFunc func(api.ChecklistRid) error, savedViewFunc func(api.SavedViewRid) error, procedureFunc func(rids.ProcedureRid) error, planFunc func(api2.PlanRid) error, hmiFunc func(api.HmiRid) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -227,6 +241,11 @@ func (u *FavoriteResource) AcceptFuncs(assetFunc func(api.AssetRid) error, runFu
 			return fmt.Errorf("field \"plan\" is required")
 		}
 		return planFunc(*u.plan)
+	case "hmi":
+		if u.hmi == nil {
+			return fmt.Errorf("field \"hmi\" is required")
+		}
+		return hmiFunc(*u.hmi)
 	}
 }
 
@@ -259,6 +278,10 @@ func (u *FavoriteResource) ProcedureNoopSuccess(_ rids.ProcedureRid) error {
 }
 
 func (u *FavoriteResource) PlanNoopSuccess(_ api2.PlanRid) error {
+	return nil
+}
+
+func (u *FavoriteResource) HmiNoopSuccess(_ api.HmiRid) error {
 	return nil
 }
 
@@ -313,6 +336,11 @@ func (u *FavoriteResource) Accept(v FavoriteResourceVisitor) error {
 			return fmt.Errorf("field \"plan\" is required")
 		}
 		return v.VisitPlan(*u.plan)
+	case "hmi":
+		if u.hmi == nil {
+			return fmt.Errorf("field \"hmi\" is required")
+		}
+		return v.VisitHmi(*u.hmi)
 	}
 }
 
@@ -325,6 +353,7 @@ type FavoriteResourceVisitor interface {
 	VisitSavedView(v api.SavedViewRid) error
 	VisitProcedure(v rids.ProcedureRid) error
 	VisitPlan(v api2.PlanRid) error
+	VisitHmi(v api.HmiRid) error
 	VisitUnknown(typeName string) error
 }
 
@@ -375,6 +404,11 @@ func (u *FavoriteResource) AcceptWithContext(ctx context.Context, v FavoriteReso
 			return fmt.Errorf("field \"plan\" is required")
 		}
 		return v.VisitPlanWithContext(ctx, *u.plan)
+	case "hmi":
+		if u.hmi == nil {
+			return fmt.Errorf("field \"hmi\" is required")
+		}
+		return v.VisitHmiWithContext(ctx, *u.hmi)
 	}
 }
 
@@ -387,6 +421,7 @@ type FavoriteResourceVisitorWithContext interface {
 	VisitSavedViewWithContext(ctx context.Context, v api.SavedViewRid) error
 	VisitProcedureWithContext(ctx context.Context, v rids.ProcedureRid) error
 	VisitPlanWithContext(ctx context.Context, v api2.PlanRid) error
+	VisitHmiWithContext(ctx context.Context, v api.HmiRid) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -420,4 +455,8 @@ func NewFavoriteResourceFromProcedure(v rids.ProcedureRid) FavoriteResource {
 
 func NewFavoriteResourceFromPlan(v api2.PlanRid) FavoriteResource {
 	return FavoriteResource{typ: "plan", plan: &v}
+}
+
+func NewFavoriteResourceFromHmi(v api.HmiRid) FavoriteResource {
+	return FavoriteResource{typ: "hmi", hmi: &v}
 }

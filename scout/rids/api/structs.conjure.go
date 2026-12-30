@@ -225,6 +225,28 @@ func (o *Property) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// A relation and the side of the relation that the entity is stored on
+type RelationEndSelector struct {
+	Side        RelationSide `json:"side"`
+	RelationRid RelationRid  `json:"relationRid" safelogging:"@Safe"`
+}
+
+func (o RelationEndSelector) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *RelationEndSelector) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // Represents a time duration with a unit for user-facing display
 type UserDuration struct {
 	Duration float64       `json:"duration"`

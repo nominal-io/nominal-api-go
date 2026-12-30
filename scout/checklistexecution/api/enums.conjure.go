@@ -82,12 +82,13 @@ const (
 	InvalidStreamingComputeNode_PHASE_UNWRAP                     InvalidStreamingComputeNode_Value = "PHASE_UNWRAP"
 	InvalidStreamingComputeNode_RUN_WITH_FIXED_END               InvalidStreamingComputeNode_Value = "RUN_WITH_FIXED_END"
 	InvalidStreamingComputeNode_TIME_RANGE_FILTER_WITH_FIXED_END InvalidStreamingComputeNode_Value = "TIME_RANGE_FILTER_WITH_FIXED_END"
+	InvalidStreamingComputeNode_TABLE_LOOKUP                     InvalidStreamingComputeNode_Value = "TABLE_LOOKUP"
 	InvalidStreamingComputeNode_UNKNOWN                          InvalidStreamingComputeNode_Value = "UNKNOWN"
 )
 
 // InvalidStreamingComputeNode_Values returns all known variants of InvalidStreamingComputeNode.
 func InvalidStreamingComputeNode_Values() []InvalidStreamingComputeNode_Value {
-	return []InvalidStreamingComputeNode_Value{InvalidStreamingComputeNode_POINT_PERSISTENCE, InvalidStreamingComputeNode_CUMULATIVE_SUM, InvalidStreamingComputeNode_INTEGRAL, InvalidStreamingComputeNode_STALENESS_DETECTION, InvalidStreamingComputeNode_LITERAL_RANGES, InvalidStreamingComputeNode_LITERAL_ENUM_SERIES, InvalidStreamingComputeNode_TAG_BY_INTERVALS, InvalidStreamingComputeNode_NUMERIC_COMBINE_WITH_TAGS, InvalidStreamingComputeNode_PHASE_UNWRAP, InvalidStreamingComputeNode_RUN_WITH_FIXED_END, InvalidStreamingComputeNode_TIME_RANGE_FILTER_WITH_FIXED_END}
+	return []InvalidStreamingComputeNode_Value{InvalidStreamingComputeNode_POINT_PERSISTENCE, InvalidStreamingComputeNode_CUMULATIVE_SUM, InvalidStreamingComputeNode_INTEGRAL, InvalidStreamingComputeNode_STALENESS_DETECTION, InvalidStreamingComputeNode_LITERAL_RANGES, InvalidStreamingComputeNode_LITERAL_ENUM_SERIES, InvalidStreamingComputeNode_TAG_BY_INTERVALS, InvalidStreamingComputeNode_NUMERIC_COMBINE_WITH_TAGS, InvalidStreamingComputeNode_PHASE_UNWRAP, InvalidStreamingComputeNode_RUN_WITH_FIXED_END, InvalidStreamingComputeNode_TIME_RANGE_FILTER_WITH_FIXED_END, InvalidStreamingComputeNode_TABLE_LOOKUP}
 }
 
 func New_InvalidStreamingComputeNode(value InvalidStreamingComputeNode_Value) InvalidStreamingComputeNode {
@@ -97,7 +98,7 @@ func New_InvalidStreamingComputeNode(value InvalidStreamingComputeNode_Value) In
 // IsUnknown returns false for all known variants of InvalidStreamingComputeNode and true otherwise.
 func (e InvalidStreamingComputeNode) IsUnknown() bool {
 	switch e.val {
-	case InvalidStreamingComputeNode_POINT_PERSISTENCE, InvalidStreamingComputeNode_CUMULATIVE_SUM, InvalidStreamingComputeNode_INTEGRAL, InvalidStreamingComputeNode_STALENESS_DETECTION, InvalidStreamingComputeNode_LITERAL_RANGES, InvalidStreamingComputeNode_LITERAL_ENUM_SERIES, InvalidStreamingComputeNode_TAG_BY_INTERVALS, InvalidStreamingComputeNode_NUMERIC_COMBINE_WITH_TAGS, InvalidStreamingComputeNode_PHASE_UNWRAP, InvalidStreamingComputeNode_RUN_WITH_FIXED_END, InvalidStreamingComputeNode_TIME_RANGE_FILTER_WITH_FIXED_END:
+	case InvalidStreamingComputeNode_POINT_PERSISTENCE, InvalidStreamingComputeNode_CUMULATIVE_SUM, InvalidStreamingComputeNode_INTEGRAL, InvalidStreamingComputeNode_STALENESS_DETECTION, InvalidStreamingComputeNode_LITERAL_RANGES, InvalidStreamingComputeNode_LITERAL_ENUM_SERIES, InvalidStreamingComputeNode_TAG_BY_INTERVALS, InvalidStreamingComputeNode_NUMERIC_COMBINE_WITH_TAGS, InvalidStreamingComputeNode_PHASE_UNWRAP, InvalidStreamingComputeNode_RUN_WITH_FIXED_END, InvalidStreamingComputeNode_TIME_RANGE_FILTER_WITH_FIXED_END, InvalidStreamingComputeNode_TABLE_LOOKUP:
 		return false
 	}
 	return true
@@ -144,6 +145,8 @@ func (e *InvalidStreamingComputeNode) UnmarshalText(data []byte) error {
 		*e = New_InvalidStreamingComputeNode(InvalidStreamingComputeNode_RUN_WITH_FIXED_END)
 	case "TIME_RANGE_FILTER_WITH_FIXED_END":
 		*e = New_InvalidStreamingComputeNode(InvalidStreamingComputeNode_TIME_RANGE_FILTER_WITH_FIXED_END)
+	case "TABLE_LOOKUP":
+		*e = New_InvalidStreamingComputeNode(InvalidStreamingComputeNode_TABLE_LOOKUP)
 	}
 	return nil
 }

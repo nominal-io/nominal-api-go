@@ -264,7 +264,11 @@ type DatasetResolutionMetadata struct {
 	   through runs are excluded so clients can combine this value with declared run intervals.
 	*/
 	LatestStandaloneAssetDataTime *api1.Timestamp `json:"latestStandaloneAssetDataTime,omitempty"`
-	// Run intervals in the dataset's output time domain after time shifts and anchor alignment.
+	/*
+	   Run intervals in the dataset's output time domain after time shifts and anchor alignment.
+	   A run that range alignment excluded because it found no anchor in that run appears once,
+	   with no times.
+	*/
 	RunIntervals []ResolvedRunInterval `json:"runIntervals"`
 	/*
 	   Time intervals of catalog-dataset scopes reached without an intermediating asset or run —
@@ -383,9 +387,11 @@ func (o *ResolvedDatasetInterval) UnmarshalYAML(unmarshal func(interface{}) erro
 
 // A run interval transformed into the dataset's output time domain.
 type ResolvedRunInterval struct {
-	RunRid    api.RunRid      `json:"runRid" safelogging:"@Safe"`
-	StartTime api1.Timestamp  `json:"startTime" safelogging:"@Safe"`
-	EndTime   *api1.Timestamp `json:"endTime,omitempty"`
+	RunRid api.RunRid `json:"runRid" safelogging:"@Safe"`
+	// Absent when range alignment found no anchor for the run, so the run was excluded.
+	StartTime *api1.Timestamp `json:"startTime,omitempty"`
+	// Absent while the run is open-ended, and for a run that range alignment excluded.
+	EndTime *api1.Timestamp `json:"endTime,omitempty"`
 }
 
 func (o ResolvedRunInterval) MarshalYAML() (interface{}, error) {

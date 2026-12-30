@@ -207,6 +207,63 @@ func (e *EventType) UnmarshalText(data []byte) error {
 	return nil
 }
 
+type RelationSide struct {
+	val RelationSide_Value
+}
+
+type RelationSide_Value string
+
+const (
+	RelationSide_LEFT    RelationSide_Value = "LEFT"
+	RelationSide_RIGHT   RelationSide_Value = "RIGHT"
+	RelationSide_UNKNOWN RelationSide_Value = "UNKNOWN"
+)
+
+// RelationSide_Values returns all known variants of RelationSide.
+func RelationSide_Values() []RelationSide_Value {
+	return []RelationSide_Value{RelationSide_LEFT, RelationSide_RIGHT}
+}
+
+func New_RelationSide(value RelationSide_Value) RelationSide {
+	return RelationSide{val: value}
+}
+
+// IsUnknown returns false for all known variants of RelationSide and true otherwise.
+func (e RelationSide) IsUnknown() bool {
+	switch e.val {
+	case RelationSide_LEFT, RelationSide_RIGHT:
+		return false
+	}
+	return true
+}
+
+func (e RelationSide) Value() RelationSide_Value {
+	if e.IsUnknown() {
+		return RelationSide_UNKNOWN
+	}
+	return e.val
+}
+
+func (e RelationSide) String() string {
+	return string(e.val)
+}
+
+func (e RelationSide) MarshalText() ([]byte, error) {
+	return []byte(e.val), nil
+}
+
+func (e *RelationSide) UnmarshalText(data []byte) error {
+	switch v := strings.ToUpper(string(data)); v {
+	default:
+		*e = New_RelationSide(RelationSide_Value(v))
+	case "LEFT":
+		*e = New_RelationSide(RelationSide_LEFT)
+	case "RIGHT":
+		*e = New_RelationSide(RelationSide_RIGHT)
+	}
+	return nil
+}
+
 type SearchEventOriginType struct {
 	val SearchEventOriginType_Value
 }

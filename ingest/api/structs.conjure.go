@@ -197,6 +197,28 @@ func (o *BatchCancelIngestJobsResponse) UnmarshalYAML(unmarshal func(interface{}
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+/*
+Defaults must be lowercase "true" or "false". Submitted arguments also accept
+the extractor SDK spellings: true/false, 1/0, yes/no, and on/off, case-insensitively.
+*/
+type BooleanParameterType struct{}
+
+func (o BooleanParameterType) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *BooleanParameterType) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 type CancelIngestJobFailure struct {
 	Reason CancelIngestJobFailureReason `json:"reason"`
 	// Human-readable description of why the job could not be cancelled.
@@ -433,12 +455,14 @@ func (o *ContainerizedExtractor) UnmarshalYAML(unmarshal func(interface{}) error
 }
 
 type ContainerizedOpts struct {
-	Sources           map[EnvironmentVariable]IngestSource `json:"sources"`
-	Arguments         map[EnvironmentVariable]string       `json:"arguments"`
-	ExtractorRid      ContainerizedExtractorRid            `json:"extractorRid" safelogging:"@Safe"`
-	TimestampMetadata *TimestampMetadata                   `json:"timestampMetadata,omitempty"`
-	Tag               *string                              `json:"tag,omitempty"`
-	Target            DatasetIngestTarget                  `json:"target"`
+	Sources   map[EnvironmentVariable]IngestSource `json:"sources"`
+	Arguments map[EnvironmentVariable]string       `json:"arguments"`
+	// If true, skips argument type checks and forwards arguments unchanged. If not provided, defaults to false.
+	IgnoreParameterTypes *bool                     `json:"ignoreParameterTypes,omitempty"`
+	ExtractorRid         ContainerizedExtractorRid `json:"extractorRid" safelogging:"@Safe"`
+	TimestampMetadata    *TimestampMetadata        `json:"timestampMetadata,omitempty"`
+	Tag                  *string                   `json:"tag,omitempty"`
+	Target               DatasetIngestTarget       `json:"target"`
 	// Specifies a tag set to apply to all data in the file.
 	AdditionalFileTags map[api.TagName]api.TagValue `json:"additionalFileTags"`
 }
@@ -880,6 +904,70 @@ func (o *DockerImageSource) UnmarshalYAML(unmarshal func(interface{}) error) err
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// Finite decimal value with inclusive bounds; not NaN or Infinity.
+type DoubleParameterType struct {
+	Minimum *float64 `json:"minimum,omitempty"`
+	Maximum *float64 `json:"maximum,omitempty"`
+}
+
+func (o DoubleParameterType) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *DoubleParameterType) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type EnumParameterType struct {
+	// A list of 1 to 64 distinct, case-sensitive values, each at most 255 characters.
+	Values []string `json:"values"`
+}
+
+func (o EnumParameterType) MarshalJSON() ([]byte, error) {
+	if o.Values == nil {
+		o.Values = make([]string, 0)
+	}
+	type _tmpEnumParameterType EnumParameterType
+	return safejson.Marshal(_tmpEnumParameterType(o))
+}
+
+func (o *EnumParameterType) UnmarshalJSON(data []byte) error {
+	type _tmpEnumParameterType EnumParameterType
+	var rawEnumParameterType _tmpEnumParameterType
+	if err := safejson.Unmarshal(data, &rawEnumParameterType); err != nil {
+		return err
+	}
+	if rawEnumParameterType.Values == nil {
+		rawEnumParameterType.Values = make([]string, 0)
+	}
+	*o = EnumParameterType(rawEnumParameterType)
+	return nil
+}
+
+func (o EnumParameterType) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *EnumParameterType) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 type EpochTimestamp struct {
 	TimeUnit api.TimeUnit `json:"timeUnit"`
 }
@@ -931,6 +1019,16 @@ func (o *ExistingDatasetIngestDestination) UnmarshalYAML(unmarshal func(interfac
 // safelogging:@Safe
 type ExistingSpatialIngestDestination struct {
 	SpatialRid rids.SpatialRid `json:"spatialRid" safelogging:"@Safe"`
+	/*
+	   Which version of the spatial to write into.
+
+	   Omit it and the target is inferred: a spatial holding exactly one
+	   non-archived version resolves to that version, which is what every
+	   caller predating versions does. Anything else throws
+	   Spatial:AmbiguousSpatialVersion rather than guessing, because
+	   writing a scan into the wrong version is silent.
+	*/
+	SpatialVersionRid *rids.SpatialVersionRid `json:"spatialVersionRid,omitempty" safelogging:"@Safe"`
 }
 
 func (o ExistingSpatialIngestDestination) MarshalYAML() (interface{}, error) {
@@ -1066,6 +1164,10 @@ type FileExtractionParameter struct {
 	Description *string `json:"description,omitempty"`
 	// Whether the parameter is required for the extractor to run.
 	Required *bool `json:"required,omitempty"`
+	// Accepted string wire type; ingest rejects a mismatched argument before the extractor starts. Absent means unrestricted text.
+	Type *FileExtractionParameterType `json:"type,omitempty"`
+	// Suggested wire value (at most 255 characters); not injected for omitted ingest arguments.
+	DefaultValue *string `json:"defaultValue,omitempty"`
 }
 
 func (o FileExtractionParameter) MarshalYAML() (interface{}, error) {
@@ -1333,6 +1435,13 @@ type IngestJob struct {
 	EndTime   *datetime.DateTime `json:"endTime,omitempty"`
 	// Count of dataset files produced by this ingest job.
 	ProducedFileCount *int `json:"producedFileCount,omitempty"`
+	/*
+	   The File Store file revision this job ingested. Absent for jobs that did not read from File Store,
+	   and for jobs that read more than one File Store revision.
+	*/
+	FileRevisionRid *rids.DriveFileRevisionRid `json:"fileRevisionRid,omitempty" safelogging:"@Safe"`
+	// The File Store ingest rule that triggered this job. Absent for jobs no ingest rule triggered.
+	TriggeringIngestRuleRid *rids.DriveIngestRuleRid `json:"triggeringIngestRuleRid,omitempty" safelogging:"@Safe"`
 }
 
 func (o IngestJob) MarshalYAML() (interface{}, error) {
@@ -1818,6 +1927,11 @@ func (o *IngestSourceMetadata) UnmarshalYAML(unmarshal func(interface{}) error) 
 // safelogging:@Safe
 type IngestSpatialDetails struct {
 	SpatialRid rids.SpatialRid `json:"spatialRid" safelogging:"@Safe"`
+	/*
+	   The version the data was written into. Absent only for ingests
+	   recorded before spatials held versions.
+	*/
+	SpatialVersionRid *rids.SpatialVersionRid `json:"spatialVersionRid,omitempty" safelogging:"@Safe"`
 }
 
 func (o IngestSpatialDetails) MarshalYAML() (interface{}, error) {
@@ -2093,6 +2207,28 @@ func (o InitiateMultipartUploadResponse) MarshalYAML() (interface{}, error) {
 }
 
 func (o *InitiateMultipartUploadResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+// Base-10 integer with optional leading minus, inclusive safelong bounds, and arbitrary-precision wire values.
+type IntegerParameterType struct {
+	Minimum *safelong.SafeLong `json:"minimum,omitempty"`
+	Maximum *safelong.SafeLong `json:"maximum,omitempty"`
+}
+
+func (o IntegerParameterType) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *IntegerParameterType) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err
@@ -3758,6 +3894,24 @@ func (o StreamingSourceFilter) MarshalYAML() (interface{}, error) {
 }
 
 func (o *StreamingSourceFilter) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
+type StringParameterType struct{}
+
+func (o StringParameterType) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *StringParameterType) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
 	if err != nil {
 		return err

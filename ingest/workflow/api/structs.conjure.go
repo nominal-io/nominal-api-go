@@ -30,7 +30,7 @@ func (o *Empty) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
-// Ensure that the extractor job exists in the control plane. Runs in the namespace given by workspaceRid.
+// Ensure that the extractor job exists in the control plane.
 // safelogging:@Unsafe
 type EnsureExtractorJobCreatedRequest struct {
 	BearerToken            bearertoken.Token          `json:"bearerToken"`
@@ -44,6 +44,8 @@ type EnsureExtractorJobCreatedRequest struct {
 	ImagePullSecretName *string `json:"imagePullSecretName,omitempty"`
 	// Additional arguments to pass as environment variables to the container.
 	Arguments map[api.EnvironmentVariable]string `json:"arguments"`
+	// Kubernetes namespace the extractor runs in, as returned by ensureWorkspaceNamespaceCreated. Absent in requests recorded before it existed, which use the per-workspace namespace.
+	Namespace *string `json:"namespace,omitempty" safelogging:"@Safe"`
 }
 
 func (o EnsureExtractorJobCreatedRequest) MarshalJSON() ([]byte, error) {
@@ -120,6 +122,8 @@ type EnsureImagePullSecretCreatedRequest struct {
 	Authentication api.UserAndPasswordAuthentication `json:"authentication"`
 	IngestJobUuid  uuid.UUID                         `json:"ingestJobUuid"`
 	BearerToken    bearertoken.Token                 `json:"bearerToken"`
+	// Kubernetes namespace the extractor runs in, as returned by ensureWorkspaceNamespaceCreated. Absent in requests recorded before it existed, which use the per-workspace namespace.
+	Namespace *string `json:"namespace,omitempty" safelogging:"@Safe"`
 }
 
 func (o EnsureImagePullSecretCreatedRequest) MarshalYAML() (interface{}, error) {
@@ -162,6 +166,8 @@ func (o *EnsureImagePullSecretCreatedResponse) UnmarshalYAML(unmarshal func(inte
 // safelogging:@Safe
 type EnsureWorkspaceConfigMapCreatedRequest struct {
 	WorkspaceRid rids.WorkspaceRid `json:"workspaceRid" safelogging:"@Safe"`
+	// Kubernetes namespace the extractor runs in, as returned by ensureWorkspaceNamespaceCreated. Absent in requests recorded before it existed, which use the per-workspace namespace.
+	Namespace *string `json:"namespace,omitempty" safelogging:"@Safe"`
 }
 
 func (o EnsureWorkspaceConfigMapCreatedRequest) MarshalYAML() (interface{}, error) {
@@ -202,10 +208,34 @@ func (o *EnsureWorkspaceNamespaceCreatedRequest) UnmarshalYAML(unmarshal func(in
 	return safejson.Unmarshal(jsonBytes, *&o)
 }
 
+// safelogging:@Safe
+type EnsureWorkspaceNamespaceCreatedResponse struct {
+	// Kubernetes namespace the workspace's extractor jobs run in.
+	Namespace string `json:"namespace" safelogging:"@Safe"`
+}
+
+func (o EnsureWorkspaceNamespaceCreatedResponse) MarshalYAML() (interface{}, error) {
+	jsonBytes, err := safejson.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	return safeyaml.JSONtoYAMLMapSlice(jsonBytes)
+}
+
+func (o *EnsureWorkspaceNamespaceCreatedResponse) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	jsonBytes, err := safeyaml.UnmarshalerToJSONBytes(unmarshal)
+	if err != nil {
+		return err
+	}
+	return safejson.Unmarshal(jsonBytes, *&o)
+}
+
 // For a given workspace rid, ensures that there is a service account in the proper K8s Namespace.
 // safelogging:@Safe
 type EnsureWorkspaceServiceAccountCreatedRequest struct {
 	WorkspaceRid rids.WorkspaceRid `json:"workspaceRid" safelogging:"@Safe"`
+	// Kubernetes namespace the extractor runs in, as returned by ensureWorkspaceNamespaceCreated. Absent in requests recorded before it existed, which use the per-workspace namespace.
+	Namespace *string `json:"namespace,omitempty" safelogging:"@Safe"`
 }
 
 func (o EnsureWorkspaceServiceAccountCreatedRequest) MarshalYAML() (interface{}, error) {
@@ -296,6 +326,8 @@ type FetchExtractorJobLogsRequest struct {
 	ExtractorRid     api.ContainerizedExtractorRid `json:"extractorRid" safelogging:"@Safe"`
 	// Count of log lines already written, keyed by `<podName>/<containerName>`.
 	LogCursors map[string]int `json:"logCursors"`
+	// Kubernetes namespace the extractor runs in, as returned by ensureWorkspaceNamespaceCreated. Absent in requests recorded before it existed, which use the per-workspace namespace.
+	Namespace *string `json:"namespace,omitempty" safelogging:"@Safe"`
 }
 
 func (o FetchExtractorJobLogsRequest) MarshalJSON() ([]byte, error) {
@@ -382,6 +414,8 @@ type GetExtractorJobStateRequest struct {
 	IngestJobUuid uuid.UUID         `json:"ingestJobUuid"`
 	// Exit-code mappings from the extractor's active image, used as a fallback error tier when the container emits no structured termination-log document.
 	ExitCodeMappings []api.ExitCodeMapping `json:"exitCodeMappings"`
+	// Kubernetes namespace the extractor runs in, as returned by ensureWorkspaceNamespaceCreated. Absent in requests recorded before it existed, which use the per-workspace namespace.
+	Namespace *string `json:"namespace,omitempty" safelogging:"@Safe"`
 }
 
 func (o GetExtractorJobStateRequest) MarshalJSON() ([]byte, error) {

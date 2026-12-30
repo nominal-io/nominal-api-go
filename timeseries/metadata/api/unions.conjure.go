@@ -12,7 +12,7 @@ import (
 
 /*
 Where the values of a series are stored: a Nominal dataset channel, an external database or service, a video
-channel, or a spatial channel.
+channel, a spatial channel, or an image channel.
 */
 type LocatorTemplate struct {
 	typ            string
@@ -26,6 +26,7 @@ type LocatorTemplate struct {
 	api            *ApiLocatorTemplate
 	video          *VideoLocatorTemplate
 	spatial        *SpatialLocatorTemplate
+	image          *ImageLocatorTemplate
 }
 
 type locatorTemplateDeserializer struct {
@@ -40,10 +41,11 @@ type locatorTemplateDeserializer struct {
 	Api            *ApiLocatorTemplate            `json:"api"`
 	Video          *VideoLocatorTemplate          `json:"video"`
 	Spatial        *SpatialLocatorTemplate        `json:"spatial"`
+	Image          *ImageLocatorTemplate          `json:"image"`
 }
 
 func (u *locatorTemplateDeserializer) toStruct() LocatorTemplate {
-	return LocatorTemplate{typ: u.Type, timescaleDb: u.TimescaleDb, influx: u.Influx, influx1: u.Influx1, nominal: u.Nominal, timestream: u.Timestream, visualCrossing: u.VisualCrossing, bigQuery: u.BigQuery, api: u.Api, video: u.Video, spatial: u.Spatial}
+	return LocatorTemplate{typ: u.Type, timescaleDb: u.TimescaleDb, influx: u.Influx, influx1: u.Influx1, nominal: u.Nominal, timestream: u.Timestream, visualCrossing: u.VisualCrossing, bigQuery: u.BigQuery, api: u.Api, video: u.Video, spatial: u.Spatial, image: u.Image}
 }
 
 func (u *LocatorTemplate) toSerializer() (interface{}, error) {
@@ -130,6 +132,14 @@ func (u *LocatorTemplate) toSerializer() (interface{}, error) {
 			Type    string                 `json:"type"`
 			Spatial SpatialLocatorTemplate `json:"spatial"`
 		}{Type: "spatial", Spatial: *u.spatial}, nil
+	case "image":
+		if u.image == nil {
+			return nil, fmt.Errorf("field \"image\" is required")
+		}
+		return struct {
+			Type  string               `json:"type"`
+			Image ImageLocatorTemplate `json:"image"`
+		}{Type: "image", Image: *u.image}, nil
 	}
 }
 
@@ -188,6 +198,10 @@ func (u *LocatorTemplate) UnmarshalJSON(data []byte) error {
 		if u.spatial == nil {
 			return fmt.Errorf("field \"spatial\" is required")
 		}
+	case "image":
+		if u.image == nil {
+			return fmt.Errorf("field \"image\" is required")
+		}
 	}
 	return nil
 }
@@ -208,7 +222,7 @@ func (u *LocatorTemplate) UnmarshalYAML(unmarshal func(interface{}) error) error
 	return safejson.Unmarshal(jsonBytes, *&u)
 }
 
-func (u *LocatorTemplate) AcceptFuncs(timescaleDbFunc func(TimescaleDbLocatorTemplate) error, influxFunc func(Influx2LocatorTemplate) error, influx1Func func(Influx1LocatorTemplate) error, nominalFunc func(NominalLocatorTemplate) error, timestreamFunc func(TimestreamLocatorTemplate) error, visualCrossingFunc func(VisualCrossingLocatorTemplate) error, bigQueryFunc func(BigQueryLocatorTemplate) error, apiFunc func(ApiLocatorTemplate) error, videoFunc func(VideoLocatorTemplate) error, spatialFunc func(SpatialLocatorTemplate) error, unknownFunc func(string) error) error {
+func (u *LocatorTemplate) AcceptFuncs(timescaleDbFunc func(TimescaleDbLocatorTemplate) error, influxFunc func(Influx2LocatorTemplate) error, influx1Func func(Influx1LocatorTemplate) error, nominalFunc func(NominalLocatorTemplate) error, timestreamFunc func(TimestreamLocatorTemplate) error, visualCrossingFunc func(VisualCrossingLocatorTemplate) error, bigQueryFunc func(BigQueryLocatorTemplate) error, apiFunc func(ApiLocatorTemplate) error, videoFunc func(VideoLocatorTemplate) error, spatialFunc func(SpatialLocatorTemplate) error, imageFunc func(ImageLocatorTemplate) error, unknownFunc func(string) error) error {
 	switch u.typ {
 	default:
 		if u.typ == "" {
@@ -265,6 +279,11 @@ func (u *LocatorTemplate) AcceptFuncs(timescaleDbFunc func(TimescaleDbLocatorTem
 			return fmt.Errorf("field \"spatial\" is required")
 		}
 		return spatialFunc(*u.spatial)
+	case "image":
+		if u.image == nil {
+			return fmt.Errorf("field \"image\" is required")
+		}
+		return imageFunc(*u.image)
 	}
 }
 
@@ -305,6 +324,10 @@ func (u *LocatorTemplate) VideoNoopSuccess(_ VideoLocatorTemplate) error {
 }
 
 func (u *LocatorTemplate) SpatialNoopSuccess(_ SpatialLocatorTemplate) error {
+	return nil
+}
+
+func (u *LocatorTemplate) ImageNoopSuccess(_ ImageLocatorTemplate) error {
 	return nil
 }
 
@@ -369,6 +392,11 @@ func (u *LocatorTemplate) Accept(v LocatorTemplateVisitor) error {
 			return fmt.Errorf("field \"spatial\" is required")
 		}
 		return v.VisitSpatial(*u.spatial)
+	case "image":
+		if u.image == nil {
+			return fmt.Errorf("field \"image\" is required")
+		}
+		return v.VisitImage(*u.image)
 	}
 }
 
@@ -383,6 +411,7 @@ type LocatorTemplateVisitor interface {
 	VisitApi(v ApiLocatorTemplate) error
 	VisitVideo(v VideoLocatorTemplate) error
 	VisitSpatial(v SpatialLocatorTemplate) error
+	VisitImage(v ImageLocatorTemplate) error
 	VisitUnknown(typeName string) error
 }
 
@@ -443,6 +472,11 @@ func (u *LocatorTemplate) AcceptWithContext(ctx context.Context, v LocatorTempla
 			return fmt.Errorf("field \"spatial\" is required")
 		}
 		return v.VisitSpatialWithContext(ctx, *u.spatial)
+	case "image":
+		if u.image == nil {
+			return fmt.Errorf("field \"image\" is required")
+		}
+		return v.VisitImageWithContext(ctx, *u.image)
 	}
 }
 
@@ -457,6 +491,7 @@ type LocatorTemplateVisitorWithContext interface {
 	VisitApiWithContext(ctx context.Context, v ApiLocatorTemplate) error
 	VisitVideoWithContext(ctx context.Context, v VideoLocatorTemplate) error
 	VisitSpatialWithContext(ctx context.Context, v SpatialLocatorTemplate) error
+	VisitImageWithContext(ctx context.Context, v ImageLocatorTemplate) error
 	VisitUnknownWithContext(ctx context.Context, typeName string) error
 }
 
@@ -498,4 +533,8 @@ func NewLocatorTemplateFromVideo(v VideoLocatorTemplate) LocatorTemplate {
 
 func NewLocatorTemplateFromSpatial(v SpatialLocatorTemplate) LocatorTemplate {
 	return LocatorTemplate{typ: "spatial", spatial: &v}
+}
+
+func NewLocatorTemplateFromImage(v ImageLocatorTemplate) LocatorTemplate {
+	return LocatorTemplate{typ: "image", image: &v}
 }

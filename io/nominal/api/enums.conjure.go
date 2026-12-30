@@ -442,12 +442,13 @@ const (
 	SeriesDataType_STRUCT       SeriesDataType_Value = "STRUCT"
 	SeriesDataType_VIDEO        SeriesDataType_Value = "VIDEO"
 	SeriesDataType_SPATIAL      SeriesDataType_Value = "SPATIAL"
+	SeriesDataType_IMAGE        SeriesDataType_Value = "IMAGE"
 	SeriesDataType_UNKNOWN      SeriesDataType_Value = "UNKNOWN"
 )
 
 // SeriesDataType_Values returns all known variants of SeriesDataType.
 func SeriesDataType_Values() []SeriesDataType_Value {
-	return []SeriesDataType_Value{SeriesDataType_DOUBLE, SeriesDataType_STRING, SeriesDataType_LOG, SeriesDataType_INT, SeriesDataType_UINT, SeriesDataType_DOUBLE_ARRAY, SeriesDataType_STRING_ARRAY, SeriesDataType_STRUCT, SeriesDataType_VIDEO, SeriesDataType_SPATIAL}
+	return []SeriesDataType_Value{SeriesDataType_DOUBLE, SeriesDataType_STRING, SeriesDataType_LOG, SeriesDataType_INT, SeriesDataType_UINT, SeriesDataType_DOUBLE_ARRAY, SeriesDataType_STRING_ARRAY, SeriesDataType_STRUCT, SeriesDataType_VIDEO, SeriesDataType_SPATIAL, SeriesDataType_IMAGE}
 }
 
 func New_SeriesDataType(value SeriesDataType_Value) SeriesDataType {
@@ -457,7 +458,7 @@ func New_SeriesDataType(value SeriesDataType_Value) SeriesDataType {
 // IsUnknown returns false for all known variants of SeriesDataType and true otherwise.
 func (e SeriesDataType) IsUnknown() bool {
 	switch e.val {
-	case SeriesDataType_DOUBLE, SeriesDataType_STRING, SeriesDataType_LOG, SeriesDataType_INT, SeriesDataType_UINT, SeriesDataType_DOUBLE_ARRAY, SeriesDataType_STRING_ARRAY, SeriesDataType_STRUCT, SeriesDataType_VIDEO, SeriesDataType_SPATIAL:
+	case SeriesDataType_DOUBLE, SeriesDataType_STRING, SeriesDataType_LOG, SeriesDataType_INT, SeriesDataType_UINT, SeriesDataType_DOUBLE_ARRAY, SeriesDataType_STRING_ARRAY, SeriesDataType_STRUCT, SeriesDataType_VIDEO, SeriesDataType_SPATIAL, SeriesDataType_IMAGE:
 		return false
 	}
 	return true
@@ -502,6 +503,8 @@ func (e *SeriesDataType) UnmarshalText(data []byte) error {
 		*e = New_SeriesDataType(SeriesDataType_VIDEO)
 	case "SPATIAL":
 		*e = New_SeriesDataType(SeriesDataType_SPATIAL)
+	case "IMAGE":
+		*e = New_SeriesDataType(SeriesDataType_IMAGE)
 	}
 	return nil
 }

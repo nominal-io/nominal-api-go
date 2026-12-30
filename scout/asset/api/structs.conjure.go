@@ -271,9 +271,9 @@ type BatchEditAssetMetadataResponse struct {
 	// RIDs for assets that were modified by the batch edit.
 	ModifiedAssetRids []api.AssetRid `json:"modifiedAssetRids" safelogging:"@Safe"`
 	/*
-	   RIDs for assets that matched the source filter but already had the target property key
-	   and were skipped (SkipOnConflict behavior). Empty for operations without conflict semantics
-	   or when using OverwriteOnConflict.
+	   RIDs for assets the caller can edit that matched the source filter but were skipped because
+	   they already had the target property key or more than one source key (SkipOnConflict).
+	   Empty for operations without conflict semantics or with OverwriteOnConflict.
 	*/
 	ConflictingAssetRids []api.AssetRid `json:"conflictingAssetRids" safelogging:"@Safe"`
 }
@@ -417,7 +417,10 @@ type CreateAssetRequest struct {
 	// The data scopes associated with the asset.
 	DataScopes  []CreateAssetDataScope `json:"dataScopes"`
 	Attachments []rids.AttachmentRid   `json:"attachments" safelogging:"@Safe"`
-	// Types to attach to the asset. Empty attaches none. At most 10 types.
+	/*
+	   Types to attach to the asset. Empty attaches none. At most 10 types. A type's required relations must
+	   already be met; the asset v2 CreateAsset can write them.
+	*/
 	Types []api.TypeRid `json:"types" safelogging:"@Safe"`
 	/*
 	   The workspace in which to create the asset. If not provided, the asset will be created in
@@ -1082,7 +1085,8 @@ type UpdateAssetRequest struct {
 	DataScopes *[]CreateAssetDataScope `json:"dataScopes,omitempty"`
 	/*
 	   Types attached to the asset. Absent leaves memberships unchanged.
-	   Present, including empty, replaces them. At most 10 types.
+	   Present, including empty, replaces them. At most 10 types. A newly attached type's required
+	   relations must already be met; the asset v2 UpdateAsset can write them.
 	*/
 	Types    *[]api.TypeRid `json:"types,omitempty" safelogging:"@Safe"`
 	IsStaged *bool          `json:"isStaged,omitempty"`

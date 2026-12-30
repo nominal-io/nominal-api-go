@@ -555,8 +555,10 @@ type IngestJobServiceClient interface {
 
 	   Only inputs stored in S3 are included, so the list can be shorter than the transform's `sourcePaths`. An
 	   input that is not stored in S3, such as a GCS object, a presigned URL, or a File Store file revision, is
-	   omitted. The list is empty when the stored transform cannot be interpreted. The caller needs permission to
-	   view the job's workspace and to read the data of the job's dataset.
+	   omitted. An S3 input the job's workspace may not read is also omitted: another workspace's upload, a File
+	   Store object, or a bucket not configured for the workspace. The list is empty when the stored transform
+	   cannot be interpreted or the job has no workspace. The caller needs permission to view the job's workspace
+	   and to read the data of the job's dataset.
 
 	   Errors:
 	   - NOT_FOUND (IngestService:IngestTransformNotFound): the transform does not exist, or the caller cannot
@@ -824,8 +826,10 @@ type IngestJobServiceClientWithAuth interface {
 
 	   Only inputs stored in S3 are included, so the list can be shorter than the transform's `sourcePaths`. An
 	   input that is not stored in S3, such as a GCS object, a presigned URL, or a File Store file revision, is
-	   omitted. The list is empty when the stored transform cannot be interpreted. The caller needs permission to
-	   view the job's workspace and to read the data of the job's dataset.
+	   omitted. An S3 input the job's workspace may not read is also omitted: another workspace's upload, a File
+	   Store object, or a bucket not configured for the workspace. The list is empty when the stored transform
+	   cannot be interpreted or the job has no workspace. The caller needs permission to view the job's workspace
+	   and to read the data of the job's dataset.
 
 	   Errors:
 	   - NOT_FOUND (IngestService:IngestTransformNotFound): the transform does not exist, or the caller cannot
@@ -1082,8 +1086,8 @@ type IngestServiceClient interface {
 
 	   If no run has the RID, one is created with it. Otherwise the run is updated, which needs
 	   edit permission too. An update replaces title, description, start time, properties, labels, and data sources, clears links and attachments, and
-	   changes end time and run prefix only when set. gRPC clients can create each dataset, call
-	   nominal.ingest.v2.IngestService/Ingest, then nominal.run.v1.RunService/CreateOrUpdateRun.
+	   changes end time and run prefix only when set. gRPC clients call
+	   `nominal.ingest.v2.IngestService/IngestRun`.
 
 	   Errors:
 	   - INVALID_ARGUMENT: a property value is null or a new data source has no timeColumnSpec.
@@ -1328,8 +1332,8 @@ type IngestServiceClientWithAuth interface {
 
 	   If no run has the RID, one is created with it. Otherwise the run is updated, which needs
 	   edit permission too. An update replaces title, description, start time, properties, labels, and data sources, clears links and attachments, and
-	   changes end time and run prefix only when set. gRPC clients can create each dataset, call
-	   nominal.ingest.v2.IngestService/Ingest, then nominal.run.v1.RunService/CreateOrUpdateRun.
+	   changes end time and run prefix only when set. gRPC clients call
+	   `nominal.ingest.v2.IngestService/IngestRun`.
 
 	   Errors:
 	   - INVALID_ARGUMENT: a property value is null or a new data source has no timeColumnSpec.
